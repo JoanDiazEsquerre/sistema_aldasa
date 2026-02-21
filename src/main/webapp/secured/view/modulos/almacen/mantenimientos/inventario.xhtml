@@ -1,0 +1,292 @@
+	<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+
+	<h:form id="form">
+		<h:outputStylesheet library="css" name="tabla-responsive.css" />
+		
+		<h2 style="color: #007d4c;">ALMACÉN > INVENTARIO</h2>
+		<p:tabView id="tabView">
+			<p:tab title="Lista de Bienes">
+				<p:selectOneButton value="#{inventarioBean.estado}" unselectable="false"> 
+					<f:selectItem itemLabel="Activos" itemValue="#{true}" />
+					<f:selectItem itemLabel="Inactivos" itemValue="#{false}" />
+					<p:ajax update=":form:tabView:idTableInventarioBienes" />
+				</p:selectOneButton>
+				
+				<p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{inventarioBean.procesarExcel}" icon="pi pi-file-excel" styleClass="ui-button-success" style="margin-left:20px">
+			           <p:fileDownload value="#{inventarioBean.fileDes}"/> 
+			      	</p:commandButton>
+		
+				<p:dataTable var="inventario" id="idTableInventarioBienes" value="#{inventarioBean.lstInventarioBienesLazy}" widgetVar="inventarioTable" rowIndexVar="row" style="width:100%" paginator="true" rows="15" size="small" 
+					emptyMessage="No se encontraron Inventarios." paginatorPosition="bottom" rowKey="#{inventario.id}" selection="#{inventarioBean.inventarioBienesSelected}" selectionMode="single" styleClass="table-responsive"
+					lazy="true">
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista del Inventario</span>
+							<p:commandButton value="Iniciar Inventario"  onclick="PF('dialogIniciarInventario').show();" rendered="#{navegacionBean.usuarioLogin.profile.id eq 1}"/>
+						</div>
+					</f:facet>
+					<p:ajax event="rowSelect" update=":dialogInventarioBienes" oncomplete="PF('inventarioBienesUpdateDialog').show();" />
+		
+		
+					<p:column sortBy="#{inventario.confirmacion}" width="60px">
+						<f:facet name="header">
+							<p:selectOneMenu value="#{inventarioBean.identificadoFilter}" unselectable="false" style="width: 100%">
+								<f:selectItem itemLabel="TODOS" itemValue="#{null}" />
+								<f:selectItem itemLabel="Confimado" itemValue="#{true}" />
+								<f:selectItem itemLabel="No Confirmado" itemValue="#{false}" />
+								<p:ajax update="idTableInventarioBienes" />
+							</p:selectOneMenu> 
+						</f:facet>
+					
+					
+    		       		<p:commandButton icon="pi pi-check" styleClass="rounded-button ui-button-success" title="#{inventario.usuarioInventario.username} - #{inventario.fechaInventario}" rendered="#{inventario.confirmacion}"  />
+    		           	
+    		           	<p:commandButton icon="pi pi-times" styleClass="rounded-button ui-button-danger" title="#{inventario.usuarioInventarioAnterior.username} - #{inventario.fechaInventarioAnterior}"  rendered="#{inventario.confirmacion eq false}"/>
+		            </p:column>
+					
+					<p:column width="25px">
+		                      #{row +1}
+		        	</p:column>
+		        	
+					<p:column headerText="Código" filterBy="#{inventario.codigo}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.codigo}" />
+					</p:column>
+					
+					<p:column headerText="Categoria" filterBy="#{inventario.categoriaInventario.nombre}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.categoriaInventario.nombre}" />
+					</p:column>
+					
+					<p:column headerText="Empleado Responsable" filterBy="#{inventario.empleadoResponsable.person.surnames}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.empleadoResponsable.person.surnames} #{inventario.empleadoResponsable.person.names}" />
+					</p:column>
+					
+					<p:column headerText="Área" filterBy="#{inventario.area.nombre}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.area.nombre}" />
+					</p:column>
+					
+					<p:column headerText="Marca" filterBy="#{inventario.marca}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.marca}" />
+					</p:column>
+					
+					<p:column headerText="Modelo" filterBy="#{inventario.modelo}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.modelo}" />
+					</p:column>
+					
+					<p:column headerText="Serie" filterBy="#{inventario.serie}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.serie}" />
+					</p:column>
+					
+					<p:column headerText="Color" filterMatchMode="contains">
+						<h:outputText value="#{inventario.color}" />
+					</p:column>
+					
+					<p:column headerText="Estado Producto" filterBy="#{inventario.estadoProducto}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.estadoProducto}" />
+					</p:column>
+					
+					<p:column headerText="Observación" filterMatchMode="contains">
+						<h:outputText value="#{inventario.observacion}" />
+					</p:column>
+					
+					<p:column headerText="Ubicación" filterBy="#{inventario.ubicacion}" filterMatchMode="contains">
+						<h:outputText value="#{inventario.ubicacion}" />
+					</p:column>
+					
+					<p:column headerText="Usuario registro"  filterMatchMode="contains">
+						<h:outputText value="#{inventario.usuarioRegistro.username}" />
+					</p:column>
+					
+					<p:column headerText="Fecha Registro" filterMatchMode="contains">
+						<h:outputText value="#{inventarioBean.convertirHoraFull(inventario.fechaRegistro)}" />
+					</p:column>
+					
+					<p:column headerText="Usuario Inventario"  filterMatchMode="contains">
+						<h:outputText value="#{inventario.usuarioInventario.username}" />
+					</p:column>
+					
+					<p:column headerText="Fecha Inventario" filterMatchMode="contains">
+						<h:outputText value="#{inventarioBean.convertirHoraFull(inventario.fechaInventario)}" />
+					</p:column>
+					
+					<p:column headerText="Usuario Inventario Ant."  filterMatchMode="contains">
+						<h:outputText value="#{inventario.usuarioInventarioAnterior.username}" />
+					</p:column>
+					
+					<p:column headerText="Fecha Inventario Ant." filterMatchMode="contains">
+						<h:outputText value="#{inventarioBean.convertirHoraFull(inventario.fechaInventarioAnterior)}" />
+					</p:column>
+					
+					
+				</p:dataTable>
+				
+				<p:contextMenu id="menuTableDoc" for="idTableInventarioBienes" >
+		       		<p:menuitem value="Anular" icon="pi pi-trash" oncomplete="PF('anulaDocumento').show()"  />
+		        </p:contextMenu>
+				
+			</p:tab>
+			
+			
+			<p:tab title="Nuevo Registro">
+				<p:panelGrid columns="4" id="idPanelDatos" layout="grid" styleClass="form-grid panel-responsive" columnClasses="p-col-12 md:p-col-6 lg:p-col-3">
+				
+					<h:outputLabel  value="Categoria: " />
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesNew.categoriaInventario}" converter="#{inventarioBean.conversorCategoria}" filter="true">
+	                   <f:selectItem itemLabel="[-- Ninguno --]" itemValue="#{null}"/>
+	                   <f:selectItems value="#{inventarioBean.lstCategorias}" var="a" itemLabel="#{a.nombre}" itemValue="#{a}"/>
+	               	</p:selectOneMenu>
+				
+					<h:outputLabel  value="Empleado responsable: " />
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesNew.empleadoResponsable}" converter="#{inventarioBean.conversorEmpleado}" filter="true">
+	                   <f:selectItem itemLabel="[-- Ninguno --]" itemValue="#{null}"/>
+	                   <f:selectItems value="#{inventarioBean.lstEmpleados}" var="emp" itemLabel="#{emp.person.surnames} #{emp.person.names}" itemValue="#{emp}"/>
+	               	</p:selectOneMenu>
+	               	
+	               	<h:outputLabel  value="Área: " />
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesNew.area}" converter="#{inventarioBean.conversorArea}" filter="true">
+	                   <f:selectItem itemLabel="[-- Ninguno --]" itemValue="#{null}"/>
+	                   <f:selectItems value="#{inventarioBean.lstArea}" var="a" itemLabel="#{a.nombre}" itemValue="#{a}"/>
+	               	</p:selectOneMenu>
+	               	
+	               	<h:outputLabel value="Marca: "/>
+					<p:inputText value="#{inventarioBean.inventarioBienesNew.marca}" maxlength="45"/>
+					
+					<h:outputLabel value="Modelo: "/>
+					<p:inputText value="#{inventarioBean.inventarioBienesNew.modelo}" maxlength="45"/>
+					
+					<h:outputLabel value="Serie: "/>
+					<p:inputText value="#{inventarioBean.inventarioBienesNew.serie}" maxlength="45"/>
+				
+					<h:outputLabel value="Color: "/>
+					<p:inputText value="#{inventarioBean.inventarioBienesNew.color}" maxlength="45"/>
+					
+					<h:outputLabel value="Estado Producto: "/>
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesNew.estadoProducto}" unselectable="false">
+						<f:selectItem itemLabel="[-- Ninguno --]" itemValue=""/>
+						<f:selectItem itemLabel="BUENO" itemValue="BUENO" />
+						<f:selectItem itemLabel="PARA REPARACION" itemValue="PARA REPARACION" />
+						<f:selectItem itemLabel="MALOGRADO" itemValue="MALOGRADO" />
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Observación: "/>
+					<p:inputTextarea value="#{inventarioBean.inventarioBienesNew.observacion}" maxlength="200" rows="6" cols="33"/>
+				
+					<h:outputLabel value="Ubicación: "/>
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesNew.ubicacion}" unselectable="false">
+						<f:selectItem itemLabel="[-- Ninguno --]" itemValue=""/>
+						<f:selectItem itemLabel="ANCON" itemValue="ANCON" />
+						<f:selectItem itemLabel="AMARANTOS" itemValue="AMARANTOS" />
+						<f:selectItem itemLabel="SAN IGNACIO" itemValue="SAN IGNACIO" />
+						<f:selectItem itemLabel="LONYA GRANDE" itemValue="LONYA GRANDE" />
+						<f:selectItem itemLabel="CHONTALÍ" itemValue="CHONTALÍ" />
+					</p:selectOneMenu>
+				
+				</p:panelGrid>
+				
+				<p:commandButton value="GUARDAR" actionListener="#{inventarioBean.saveInventarioNew()}" update="idPanelDatos, idTableInventarioBienes"/>
+				
+			</p:tab>
+		</p:tabView>
+					        
+	</h:form>
+
+	
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogInventarioBienes" header="MODIFICAR INVENTARIO" widgetVar="inventarioBienesUpdateDialog" resizable="false" closable="true"
+		appendTo="@(body)"  width="80%" height="500px">
+	
+		<h:form id="formDialogInventario">
+			<p:panelGrid columns="4" id="idPanelDatos" layout="grid" styleClass="form-grid panel-responsive" columnClasses="p-col-12 md:p-col-6 lg:p-col-3">
+				
+					<h:outputLabel  value="Categoria: " />
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesSelected.categoriaInventario}" converter="#{inventarioBean.conversorCategoria}" filter="true">
+	                   <f:selectItem itemLabel="[-- Ninguno --]" itemValue="#{null}"/>
+	                   <f:selectItems value="#{inventarioBean.lstCategorias}" var="a" itemLabel="#{a.nombre}" itemValue="#{a}"/>
+	               	</p:selectOneMenu>
+				
+					<h:outputLabel  value="Empleado responsable: " />
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesSelected.empleadoResponsable}" converter="#{inventarioBean.conversorEmpleado}" filter="true">
+	                   <f:selectItem itemLabel="[-- Ninguno --]" itemValue="#{null}"/>
+	                   <f:selectItems value="#{inventarioBean.lstEmpleados}" var="emp" itemLabel="#{emp.person.surnames} #{emp.person.names}" itemValue="#{emp}"/>
+	               	</p:selectOneMenu>
+	               	
+	               	<h:outputLabel  value="Área: " />
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesSelected.area}" converter="#{inventarioBean.conversorArea}" filter="true">
+	                   <f:selectItem itemLabel="[-- Ninguno --]" itemValue="#{null}"/>
+	                   <f:selectItems value="#{inventarioBean.lstArea}" var="a" itemLabel="#{a.nombre}" itemValue="#{a}"/>
+	               	</p:selectOneMenu>
+	               	
+	               	<h:outputLabel value="Marca: "/>
+					<p:inputText value="#{inventarioBean.inventarioBienesSelected.marca}" maxlength="45"/>
+					
+					<h:outputLabel value="Modelo: "/>
+					<p:inputText value="#{inventarioBean.inventarioBienesSelected.modelo}" maxlength="45"/>
+					
+					<h:outputLabel value="Serie: "/>
+					<p:inputText value="#{inventarioBean.inventarioBienesSelected.serie}" maxlength="45"/>
+				
+					<h:outputLabel value="Color: "/>
+					<p:inputText value="#{inventarioBean.inventarioBienesSelected.color}" maxlength="45"/>
+					
+					<h:outputLabel value="Estado Producto: "/>
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesSelected.estadoProducto}" unselectable="false">
+						<f:selectItem itemLabel="[-- Ninguno --]" itemValue=""/>
+						<f:selectItem itemLabel="BUENO" itemValue="BUENO" />
+						<f:selectItem itemLabel="PARA REPARACION" itemValue="PARA REPARACION" />
+						<f:selectItem itemLabel="MALOGRADO" itemValue="MALOGRADO" />
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Observación: "/>
+					<p:inputTextarea value="#{inventarioBean.inventarioBienesSelected.observacion}" maxlength="200" rows="6" cols="33"/>
+					
+					<h:outputLabel value="Ubicación: "/>
+					<p:selectOneMenu value="#{inventarioBean.inventarioBienesSelected.ubicacion}" unselectable="false">
+						<f:selectItem itemLabel="[-- Ninguno --]" itemValue=""/>
+						<f:selectItem itemLabel="ANCON" itemValue="ANCON" />
+						<f:selectItem itemLabel="AMARANTOS" itemValue="AMARANTOS" />
+						<f:selectItem itemLabel="SAN IGNACIO" itemValue="SAN IGNACIO" />
+						<f:selectItem itemLabel="LONYA GRANDE" itemValue="LONYA GRANDE" />
+						<f:selectItem itemLabel="CHONTALÍ" itemValue="CHONTALÍ" />
+					</p:selectOneMenu>
+				</p:panelGrid>
+				
+				
+				
+				<p:commandButton value="GUARDAR" actionListener="#{inventarioBean.saveInventarioUpdate()}" update=":form:tabView:idTableInventarioBienes"/>
+			
+		</h:form>
+	</p:dialog>
+	
+	
+	<pe:blockUI target="dialogIniciarInventario" widgetVar="blockUIWidgetIniInv">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+  	<p:dialog modal="true" dynamic="true" id="dialogIniciarInventario" header="ELIMINAR IDENTIFICACIÓN" widgetVar="dialogIniciarInventario" resizable="false" closable="true" closeOnEscape="false"
+		appendTo="@(body)">
+		<h:form id="formDeleteIdentificarDialog">	
+			<p:commandButton value="SI" actionListener="#{inventarioBean.iniciarInventario}" update=":form:tabView:idTableInventarioBienes" icon="pi pi-save" onstart="PF('blockUIWidgetIniInv').block();" oncomplete="PF('blockUIWidgetIniInv').unblock(); PF('dialogIniciarInventario').hide()" />
+			<p:commandButton value="NO" onclick="PF('dialogIniciarInventario').hide();" style="margin-left: 30px" />
+		</h:form>
+	</p:dialog>
+	
+	
+	<pe:blockUI target="anulaDocumento" widgetVar="blockUIWidgetAnularDoc">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="anulaDocumento" message="¿Está seguro de anular el producto?" header="Confirmación" severity="alert" widgetVar="anulaDocumento" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetAnularDoc').block();" oncomplete="PF('blockUIWidgetAnularDoc').unblock();PF('anulaDocumento').hide()"  action="#{inventarioBean.anularProducto()}" update=":form:tabView:idTableInventarioBienes"/>
+            <p:commandButton value="NO" oncomplete="PF('anulaDocumento').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+</ui:composition>

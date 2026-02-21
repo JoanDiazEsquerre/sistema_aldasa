@@ -1,0 +1,72 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+
+	<h:form id="form">
+		<h2 style="color: #007d4c;">PROYECTOS > MAPEO DE LOTES</h2>
+		
+			
+		<p:outputLabel for="optionProject" value="Proyecto: " />
+		<p:selectOneMenu id="optionProject" value="#{mapeoLoteBean.projectFilter}" converter="#{mapeoLoteBean.conversorProject}" >
+			<f:selectItems value="#{mapeoLoteBean.lstProject}" var="proy" itemLabel="#{proy.name}" itemValue="#{proy}"/>
+			<p:ajax update=":form" listener="#{mapeoLoteBean.listarLotes}" onstart="PF('blockUIWidget').block();" oncomplete="PF('blockUIWidget').unblock();"/>
+		</p:selectOneMenu>
+			
+		
+		<p:panelGrid style="margin-bottom: 20px" id="grdLotes" columns="5" layout="grid">
+			<p:outputLabel value="No se ha registrado lotes" rendered="#{mapeoLoteBean.cantidadLotes eq 0}"  />
+			<p:repeat value="#{mapeoLoteBean.lstLotes}" var="lote"> 
+          			<p:commandButton value="#{lote.manzana.name}-#{lote.numberLote}" onclick="PF('datosLote').show()" update="formDatos" rendered="#{lote.numberLote ne 'x'}" style=" font-size: 20px; width: 90px; height:90px;color: white;background:#{lote.status eq 'Vendido'?'red':lote.status eq 'Separado'?'blue':lote.status eq 'Disponible'?'green':'black'}" > 
+          				<f:setPropertyActionListener value="#{lote}" target="#{mapeoLoteBean.loteSelected}"  />
+          			</p:commandButton> 
+       			<p:separator rendered="#{lote.numberLote eq 'x'}"/>
+       		</p:repeat>
+		</p:panelGrid>
+		
+		Leyenda:
+		<p:panelGrid  columns="4" layout="grid" styleClass="ui-panelgrid-blank ui-fluid"> 
+			<p:commandButton value="Disponible" style="background: green; color: white;" />
+			<p:commandButton value="Separado" style="background: blue; color: white;" />
+			<p:commandButton value="Vendido" style="background: red; color: white;" />
+			<p:commandButton value="Inactivo" style="background: black; color: white;" />
+		</p:panelGrid>
+		
+
+	
+	</h:form>
+    
+    <pe:blockUI widgetVar="blockUIWidget">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    
+    <p:dialog id="datosLote" header="Datos del Lote" widgetVar="datosLote" appendTo="@(body)" dynamic="true" modal="true">
+        <h:form id="formDatos" >
+        	<h:panelGrid columns="1">
+				<p:outputLabel value="Proyecto: #{mapeoLoteBean.loteSelected.project.name}" style="font-size: 35px"/>
+				
+				<p:outputLabel value="Manzana: #{mapeoLoteBean.loteSelected.manzana.name}" style="font-size: 35px"/>
+				
+				<p:outputLabel value="Número del lote: #{mapeoLoteBean.loteSelected.numberLote}" style="font-size: 35px"/>
+				
+				<p:outputLabel value="Área: #{mapeoLoteBean.loteSelected.area}" style="font-size: 35px"/>
+				
+				<p:outputLabel value="Perímetro: #{mapeoLoteBean.loteSelected.perimetro}" style="font-size: 35px"/>
+				
+	        </h:panelGrid>
+        
+        
+            <p:commandButton value="OK" oncomplete="PF('datosLote').hide()" style="font-size: 22px; width: 110px; height:100px;"/>
+        </h:form>
+    </p:dialog>
+    
+   
+
+
+</ui:composition>

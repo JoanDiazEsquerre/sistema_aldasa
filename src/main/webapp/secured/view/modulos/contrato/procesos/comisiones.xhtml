@@ -1,0 +1,290 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+	<h:form id="form">
+        <f:event type="preRenderComponent" listener="#{comisionesBean.cargarListaConfiguracion}" />
+		<h2 style="color: #007d4c;">CONTRATOS > COMISIONES</h2>
+		<p:tabView id="tabView">
+			<p:tab title="Comisiones" id="tabListDoc"> 
+				<h:panelGrid columns="2">
+					<h:outputLabel for="optionComision" value="Comision: " />
+					<p:selectOneMenu id="optionComision" value="#{comisionesBean.configuracionComisionSelected}" converter="#{comisionesBean.conversorConfiguracionComision}" >
+						<f:selectItems value="#{comisionesBean.lstConfiguracionComision}" var="com" itemLabel="#{com.codigo} : #{comisionesBean.sdf.format(com.fechaInicio)}-#{comisionesBean.sdf.format(com.fechaFin)}" itemValue="#{prof}" />
+						<p:ajax listener="#{comisionesBean.cambiarComision}" update=":form:tabView:idTableComisiones :form:tabView:grid" onstart="PF('blockUIWidget').block();" oncomplete="PF('blockUIWidget').unblock();"/>
+					</p:selectOneMenu>
+				</h:panelGrid>
+			
+				<h:panelGrid id="grid" columns="14" style="margin-bottom: 15px;">
+					<p:outputLabel value="Total Contado: " style="margin-left: 40px;font-weight:bold; font-size: 20px" />
+					<h:outputText value="#{comisionesBean.totalContado}" style="font-weight:bold; font-size: 20px; color: blue">
+						<f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+					</h:outputText>
+
+					<p:outputLabel value="Total Iniciales: " style="margin-left: 40px;font-weight:bold; font-size: 20px"/>
+					<h:outputText value="#{comisionesBean.totalIniciales}" style="font-weight:bold; font-size: 20px; color: blue">
+						<f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+					</h:outputText>
+
+					<p:outputLabel value="Total en Ventas: " style="margin-left: 40px;font-weight:bold; font-size: 20px"/>
+					<h:outputText value="#{comisionesBean.totalEnVenta}" style="font-weight:bold; font-size: 20px; color: blue">
+						<f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+					</h:outputText>
+					
+					<p:outputLabel value="Lotes Vendidos: " style="margin-left: 40px;font-weight:bold; font-size: 20px"/>
+					<h:outputText value="#{comisionesBean.lotesVendidos}" style="font-weight:bold; font-size: 20px; color: blue"/>
+					
+					<p:outputLabel value="Total comisiones:" style="margin-left: 40px;font-weight:bold; font-size: 20px"/>
+					<h:outputText value="#{comisionesBean.totalComision}" style="font-weight:bold; font-size: 20px; color: blue">
+						<f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+					</h:outputText>
+					
+					<p:outputLabel value="Total Bono Viático: " style="margin-left: 40px;font-weight:bold; font-size: 20px"/>
+					<h:outputText value="#{comisionesBean.totalBonoViatico}" style="font-weight:bold; font-size: 20px; color: blue">
+						<f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+					</h:outputText>
+					
+					<p:outputLabel value="Total bono Ext.: " style="margin-left: 40px;font-weight:bold; font-size: 20px"/>
+					<h:outputText value="#{comisionesBean.totalBonoExt}" style="font-weight:bold; font-size: 20px; color: blue">
+						<f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+					</h:outputText>
+				</h:panelGrid>				
+			
+				<p:dataTable var="com" id="idTableComisiones" value="#{comisionesBean.lstMetaSupervisorLazy}" widgetVar="loteTable" rowIndexVar="row" paginator="true" rows="15" style="width:100%"
+					size="small" emptyMessage="No se encontraron comisiones." paginatorPosition="bottom" rowKey="#{com.id}" selection="#{comisionesBean.metaSupervisorSelected}" selectionMode="single">
+					
+					<p:ajax event="rowSelect" update="dialogSupervisorComision" listener="#{comisionesBean.listarComisiones}" onstart="PF('blockUIWidget').block();" oncomplete="PF('comisionSupervisorDialog').show();PF('blockUIWidget').unblock()" />
+					
+					<p:column width="25px">
+		                      #{row +1}
+		        	</p:column>
+		        	
+		        	<p:column headerText="Supervisor" sortBy="#{com.persoSupervisor.surnames}" filterMatchMode="contains" >
+						<h:outputText value="#{com.personSupervisor.surnames.concat(' ').concat(com.personSupervisor.names)}" />
+					</p:column>
+					
+					
+				
+					<p:column headerText="Monto Comisión" filterMatchMode="contains" style="text-align: center">
+						<h:outputText value="#{comisionesBean.obtenerComisionSupervisor(com)}"  >
+		                    <f:convertNumber currencySymbol="" type="currency"  />
+		                </h:outputText> 
+					</p:column>
+					
+					<p:column headerText="Lotes Vendidos" filterMatchMode="contains" style="text-align: center" >
+						<h:outputText value="#{comisionesBean.obtenerLotesVendidosSupervisor(com)}"  />
+					</p:column>
+					
+					<p:column headerText="Bono Viático Supervisor" filterMatchMode="contains" style="text-align: center" >
+						<h:outputText value="#{com.bono}"  />
+					</p:column>
+					
+					<p:column headerText="Meta" filterMatchMode="contains" style="text-align: center">
+						<h:outputText value="#{com.meta}"  />
+					</p:column>
+					<p:column headerText="Alcance Meta" filterMatchMode="contains" style="text-align: center">
+						<p:progressBar widgetVar="progressBar" value="#{comisionesBean.calcularPorcentaje(com)}" labelTemplate="{value}%" />					
+					</p:column>				
+					<p:column headerText="">
+					<p:commandButton icon="pi pi-pencil" styleClass="rounded-button ui-button-info" process="@this" oncomplete="PF('metaDialog').show()" action="#{comisionesBean.setearDatosMetaSupervisor}" 
+							update="metaDialog" >
+						<f:setPropertyActionListener value="#{com}" target="#{comisionesBean.metaSupervisorSelected}"  />
+					</p:commandButton>
+				</p:column>
+					
+				</p:dataTable>
+			
+			</p:tab>
+		</p:tabView>
+	</h:form>
+	
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogSupervisorComision" header="SUPERVISOR: #{comisionesBean.metaSupervisorSelected.personSupervisor.names}" 
+		widgetVar="comisionSupervisorDialog" resizable="false" closable="true"
+		appendTo="@(body)" width="100%" height="850px">
+		<h:form id="formSupervisorDialog">
+			<p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{comisionesBean.procesarExcel}"
+                         icon="pi pi-arrow-down" styleClass="mr-2">
+            <p:fileDownload value="#{comisionesBean.fileDes}"/> 
+      		</p:commandButton>
+      		
+      		<p:commandButton value="Reporte Ventas y Sep." ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{comisionesBean.procesarExcelReporteVentasAsesores}" style="margin-left: 40px"
+                         icon="pi pi-arrow-down">
+            <p:fileDownload value="#{comisionesBean.fileDes2}"/> 
+      		</p:commandButton>
+      		
+      		<pe:remoteCommand update="com" name="updateTableCuotaContrato" />
+			
+			<p:dataTable var="com" id="com" value="#{comisionesBean.lstComisiones}" widgetVar="comisionesTable" rowIndexVar="row" paginator="true" rows="15" style="width:100%"
+					size="small" emptyMessage="No se encontraron comisiones." paginatorPosition="bottom" rowKey="#{com.id}" selectionMode="single">
+				
+				<f:facet name="header">
+					<h:outputText id="for_doc" value="LISTA DE ASESORES CON VENTAS" />
+				</f:facet>
+				<p:ajax event="rowToggle" />
+				<p:column style="width:25px">
+					<p:rowToggler />
+				</p:column>
+				<p:column style="width:25px">
+					<h:outputLabel value="#{row +1}" />
+				</p:column>
+				<p:column headerText="Asesor">
+					<h:outputText
+						value="#{com.personaAsesor.surnames} #{com.personaAsesor.names}" />
+				</p:column>
+				<p:column headerText="Total Comisión">
+					<h:outputText value="#{comisionesBean.obtenerComisionAsesor(com.personaAsesor)}" />
+				</p:column>
+				<p:column headerText="Bono Viático">
+					<h:outputText value="#{com.bono}" />
+				</p:column>
+				<p:column headerText="Bono Ext">
+					<h:outputText value="#{com.bonoExtraordinario}" />
+				</p:column>
+				
+				<p:column headerText="Lotes Vendidos">
+					<h:outputText value="#{comisionesBean.obtenerLotesVendidosAsesor(com.personaAsesor)}" />
+				</p:column>
+				
+				<p:column headerText="Tipo Empleado">
+					<h:outputText value="#{comisionesBean.obtenerTipoEmpleado(com.personaAsesor)}" />
+					
+				</p:column>
+				<p:column headerText="" rendered="#{navegacionBean.usuarioLogin.modificarComisiones eq true}">
+					<p:commandButton icon="pi pi-pencil" styleClass="rounded-button ui-button-info" process="@this" oncomplete="PF('comisionDialog').show()" action="#{comisionesBean.setearDatosComision}" 
+							update="comisionDialog" >
+						<f:setPropertyActionListener value="#{com}" target="#{comisionesBean.comisionesSelected}"  />
+					</p:commandButton>
+				</p:column>
+				
+				<p:rowExpansion>
+
+					<p:dataTable showGridlines="true" var="det" value="#{comisionesBean.obtenerDetalleComisiones(com.personaAsesor)}" style=" margin-left: 5px; margin-bottom: 40px; margin-top: 20px;width:100%" rowKey="#{det.id}" id="detTable">
+						
+						<p:column headerText="Manzana/Lote" style="text-align: center;">
+							<p:outputLabel value="#{det.plantillaVenta.lote.manzana.name}/#{det.plantillaVenta.lote.numberLote}" />
+						</p:column>
+						<p:column headerText="Proyecto" style="text-align: center;">
+							<p:outputLabel value="#{det.plantillaVenta.lote.project.name}" />
+						</p:column>
+						
+						<p:column headerText="Tipo Pago" style="text-align: center;">
+							<p:outputLabel value="#{det.plantillaVenta.tipoPago}" />
+						</p:column>
+						<p:column headerText="Monto Venta" style="text-align: center;">
+							<p:outputLabel value="#{det.plantillaVenta.montoVenta}" />
+						</p:column>
+						<p:column headerText="Monto Inicial" style="text-align: center;">
+							<p:outputLabel value="#{det.plantillaVenta.montoInicial}" />
+						</p:column>
+						<p:column headerText="Monto Comisión" id="idColumnComision" style="text-align: center;">
+							<p:outputLabel value="#{det.montoComision}" />
+						</p:column>
+						<p:column headerText="Monto Comisión Supervisor" id="idColumnComisionSup" style="text-align: center;">
+							<p:outputLabel value="#{det.montoComisionSupervisor}" /> 
+						</p:column>
+						<p:column headerText="Monto Comisión Subgerente" id="idColumnComisionSub" style="text-align: center;">
+							<p:outputLabel value="#{det.montoComisionSubgerente}" />
+						</p:column>
+						<p:column rendered="#{navegacionBean.usuarioLogin.modificarComisiones eq true}">
+							<p:commandButton icon="pi pi-pencil" styleClass="rounded-button ui-button-success" process="@this" oncomplete="PF('detalleComisionDialog').show()" action="#{comisionesBean.setearDatosDetalleComision}" 
+									update="detalleComisionDialog" >
+								<f:setPropertyActionListener value="#{det}" target="#{comisionesBean.detalleComisionesSelected}"  />
+							</p:commandButton>
+						</p:column>
+					</p:dataTable>
+					
+					
+					
+
+				</p:rowExpansion>
+			</p:dataTable>
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="false" id="metaDialog" header="SUPERVISOR: #{comisionesBean.metaSupervisorSelected.personSupervisor.names}" widgetVar="metaDialog" resizable="false" closable="true" appendTo="@(body)" >
+		<h:form id="formMeta">
+			<h:panelGrid columns="2">
+				<p:outputLabel value="SUPERVISOR (A): " />
+				<p:outputLabel value="#{comisionesBean.metaSupervisorSelected.personSupervisor.surnames} #{comisionesBean.metaSupervisorSelected.personSupervisor.names}" />
+			
+				<p:outputLabel value="BONO SUPERVISOR: " />
+				<p:inputNumber decimalSeparator="." thousandSeparator="," value="#{comisionesBean.bonoSupervisor}" />
+				
+				
+				<p:commandButton value="GUARDAR" action="#{comisionesBean.saveMetaSupervisor}" update=":form:tabView:idTableComisiones :form:tabView:grid"/>
+				
+				
+        	</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="false" id="comisionDialog" header="Comisión" widgetVar="comisionDialog" resizable="false" closable="true" appendTo="@(body)" >
+		<h:form id="formComisiones">
+			<h:panelGrid columns="2">
+				<p:outputLabel value="ASESOR(A): " />
+				<p:outputLabel value="#{comisionesBean.comisionesSelected.personaAsesor.surnames} #{comisionesBean.comisionesSelected.personaAsesor.names}" />
+			
+				<p:outputLabel value="BONO VIÁTICO: " />
+				<p:inputNumber decimalSeparator="." thousandSeparator="," value="#{comisionesBean.bonoViatico}" />
+				
+				<p:outputLabel value="BONO EXTRAORDINARIO " />
+				<p:inputNumber decimalSeparator="." thousandSeparator="," value="#{comisionesBean.bonoExt}" />
+				
+				<p:commandButton value="GUARDAR" action="#{comisionesBean.saveComisiones}" update=":formSupervisorDialog:com :form:tabView:idTableComisiones :form:tabView:grid"/>
+				
+				
+        	</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="false" id="detalleComisionDialog" header="Detalles de Comisión" widgetVar="detalleComisionDialog" resizable="false" closable="true" appendTo="@(body)" >
+		<h:form id="formAñadirObservacionDialog">
+			<h:panelGrid columns="2">
+				<p:outputLabel value="ASESOR(A): " />
+				<p:outputLabel value="#{comisionesBean.detalleComisionesSelected.comisiones.personaAsesor.surnames} #{comisionesBean.detalleComisionesSelected.comisiones.personaAsesor.names}" />
+			
+				<p:outputLabel value="MAZANA/LOTE: " />
+				<p:outputLabel value="#{comisionesBean.detalleComisionesSelected.plantillaVenta.lote.manzana.name}/#{comisionesBean.detalleComisionesSelected.plantillaVenta.lote.numberLote}" />
+				
+				<p:outputLabel value="PROYECTO" />
+				<p:outputLabel value="#{comisionesBean.detalleComisionesSelected.plantillaVenta.lote.project.name}" />
+				
+				<p:outputLabel value="TIPO DE PAGO: " />
+				<p:outputLabel value="#{comisionesBean.detalleComisionesSelected.plantillaVenta.tipoPago}" />
+				
+				<p:outputLabel value="MONTO VENTA: " />
+				<p:outputLabel value="#{comisionesBean.detalleComisionesSelected.plantillaVenta.montoVenta}" />
+				
+				<p:outputLabel value="MONTO INICIAL: " />
+				<p:outputLabel value="#{comisionesBean.detalleComisionesSelected.plantillaVenta.montoInicial}" />
+				
+				<p:outputLabel value="MONTO COMISION: " />
+				<p:inputNumber decimalSeparator="." thousandSeparator="," value="#{comisionesBean.montoComisionAsesor}" />
+				
+				<p:outputLabel value="MONTO SUPERVISOR: " />
+				<p:inputNumber decimalSeparator="." thousandSeparator="," value="#{comisionesBean.comisionSupervisor}" />
+				
+				<p:outputLabel value="MONTO SUBGERENTE " />
+				<p:inputNumber decimalSeparator="." thousandSeparator="," value="#{comisionesBean.comisionSubgerente}" />
+				
+				<p:commandButton value="GUARDAR" action="#{comisionesBean.saveDetalleComisiones}" update=":formSupervisorDialog:com :form:tabView:idTableComisiones :form:tabView:grid"/>
+				
+				
+        	</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	<pe:blockUI widgetVar="blockUIWidget">          
+		<h:form style="background: white">           
+			<h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/>           
+		</h:form>            
+	</pe:blockUI>
+	
+    
+
+</ui:composition>

@@ -1,0 +1,737 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+
+	<h:form id="form">
+		<h2 style="color: #007d4c;">CONTABILIDAD > MOVIMIENTOS BANCARIOS</h2>
+		<p:selectOneButton value="#{movimientoBancarioBean.estado}" unselectable="false">
+			<f:selectItem itemLabel="Activos" itemValue="#{true}" />
+			<f:selectItem itemLabel="Inactivos" itemValue="#{false}" />
+			<p:ajax update=":form:idTableMovBanc" />
+		</p:selectOneButton> 
+		
+		<h:panelGrid columns="11">
+			<h:outputLabel value="Fecha inicio: " style="text-align:right"/>
+			<p:datePicker value="#{movimientoBancarioBean.fechaIni}" readonlyInput="true"/>
+			
+			<h:outputLabel value="Fecha fin: " style="text-align:right"/>
+			<p:datePicker value="#{movimientoBancarioBean.fechaFin}" readonlyInput="true" />
+			
+			<h:outputLabel value="Tipo: " style="margin-left: 30px"/>
+			<p:selectOneMenu value="#{movimientoBancarioBean.tipoIngresoEgreso}" style="margin:5px">
+				<f:selectItem itemLabel="[-Todos-]" itemValue="" />
+				<f:selectItem itemLabel="Abono" itemValue="Abono" />
+				<f:selectItem itemLabel="Cargo" itemValue="Cargo" />
+				<p:ajax update="form:idTipoMov" listener="#{movimientoBancarioBean.listarTipoMovimientoFilter}" />
+			</p:selectOneMenu>
+			
+			<h:outputLabel value="Tipo: " style="margin-left: 30px"/>
+			<p:selectOneMenu id="idTipoMov" value="#{movimientoBancarioBean.tipoMovimientoFilter}" converter="#{movimientoBancarioBean.getConversorTipoMovimiento()}"  >
+               	<f:selectItem itemLabel="[-Todos-]" itemValue="#{null}"/>
+               	<f:selectItems value="#{movimientoBancarioBean.lstTipoMovimientoFilter}" var="cb" itemLabel="#{cb.nombre}" itemValue="#{cb}"/>
+			</p:selectOneMenu>
+			
+			<h:outputLabel value="Sucursal:" style="margin-left: 30px"/>  
+           	<p:selectOneMenu value="#{movimientoBancarioBean.sucursalSelected}" style="margin:5px;width:250px" converter="#{movimientoBancarioBean.conversorSucursal}">
+           		<f:selectItem itemLabel="[-TODAS-]" itemValue="#{null}"/>
+				<f:selectItems value="#{movimientoBancarioBean.lstSucursales}" var="suc" itemLabel="#{suc.razonSocial}" itemValue="#{suc}"/> 
+			</p:selectOneMenu>
+			
+			<p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop); PF('blockUIWidgetGeneral').block();" actionListener="#{movimientoBancarioBean.procesarExcelDetalleCabecera}" oncomplete="PF('blockUIWidgetGeneral').unblock();" icon="pi pi-file-excel" styleClass="mr-2">
+	           <p:fileDownload value="#{movimientoBancarioBean.fileDetalle}"/> 
+	      	</p:commandButton>
+		</h:panelGrid>
+		
+		
+		
+		<p:commandButton icon="pi pi-cog" value="Mant. Tipo Mov." action="#{movimientoBancarioBean.iniciarTipoMovimientoLazy}" update="formMovDialog" styleClass="rounded-button ui-button-secondary" title="MANTENIMIENTO DE TIPO MOV." oncomplete="PF('dialogMantMov').show();"/>
+		    
+		<p:dataTable var="mov" id="idTableMovBanc" value="#{movimientoBancarioBean.lstMovimientoBancLazy}" widgetVar="movimientoTable" rowIndexVar="row" paginator="true" rows="30" size="small"
+			emptyMessage="No se encontraron Movimiento Bancarios."	paginatorPosition="bottom" rowKey="#{mov.id}" selection="#{movimientoBancarioBean.movimientoBancarioSelected}" selectionMode="single">
+			
+			<p:ajax event="rowSelect" listener="#{movimientoBancarioBean.verDetalles}" update="detalleMovimientoDialog" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock(); PF('detalleMovimientoDialog').show();" />
+			
+			
+			<f:facet name="header">
+				<div class="p-d-flex p-ai-center p-jc-between">
+					<span>Lista de Movimientos Bancarios</span>
+				</div>
+			</f:facet>
+	
+			<p:column style="width:42px;text-align: left">
+				<f:facet name="header">
+					<p:commandLink action="#{movimientoBancarioBean.nuevoMovimientoBancario()}"
+						update=":dialogMovimiento"
+						oncomplete="PF('movimientoDialog').show();"
+						title="NUEVO MOVIMIENTO">
+						<p:graphicImage width="50" value="/recursos/images/anadir.png" />
+	
+					</p:commandLink>
+				</f:facet>
+			</p:column>
+	
+			<p:column width="25px">
+	                      #{row +1}
+	        </p:column>
+	        
+			<p:column headerText="Mes" sortBy="#{mov.mes}" filterBy="#{mov.mes}" filterMatchMode="contains">
+				<h:outputText value="#{mov.mes}" />
+			</p:column>
+			<p:column headerText="Año" sortBy="#{mov.anio}" filterBy="#{mov.anio}" filterMatchMode="contains">
+				<h:outputText value="#{mov.anio}" />
+			</p:column>
+			<p:column headerText="Banco" sortBy="#{mov.cuentaBancaria.banco.nombre}" filterMatchMode="contains">
+				<h:outputText value="#{mov.cuentaBancaria.banco.nombre}" />
+			</p:column>
+			<p:column headerText="Cuenta" sortBy="#{mov.cuentaBancaria.numero}" filterMatchMode="contains">
+				<f:facet name="header">
+					Cuenta
+					<p:selectOneMenu value="#{movimientoBancarioBean.cuentaBancariaFilter}" converter="#{movimientoBancarioBean.conversorCuentaBancariaAll}"  style="width:100%">
+						<f:selectItem itemLabel="[-Niguno-]" itemValue="#{null}"/>
+	                    <f:selectItems value="#{movimientoBancarioBean.lstCuentaBancariaAll}" var="cb" itemLabel="#{cb.banco.abreviatura} : #{cb.numero}  (#{cb.moneda eq 'D'?'Dól':'Sol'}) #{cb.sucursal.prenombre}" itemValue="#{cb}"/>
+   						<p:ajax update=":form:idTableMovBanc" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();" />
+	                    
+	                </p:selectOneMenu>
+				</f:facet>
+			
+				<h:outputText value="#{mov.cuentaBancaria.numero}" />
+			</p:column>
+			<p:column headerText="Saldo Inicial" sortBy="#{mov.saldoInicial}" filterMatchMode="contains">
+				<h:outputText value="#{mov.saldoInicial}" > 
+					<f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+				</h:outputText>
+			</p:column>
+			<p:column headerText="Saldo Final">
+				<h:outputText value="#{movimientoBancarioBean.obtenerSaldoFinalCabecera(mov)}" > 
+					<f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+				</h:outputText>
+			</p:column>
+			<p:column headerText="Tipo Moneda" sortBy="#{mov.cuentaBancaria.moneda}" filterMatchMode="contains">
+				<h:outputText value="#{mov.cuentaBancaria.moneda eq 'D' ? 'Dólares' : 'Soles'}" />
+			</p:column>
+			<p:column headerText="Sucursal" sortBy="#{mov.cuentaBancaria.numero}" filterMatchMode="contains">
+				<h:outputText value="#{mov.cuentaBancaria.sucursal.razonSocial}" />
+			</p:column>
+		</p:dataTable>
+		
+		<p:contextMenu id="menuTableDoc" for="idTableMovBanc" >
+            <p:menuitem value="Modificar Movimiento" icon="pi pi-book" action="#{movimientoBancarioBean.modificarMovimientoBancario}"  update=":dialogMovimiento" oncomplete="PF('movimientoDialog').show()"/>	
+            <p:menuitem value="Importar Movimientos" action="#{movimientoBancarioBean.limpiarListaImportacion()}" icon="pi pi-plus-circle" update="importarMovimientoDialog" oncomplete="PF('importarMovimientoDialog').show()"/>	
+       		<p:menuitem value="Anular" icon="pi pi-trash" oncomplete="PF('anulaMovimiento').show()"  />
+  
+        </p:contextMenu>
+
+	</h:form>
+	
+	
+	<pe:blockUI target="dialogMantMov" widgetVar="blockUIWidgetDialogMant">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogMantMov" header="MANTENIMIENTO DE TIPO MOVIMIENTO" widgetVar="dialogMantMov" resizable="false" closable="true" width="40%" height="700px"
+		appendTo="@(body)" style="width:auto">
+		<h:form id="formMovMantDialog">
+		   
+			<h:panelGrid id="grid" columns="2">
+				<h:outputLabel value="Tipo: " />
+				<p:selectOneMenu value="#{movimientoBancarioBean.tipoMovMant}" style="margin:5px">
+					<f:selectItem itemLabel="Abono" itemValue="E" />
+					<f:selectItem itemLabel="Cargo" itemValue="S" />
+					<p:ajax update="idTableMovMant"/>
+				</p:selectOneMenu>	
+				
+				<h:outputLabel value="Nombre Movimiento: " /> 
+				<p:inputText value="#{movimientoBancarioBean.nombreMovMant}" maxlength="45" />
+				
+				<p:commandButton value="Guardar" action="#{movimientoBancarioBean.saveTipoMovimiento}" update="formMovMantDialog" onstart="PF('blockUIWidgetDialogMant').block();" oncomplete="PF('blockUIWidgetDialogMant').unblock();"/>
+			</h:panelGrid>
+
+			<p:dataTable var="mov" id="idTableMovMant" value="#{movimientoBancarioBean.lstTipoMovLazy}" 
+				widgetVar="movimientoTableMant" rowIndexVar="row" paginator="true" rows="15" size="small" emptyMessage="No se encontraron resultados."
+				paginatorPosition="bottom" rowKey="#{mov.id}">
+
+				<f:facet name="header">
+					<div class="p-d-flex p-ai-center p-jc-between">
+						<span>Tipo de Movimientos
+							#{movimientoBancarioBean.tipoMovMant eq "E"? 'ABONO':'CARGO'}</span>
+					</div>
+				</f:facet>
+
+				<p:column width="25px">
+	                      #{row +1}
+	        </p:column>
+
+				<p:column headerText="Nombre" sortBy="#{mov.nombre}"
+					filterBy="#{mov.nombre}" filterMatchMode="contains">
+					<h:outputText value="#{mov.nombre}" />
+				</p:column>
+				<p:column headerText="Tipo" sortBy="#{mov.tipo}">
+					<h:outputText value="#{mov.tipo eq 'S'? 'CARGO' : 'ABONO'}" />
+				</p:column>
+				<p:column headerText="">
+					<p:commandButton title="ELIMINAR" icon="pi pi-trash" update="idTableMovMant" actionListener="#{movimientoBancarioBean.eliminarTipoMovimiento(mov)}" styleClass="rounded-button ui-button-danger" />
+				</p:column>
+
+			</p:dataTable>
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogMovimiento" header="#{movimientoBancarioBean.tituloDialog}" widgetVar="movimientoDialog" resizable="false" closable="true"
+		appendTo="@(body)" style="width:auto">
+		<h:form id="formMovDialog">
+		   
+			<h:panelGrid id="grid" columns="2">
+				<h:outputLabel value="Mes: " />
+				<p:selectOneMenu value="#{movimientoBancarioBean.movimientoBancarioSelected.mes}" style="margin:5px">
+					<f:selectItem itemLabel="ENERO" itemValue="ENERO" />
+					<f:selectItem itemLabel="FEBRERO" itemValue="FEBRERO" />
+					<f:selectItem itemLabel="MARZO" itemValue="MARZO" />
+					<f:selectItem itemLabel="ABRIL" itemValue="ABRIL" />
+					<f:selectItem itemLabel="MAYO" itemValue="MAYO" />
+					<f:selectItem itemLabel="JUNIO" itemValue="JUNIO" />
+					<f:selectItem itemLabel="JULIO" itemValue="JULIO" />
+					<f:selectItem itemLabel="AGOSTO" itemValue="AGOSTO" />
+					<f:selectItem itemLabel="SEPTIEMBRE" itemValue="SEPTIEMBRE" />
+					<f:selectItem itemLabel="OCTUBRE" itemValue="OCTUBRE" />
+					<f:selectItem itemLabel="NOVIEMBRE" itemValue="NOVIEMBRE" />
+					<f:selectItem itemLabel="DICIEMBRE" itemValue="DICIEMBRE" />
+				</p:selectOneMenu>	
+				
+				<h:outputLabel value="Año: " /> 
+				<p:selectOneMenu value="#{movimientoBancarioBean.movimientoBancarioSelected.anio}" style="margin:5px">
+					<f:selectItem itemLabel="2021" itemValue="2021" />
+					<f:selectItem itemLabel="2022" itemValue="2022" />
+					<f:selectItem itemLabel="2023" itemValue="2023" />
+					<f:selectItem itemLabel="2024" itemValue="2024" />
+					<f:selectItem itemLabel="2025" itemValue="2025" />
+					<f:selectItem itemLabel="2026" itemValue="2026" />
+					<f:selectItem itemLabel="2027" itemValue="2027" />
+					<f:selectItem itemLabel="2028" itemValue="2028" />
+					<f:selectItem itemLabel="2029" itemValue="2029" />
+					<f:selectItem itemLabel="2030" itemValue="2030" />
+					<f:selectItem itemLabel="2031" itemValue="2031" />
+				</p:selectOneMenu>
+				
+				<h:outputLabel value="Cuenta Bancaria: " /> 
+				<p:selectOneMenu value="#{movimientoBancarioBean.movimientoBancarioSelected.cuentaBancaria}" converter="#{movimientoBancarioBean.conversorCuentaBancaria}" >
+                    <f:selectItems value="#{movimientoBancarioBean.lstCuentaBancaria}" var="cb" itemLabel="#{cb.banco.abreviatura} : #{cb.numero}  (#{cb.moneda eq 'D'?'Dól':'Sol'}) #{cb.sucursal.prenombre}" itemValue="#{cb}"/>
+                </p:selectOneMenu>
+				
+				<h:outputLabel value="Saldo Inicial: " /> 
+				<p:inputNumber decimalSeparator="." thousandSeparator=","   value="#{movimientoBancarioBean.movimientoBancarioSelected.saldoInicial}" />
+				
+				<p:commandButton value="Guardar" action="#{movimientoBancarioBean.saveMovimientoBancario}" update=":form:idTableMovBanc :formMovDialog"/>
+			</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="detalleMovimientoDialog" 
+		header="DETALLES - #{movimientoBancarioBean.movimientoBancarioSelected.cuentaBancaria.banco.nombre} : #{movimientoBancarioBean.movimientoBancarioSelected.cuentaBancaria.numero} / #{movimientoBancarioBean.movimientoBancarioSelected.mes} - #{movimientoBancarioBean.movimientoBancarioSelected.anio} " 
+		widgetVar="detalleMovimientoDialog" resizable="false" closable="true" appendTo="@(body)" style="width:auto" height="800px">
+		
+		<h:form id="formDetalleMov">
+		   	<h:outputLabel value="Saldo Inicial: " style="font-weight:bold; font-size: 25px;"/> 
+			<h:outputText  value="#{movimientoBancarioBean.movimientoBancarioSelected.saldoInicial}" style="font-weight:bold; font-size: 25px; color: green" >
+			    <f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+			</h:outputText>
+			
+			<h:outputLabel value="Saldo Final: " style="font-weight:bold; font-size: 25px; margin-left: 40px"/> 
+			<h:outputText  value="#{movimientoBancarioBean.saldoFinalMovimiento}" style="font-weight:bold; font-size: 25px; color: green" >
+			    <f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+			</h:outputText>
+			
+			<h:outputText value="Busqueda Por: " style="font-weight:bold; font-size: 25px; margin-left: 40px"/>
+			<p:selectOneMenu value="#{movimientoBancarioBean.busquedaPor}"  > 
+				<f:selectItem itemLabel="[-TODOS-]" itemValue="todos" />
+				<f:selectItem itemLabel="Abonos Identidificados" itemValue="abonosIdentificados" />
+				<f:selectItem itemLabel="Cargos Identificados" itemValue="cargosIdentificados" />
+				<f:selectItem itemLabel="Abonos y Cargos Identificados" itemValue="abonosCargosIdentificados" />
+				<p:divider styleClass="mt-0" />
+				
+				<f:selectItem itemLabel="Abonos Sin Identificar" itemValue="abonosSinIdentificar" />
+				<f:selectItem itemLabel="Cargos Sin Identificar" itemValue="cargosSinIdentificar" />
+				<f:selectItem itemLabel="Abonos y Cargos Sin Identificar" itemValue="abonosCargosSinIdentificar" />
+				<p:ajax update="idTableDetalle, gridAbonoCargo" listener="#{movimientoBancarioBean.calcularMontosIdentificados}"/>
+			</p:selectOneMenu>
+			
+			<p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{movimientoBancarioBean.procesarExcel}" icon="pi pi-file-excel" styleClass="ui-button-success" style="margin-left:20px">
+	           <p:fileDownload value="#{movimientoBancarioBean.fileDes}"/> 
+	      	</p:commandButton>
+			
+			<h:panelGrid columns="8" id="gridAbonoCargo">
+				<h:outputText value="Total Abono Identificado:" style="font-weight:bold; font-size: 25px; margin-left: 40px" rendered="#{movimientoBancarioBean.busquedaPor eq 'abonosIdentificados' or movimientoBancarioBean.busquedaPor eq 'abonosCargosIdentificados'}"/>
+				<h:outputText  value="#{movimientoBancarioBean.totalAbonoIdent}" style="font-weight:bold; font-size: 25px; color: green" rendered="#{movimientoBancarioBean.busquedaPor eq 'abonosIdentificados' or movimientoBancarioBean.busquedaPor eq 'abonosCargosIdentificados'}" >
+				    <f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+				</h:outputText>
+				
+				<h:outputText value="Total Cargo Identificado:" style="font-weight:bold; font-size: 25px; margin-left: 40px" rendered="#{movimientoBancarioBean.busquedaPor eq 'cargosIdentificados' or movimientoBancarioBean.busquedaPor eq 'abonosCargosIdentificados'}"/>
+				<h:outputText  value="#{movimientoBancarioBean.totalCargoIdent}" style="font-weight:bold; font-size: 25px; color: green" rendered="#{movimientoBancarioBean.busquedaPor eq 'cargosIdentificados' or movimientoBancarioBean.busquedaPor eq 'abonosCargosIdentificados'}">
+				    <f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+				</h:outputText>
+				
+				<h:outputText value="Total Abono Sin Identificar:" style="font-weight:bold; font-size: 25px; margin-left: 40px" rendered="#{movimientoBancarioBean.busquedaPor eq 'abonosSinIdentificar' or movimientoBancarioBean.busquedaPor eq 'abonosCargosSinIdentificar'}"/>
+				<h:outputText  value="#{movimientoBancarioBean.totalAbonoSinIdent}" style="font-weight:bold; font-size: 25px; color: green" rendered="#{movimientoBancarioBean.busquedaPor eq 'abonosSinIdentificar' or movimientoBancarioBean.busquedaPor eq 'abonosCargosSinIdentificar'}" >
+				    <f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+				</h:outputText>
+				
+				<h:outputText value="Total Cargo Sin Identificar:" style="font-weight:bold; font-size: 25px; margin-left: 40px" rendered="#{movimientoBancarioBean.busquedaPor eq 'cargosSinIdentificar' or movimientoBancarioBean.busquedaPor eq 'abonosCargosSinIdentificar'}"/>
+				<h:outputText  value="#{movimientoBancarioBean.totalCargoSinIdent}" style="font-weight:bold; font-size: 25px; color: green" rendered="#{movimientoBancarioBean.busquedaPor eq 'cargosSinIdentificar' or movimientoBancarioBean.busquedaPor eq 'abonosCargosSinIdentificar'}">
+				    <f:convertNumber type="currency" currencySymbol="S/" pattern="#,##0.00"/>
+				</h:outputText>
+			</h:panelGrid>
+			
+			
+			
+			
+			<p:dataTable var="detalle" id="idTableDetalle" value="#{movimientoBancarioBean.lstDetalleMovimientoBancLazy}" widgetVar="detalleTable" rowIndexVar="row" paginator="true" rows="25" size="small"
+					emptyMessage="No se encontraron detalles." editable="true" editMode="cell" paginatorPosition="bottom" rowKey="#{detalle.id}" 
+					selection="#{movimientoBancarioBean.detalleMovimientoSelected}" selectionMode="single" style="width: 120%;" >
+			
+						
+				<f:facet name="header">
+					<div class="p-d-flex p-ai-center p-jc-between">
+						<span>LISTA DE MOVIMIENTOS BANCARIOS</span>
+					</div>
+				</f:facet>   
+										
+		        <p:column headerText="Nro"  width="25px" filterMatchMode="contains">
+					#{row +1}
+				</p:column>
+				
+				<p:column headerText="Fecha Operación" filterMatchMode="contains" sortBy="#{detalle.fechaOperacion}" >
+					<f:facet name="header">
+						Fecha Operación
+						<p:datePicker value="#{movimientoBancarioBean.fechaDetalleFilter}"> 
+							<p:ajax update="idTableDetalle"></p:ajax>
+						</p:datePicker>
+					</f:facet>
+				
+	        		
+	        		<p:cellEditor>
+	                    <f:facet name="output">
+	                       	<h:outputText value="#{detalle.fechaOperacion}" > 
+			        			<f:convertDateTime pattern="dd/MM/yyyy" />
+			        		</h:outputText>
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:datePicker id="dateFecha" value="#{detalle.fechaOperacion}" rendered="#{navegacionBean.usuarioLogin.modificarDetalleMovimientoBancario eq true}"> 
+	                        	<p:ajax event="dateSelect" listener="#{movimientoBancarioBean.editarFecha(detalle)}" update="idTableDetalle"/>
+	                        </p:datePicker>
+	                    </f:facet>
+	                </p:cellEditor>
+				</p:column>
+				
+				<p:column headerText="Fecha Proceso" filterMatchMode="contains" >
+					<h:outputText value="#{detalle.fechaProceso}" > 
+	        			<f:convertDateTime pattern="dd/MM/yyyy" />
+	        		</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Hora" filterMatchMode="contains" >
+					<h:outputText value="#{detalle.hora}" />
+				</p:column>
+				
+				<p:column headerText="Nro. Operación" filterMatchMode="contains" >
+					<p:cellEditor>
+	                    <f:facet name="output">
+	                        <h:outputText value="#{detalle.numeroOperacion}"/>
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:inputText value="#{detalle.numeroOperacion}" maxlength="200" style="width:90%" rendered="#{navegacionBean.usuarioLogin.modificarDetalleMovimientoBancario eq true}"> 
+	                        	<p:ajax event="blur" update="idTableDetalle" listener="#{movimientoBancarioBean.actualizarDetalleMovimiento(detalle)}"/>
+	                        </p:inputText>
+	                    </f:facet>	
+	                </p:cellEditor>
+					
+				</p:column>
+				
+				<p:column headerText="Descripcion / Referencia" filterMatchMode="contains" width="20%" >
+					<h:outputText value="#{detalle.descripcion}" />
+				</p:column>
+				
+				<p:column headerText="Emp. Aprobación:" filterMatchMode="contains" >
+					<p:cellEditor>
+	                    <f:facet name="output">
+	                        <h:outputText value="#{detalle.empleadoAprueba eq null ? '[-Ninguno-]': detalle.empleadoAprueba.person.surnames.concat(' ').concat(detalle.empleadoAprueba.person.names)}" />
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:selectOneMenu value="#{detalle.empleadoAprueba}" filter="true" converter="#{movimientoBancarioBean.conversorEmpleado}" style="margin:5px; width:130px" filterMatchMode="contains">
+	                        	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+	                        	<f:selectItems value="#{movimientoBancarioBean.lstEmpleado}" var="cb" itemLabel="#{cb.person.surnames} #{cb.person.names}" itemValue="#{cb}"/>
+	                        	<p:ajax update="idTableDetalle" listener="#{movimientoBancarioBean.actualizarDetalleMovimiento(detalle)}"/>
+							</p:selectOneMenu>
+	                    </f:facet>	
+	                </p:cellEditor>
+					
+				</p:column>
+				
+				<p:column headerText="Depositado a:" filterMatchMode="contains" >
+					<p:cellEditor>
+	                    <f:facet name="output">
+	                        <h:outputText value="#{detalle.personaDestino eq null ? '[-Ninguno-]': detalle.personaDestino.surnames.concat(' ').concat(detalle.personaDestino.names)}" />
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:selectOneMenu value="#{detalle.personaDestino}" filter="true" converter="#{movimientoBancarioBean.conversorPersona}" style="margin:5px; width:130px" filterMatchMode="contains">
+	                        	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+	                        	<f:selectItems value="#{movimientoBancarioBean.lstPersonas}" var="cb" itemLabel="#{cb.surnames} #{cb.names}" itemValue="#{cb}"/>
+	                        	<p:ajax update="idTableDetalle" listener="#{movimientoBancarioBean.actualizarDetalleMovimiento(detalle)}"/>
+							</p:selectOneMenu>
+	                    </f:facet>	
+	                </p:cellEditor>
+					
+				</p:column>
+				
+				
+				
+				<p:column headerText="Tipo Movimiento" filterMatchMode="contains" >
+					<p:cellEditor>
+	                    <f:facet name="output">
+	                        <h:outputText value="#{detalle.tipoMovimiento eq null ? '[-Ninguno-]': detalle.tipoMovimiento.nombre}" />
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:selectOneMenu filter="true" value="#{detalle.tipoMovimiento}" converter="#{movimientoBancarioBean.getConversorTipoMovimiento(detalle)}" style="margin:5px; width:130px" rendered="#{detalle.importe lt 0 ? navegacionBean.usuarioLogin.modificarMovimientoCargo : true}" >
+	                        	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+	                        	<f:selectItems value="#{movimientoBancarioBean.listarTipoMovimiento(detalle)}" var="cb" itemLabel="#{cb.nombre}" itemValue="#{cb}"/>
+	                        	<p:ajax update="idTableDetalle" listener="#{movimientoBancarioBean.actualizarDetalleMovimiento(detalle)}"></p:ajax>
+							</p:selectOneMenu>
+	                    </f:facet>	
+	                </p:cellEditor>
+					
+				</p:column>
+				
+				<p:column headerText="Cargo" filterMatchMode="contains">
+					<h:outputText value="#{detalle.importe}" rendered="#{detalle.importe lt 0}" />
+				</p:column>
+				
+				<p:column headerText="Abono" filterMatchMode="contains">
+					<h:outputText value="#{detalle.importe}" rendered="#{detalle.importe gt 0}" />
+				</p:column>
+				
+				<p:column headerText="Observacion" filterMatchMode="contains" style="width:500px">
+					<p:cellEditor>
+	                    <f:facet name="output">
+	                        <h:outputText value="#{detalle.observacion}"/>
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:inputTextarea rows="6" cols="40" value="#{detalle.observacion}" maxlength="400"> 
+	                        	<p:ajax event="blur" update="idTableDetalle" listener="#{movimientoBancarioBean.actualizarDetalleMovimiento(detalle)}"/>
+	                        </p:inputTextarea>
+	                    </f:facet>	
+	                </p:cellEditor>
+				</p:column>
+				
+				<p:column headerText="PROY-MZ-LT" filterMatchMode="contains">
+					<h:outputText value="#{detalle.lote.project.name} - #{detalle.lote.manzana.name} - #{detalle.lote.numberLote}" />
+				</p:column>
+				
+				<p:column filterMatchMode="contains">
+					<p:commandButton title="ASIGNAR LOTE" icon="pi pi-search-plus" action="#{movimientoBancarioBean.modificarLoteDetalle}" update=":formLote" styleClass="rounded-button ui-button-success"  oncomplete="PF('loteDialog').show()" >
+						<f:setPropertyActionListener value="#{detalle}" target="#{movimientoBancarioBean.detalleMovimientoSelected}" />
+					</p:commandButton>
+					
+					<p:commandButton title="Ver Documento" icon="pi pi-book" action="#{movimientoBancarioBean.listarDetalleDocumentoVenta(detalle)}" update="formDocumentoVentaDialog" styleClass="rounded-button ui-button-secondary"  >
+						<f:setPropertyActionListener value="#{detalle}" target="#{movimientoBancarioBean.detalleMovimientoSelected}" />
+					</p:commandButton>
+					
+					
+					<p:commandButton id="botton" title="Ver Imagen" icon="pi pi-image" update="imagenLoad" process="@this" styleClass="rounded-button ui-button-help" >
+						<f:setPropertyActionListener value="#{detalle.imagen.nombre}" target="#{loadImageDocumentoBean.nombreArchivo}"  />
+					</p:commandButton>
+					<p:overlayPanel for="botton" dismissable="false" showCloseIcon="true" style="width:550px">
+						<h:commandLink value="Descargar Imagen" action="#{fileDownloadBean.downloadFile(navegacionBean.sucursalLogin.empresa.rutaDocumentoVenta.concat(detalle.imagen.nombre))}" style="font-size: 20px;color: #3399ff;" />
+							
+			        	<p:graphicImage width="500px"  value="#{loadImageDocumentoBean.image}" style="float: left;" id="imagenLoad" cache="false"/>
+			        </p:overlayPanel>
+			        
+					<p:commandButton  title="ELIMINAR DETALLE" icon="pi pi-trash" styleClass="rounded-button ui-button-danger" action="#{movimientoBancarioBean.eliminarFilaDetalle(detalle)}" rendered="#{navegacionBean.usuarioLogin.modificarDetalleMovimientoBancario eq true}"
+							update="idTableDetalle"/>	
+				</p:column>
+						
+			</p:dataTable>
+			
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog height="670px" modal="true" dynamic="true" closeOnEscape="true" id="dialogDocumentoVenta" header="DOCUMENTO DE VENTA" widgetVar="docVentDialog" resizable="false" closable="true"
+		appendTo="@(body)" style="background-color:green;" width="80%" >
+		<h:form id="formDocumentoVentaDialog">
+
+			<h:panelGrid width="100%" columns="2" styleClass="companyHeaderGrid"> 
+			
+				<p:graphicImage  value="#{movimientoBancarioBean.obtenerRutaLogo(movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.sucursal)}"  library="demo" style="width:150px"/>	
+
+	        	<h:panelGrid columns="1" style="float:right" >	
+	        		<h:panelGrid columns="1" >	
+	        			<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.tipoDocumento.abreviatura eq 'B'?'BOLETA': movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.tipoDocumento.abreviatura eq 'F'?'FACTURA': movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.tipoDocumento.abreviatura eq 'C'?'NOTA DE CRÉDITO': 'NOTA DE DÉBITO'} N° #{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.serie}-#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.numero}" style="width : 100px;color:#337CFF;font-size: 20px;"/>				
+					</h:panelGrid>
+					<h:panelGrid columns="2" >	
+						<h:outputText value="Fecha Emisión:" style="float:right"/>
+		        		<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.fechaEmision}" style="float:right" > 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputText>
+					</h:panelGrid>
+					
+				</h:panelGrid>
+			</h:panelGrid>
+			
+			<h:panelGrid columns="2" styleClass="companyHeaderGrid">
+	
+				<h:outputText value="Ruc:" />
+	        	<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.ruc}" />
+				
+				<h:outputText value="Cliente:" />
+	        	<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.razonSocial}" />
+	
+				<h:outputText value="Dirección:" />
+	        	<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.direccion}" />
+	
+				<h:outputText value="Tipo Pago:" />
+	        	<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.tipoPago}"  />
+	        	
+	        	<h:outputText value="Moneda:" />
+	        	<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.tipoMoneda eq 'S'?'Soles':'Dólares'}"  />
+	        	
+	        	<h:outputText value="Observación:" />
+	        	<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.observacion}"  />
+	        	
+	        	<h:outputText value="Correo 1:" />
+	        	<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.cliente.email1Fe}"  />
+	        	 
+		        <h:outputText value="Correo 2:" />
+		        <h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.cliente.email2Fe}"  />
+		       
+		        <h:outputText value="Correo 3:" />
+		        <h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.cliente.email3Fe}"  />
+		        
+		        <h:outputText value="Documento Referencia:" rendered="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.documentoVentaRef ne null}"/>
+		        <p:outputLabel value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.documentoVentaRef.serie}-#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.documentoVentaRef.numero}" rendered="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.documentoVentaRef ne null}"/>
+	
+				<h:outputText value="Número Nota Crédito:" rendered="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.numeroNotaCredito ne null}"/>
+		        <p:outputLabel value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.numeroNotaCredito}" rendered="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.numeroNotaCredito ne null}"/>
+	
+				<h:outputText value="Número Nota Débito:" rendered="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.numeroNotaDebito ne null}"/>
+		        <p:outputLabel value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.numeroNotaDebito}" rendered="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.numeroNotaDebito ne null}"/>
+	
+			</h:panelGrid>   
+				
+			<h:panelGrid>
+		
+				<p:dataTable var="det" id="idTableDetalleDocumento" value="#{movimientoBancarioBean.lstDetalleDocumentoVentaSelected}"  rowIndexVar="row" paginator="true" rows="15" size="small"
+				emptyMessage="No se encontraron detalles de documento de venta." style="width:100%" paginatorPosition="bottom" rowKey="#{det.id}">
+	
+					<p:column headerText="Cantidad" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="1"/>
+					</p:column>
+					
+					<p:column headerText="Descripción" filterMatchMode="contains" style="text-align:center;width:400px" >
+						<h:outputText value="#{det.descripcion}"  style="width:400px"/>
+					</p:column>
+	
+					<p:column headerText="Amortización" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="#{det.amortizacion}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Interés" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="#{det.interes}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Adelanto" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="#{det.adelanto}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Importe de Venta(**)" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="#{det.importeVenta}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+			
+				</p:dataTable>
+	
+			</h:panelGrid>
+			
+			<h:panelGrid style="width:50%;float:left;" columns="1" >	
+				<h:panelGrid  columns="2" styleClass="companyHeaderGrid">
+				
+					<h:outputText value="Son:" />
+	         		<h:outputText value="#{movimientoBancarioBean.montoLetra}" />
+	
+				</h:panelGrid>
+	
+			</h:panelGrid>
+				
+			<h:panelGrid style="width:50%;float:right;" columns="1" >	
+				<h:panelGrid style="float:right"  columns="3" styleClass="companyHeaderGrid">
+				
+					<h:outputText value="Sub-Total:" />
+					<h:outputText value="S/" />	         		
+	         		<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.subTotal}"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+				
+					<h:outputText value="Igv:" />
+					<h:outputText value="S/" />		
+	         		<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.igv}"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+	
+					<h:outputText value="Total:" style="color:blue"/>
+					<h:outputText value="S/" style="color:blue"/>	         		
+	         		<h:outputText value="#{movimientoBancarioBean.detalleMovimientoSelected.imagen.documentoVenta.total}" style="color:blue"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+	
+				</h:panelGrid>
+			</h:panelGrid>
+			
+			<h:panelGrid columns="2" >
+				<p:commandButton value="Descargar" icon="pi pi-file-pdf" action="#{movimientoBancarioBean.pdfDocumentoElectronico()}" ajax="false" />
+			</h:panelGrid>  
+		</h:form>
+	</p:dialog>
+	
+	
+	<pe:blockUI target="importarMovimientoDialog" widgetVar="blockUIWidgetDialogImportar">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="importarMovimientoDialog" header="IMPORTAR - #{movimientoBancarioBean.movimientoBancarioSelected.cuentaBancaria.banco.nombre} : #{movimientoBancarioBean.movimientoBancarioSelected.cuentaBancaria.numero} / #{movimientoBancarioBean.movimientoBancarioSelected.mes} - #{movimientoBancarioBean.movimientoBancarioSelected.anio} " widgetVar="importarMovimientoDialog" resizable="false" closable="true"
+		appendTo="@(body)" style="width:auto" height="800px">
+		<h:form id="formImportarMov" enctype="multipart/form-data">
+		   <p:fileUpload value="#{movimientoBancarioBean.file}" mode="simple" skinSimple="true" accept=".xls,.xlsx"/>
+		   <p:commandButton value="VER" icon="pi pi-search" onstart="PF('blockUIWidgetDialogImportar').block();" oncomplete="PF('blockUIWidgetDialogImportar').unblock();" action="#{movimientoBancarioBean.handleFileUpload}" update="formImportarMov" style="margin-left: 10px"/>
+		   <p:commandButton value="GUARDAR" icon="pi pi-save" action="#{movimientoBancarioBean.importarDetallesMovimientos}" style="margin-left: 10px" onstart="PF('blockUIWidgetDialogImportar').block();" oncomplete="PF('blockUIWidgetDialogImportar').unblock();" update="idTableDetalleMigracion"/>
+           <p:commandButton value="LIMPIAR" icon="pi pi-trash" onstart="PF('blockUIWidgetDialogImportar').block();" oncomplete="PF('blockUIWidgetDialogImportar').unblock();" action="#{movimientoBancarioBean.limpiarListaImportacion}" style="margin-left: 10px" update="formImportarMov"/>
+           <p:commandButton  value="DESCARGAR FORMATO" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop); PF('blockUIWidgetGeneral').block();" actionListener="#{movimientoBancarioBean.procesarExcelFormato}" icon="pi pi-file-excel" styleClass="mr-2" style="margin-left: 10px">
+	           <p:fileDownload value="#{movimientoBancarioBean.fileFormato}"/> 
+	      	</p:commandButton>
+	      	
+	      	<h:panelGrid columns="4">
+	      		<h:outputLabel value="Saldo Actual: " style="font-weight:bold; font-size: 25px;"/> 
+				<p:outputLabel value="#{movimientoBancarioBean.dineroActualCuenta}" style="font-weight:bold; font-size: 25px; color: green" >
+				    <f:convertNumber pattern="#,##0.00"/>
+				</p:outputLabel>
+								
+				<h:outputLabel value="Saldo Proyectado: " style="font-weight:bold; font-size: 25px; margin-left: 40px"/> 
+				<p:outputLabel  value="#{movimientoBancarioBean.dineroTemporalCuenta}" style="font-weight:bold; font-size: 25px; color: green" >
+				    <f:convertNumber pattern="#,##0.00"/>
+				</p:outputLabel>
+			</h:panelGrid>
+                  
+           <p:dataTable var="detalle" id="idTableDetalleMigracion" value="#{movimientoBancarioBean.lstDetalleImportar}" widgetVar="detalleTable" rowIndexVar="row" paginator="true" rows="25" size="small"
+					emptyMessage="No se encontraron detalles." editable="true"  editMode="cell" paginatorPosition="bottom" rowKey="#{detalle.id}">
+			
+						
+				<f:facet name="header">
+					<div class="p-d-flex p-ai-center p-jc-between">
+						<span>LISTA DE MOVIMIENTOS BANCARIOS MIGRACIÓN</span> 
+					</div>
+				</f:facet>   
+										
+		        <p:column headerText="Nro"  width="25px" filterMatchMode="contains">
+					#{row +1}
+				</p:column>
+				
+				<p:column headerText="Fecha Operación" filterMatchMode="contains" >
+					<h:outputText value="#{detalle.fechaOperacion}"> 
+	        			<f:convertDateTime pattern="dd/MM/yyyy" />
+	        		</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Fecha Proceso" filterMatchMode="contains" >
+					<h:outputText value="#{detalle.fechaProceso}" > 
+	        			<f:convertDateTime pattern="dd/MM/yyyy" />
+	        		</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Hora" filterMatchMode="contains" >
+					<h:outputText value="#{detalle.hora}" />
+				</p:column>
+				
+				<p:column headerText="Nro. Operación" filterMatchMode="contains" >
+					<h:outputText value="#{detalle.numeroOperacion}" />
+				</p:column>
+				
+				<p:column headerText="Descripcion / Referencia" filterMatchMode="contains" >
+					<h:outputText value="#{detalle.descripcion}" />
+				</p:column>
+				
+				<p:column headerText="Cargo" filterMatchMode="contains">
+					<h:outputText value="#{detalle.importe}" rendered="#{detalle.importe lt 0}" />
+				</p:column>
+				
+				<p:column headerText="Abono" filterMatchMode="contains">
+					<h:outputText value="#{detalle.importe}" rendered="#{detalle.importe gt 0}" />
+				</p:column>
+				
+				<p:column headerText="Observación" filterMatchMode="contains" >
+					<h:outputText value="#{detalle.observacion}" />
+				</p:column>
+				
+			</p:dataTable>
+			
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog appendTo="@(body)" modal="true" dynamic="true" id="loteDialog" header="ASIGNAR LOTE" widgetVar="loteDialog" resizable="false" closable="true">
+		<h:form id="formLote">
+			<h:panelGrid columns="2">
+				<h:outputLabel value="Proyecto:" />
+					 <p:selectOneMenu value="#{movimientoBancarioBean.proyectoMov}" converter="#{movimientoBancarioBean.conversorProject}" > 
+						<f:selectItem itemLabel="[-Seleccionar-]" itemValue="#{null}"/> 
+						<f:selectItems value="#{movimientoBancarioBean.lstProyectos}" var="pro" itemLabel="#{pro.name}" itemValue="#{pro}"/> 
+						<p:ajax update="manzana, lote" listener="#{movimientoBancarioBean.listarManzanas}"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Manzana: " />
+					<p:selectOneMenu id="manzana" value="#{movimientoBancarioBean.manzanaMov}" converter="#{movimientoBancarioBean.conversorManzana}" > 
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{movimientoBancarioBean.lstManzanas}" var="manz" itemLabel="#{manz.name}" itemValue="#{manz}"/>
+						<p:ajax update="lote" listener="#{movimientoBancarioBean.listarLotes}"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Lote: " />
+					<p:selectOneMenu id="lote" value="#{movimientoBancarioBean.detalleMovimientoSelected.lote}" converter="#{movimientoBancarioBean.conversorLote}" > 
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{movimientoBancarioBean.lstLotes}" var="manz" itemLabel="#{manz.numberLote}" itemValue="#{manz}"/>
+					</p:selectOneMenu>
+				
+					<p:commandButton value="GUARDAR" actionListener="#{movimientoBancarioBean.actualizarLoteDetalleMovimiento}" update=":formDetalleMov:idTableDetalle"/>
+					<p:commandButton value="CANCELAR" onclick="PF('loteDialog').hide();"/>
+					
+			</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	<pe:blockUI widgetVar="blockUIWidgetGeneral">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    
+    <pe:blockUI target="anulaMovimiento" widgetVar="blockUIWidgetAnularMov">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="anulaMovimiento" message="¿Está seguro de anular el movimiento?" header="Confirmación" severity="alert" widgetVar="anulaMovimiento" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetAnularMov').block();" oncomplete="PF('blockUIWidgetAnularMov').unblock();PF('anulaMovimiento').hide()"  action="#{movimientoBancarioBean.anularMovimiento()}" update=":form:idTableMovBanc"/>
+            <p:commandButton value="NO" oncomplete="PF('anulaMovimiento').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+		
+	
+</ui:composition>

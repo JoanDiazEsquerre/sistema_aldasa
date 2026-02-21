@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="repDocumentoFacturaElectronica" language="groovy" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="511" leftMargin="42" rightMargin="42" topMargin="42" bottomMargin="42" uuid="f7cc8725-31db-46d6-9e69-d3629a2409fe">
+	<property name="ireport.zoom" value="1.50000000000005"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#E6F3FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<parameter name="RUTAIMAGEN" class="java.lang.Object"/>
+	<parameter name="PATTERN" class="java.lang.Object"/>
+	<parameter name="P_IDVENTA" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[new Integer(1)]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_CODIGO" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="TOTALSI" class="java.lang.String"/>
+	<parameter name="TOTALINTERES" class="java.lang.String"/>
+	<parameter name="TOTAL" class="java.lang.String"/>
+	<field name="INTERES" class="java.lang.String"/>
+	<field name="NRO_CUOTA" class="java.lang.String"/>
+	<field name="CUOTASI" class="java.lang.String"/>
+	<field name="CUOTATOTAL" class="java.lang.String"/>
+	<title>
+		<band height="129">
+			<image isUsingCache="true">
+				<reportElement uuid="5daf851d-66f4-45a0-aa3d-a24c5d8c5297" x="302" y="5" width="188" height="50"/>
+				<imageExpression><![CDATA[$P{RUTAIMAGEN}]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="572950cc-3f50-4d5e-b2df-0ec8017621f6" x="0" y="17" width="215" height="19"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Pj. Ancón 136 Urb. Santa Victoria, Chiclayo - Lambayeque:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ccd0144e-f9b7-497f-9553-fc5a7d6042cf" x="1" y="0" width="121" height="17"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="13" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ALDASA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5414e976-3461-465f-82bb-5e7c8a39416c" x="0" y="36" width="118" height="19"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[TLF.: (074)601831 / 980 988 565]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4a5aba38-608a-4eb8-b04c-308924c10d49" x="0" y="55" width="182" height="19"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[E-mail: aldasa.contabilidad@gmail.com]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0d7b69e6-6692-43a4-943f-907bf7fd76f1" x="1" y="94" width="56" height="15"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[CLIENTE :]]></text>
+			</staticText>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="16">
+			<staticText>
+				<reportElement uuid="11f34c07-ff9f-4e0c-a290-ccb2abd180c4" style="table_TH" x="0" y="0" width="57" height="15" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[NRO CUOTA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4939c2e6-f949-433a-ac4e-cb6c141c1e01" style="table_TH" x="356" y="0" width="155" height="15" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[CUOTA TOTAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="11a66413-5a2e-4757-bc75-b988d2bbd662" style="table_TH" x="200" y="0" width="156" height="15" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[INTERÉS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="056a518a-6540-4c6d-be76-5b1b94e8e688" style="table_TH" x="57" y="0" width="143" height="15" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[CUOTA S.I.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="336ab21c-c969-46b4-bc35-1069e0c14c32" style="table_TH" x="0" y="-15" width="511" height="15" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[SIMULADOR DE PAGOS:]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField>
+				<reportElement uuid="d9aac0b1-bc23-48aa-9c09-5cfe4b127ada" x="57" y="0" width="143" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CUOTASI}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="906eba5b-9f98-4be7-9c63-4f03b7f3908f" x="0" y="0" width="57" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NRO_CUOTA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="63d08405-9e81-4b38-9a20-386e131b416b" x="356" y="0" width="155" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CUOTATOTAL}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6a35816f-0397-4588-abe7-8470ca33821b" x="200" y="0" width="156" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{INTERES}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="226">
+			<line>
+				<reportElement uuid="e880aba6-8330-4bef-9524-3c1ebca5f680" x="1" y="3" width="510" height="1"/>
+			</line>
+		</band>
+	</columnFooter>
+</jasperReport>

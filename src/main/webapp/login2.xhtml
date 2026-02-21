@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://java.sun.com/jsf/core">
+<h:head>
+    <title>Inicio de Sesión</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+</h:head>
+<h:body style="margin:0; padding:0;
+               background: url('#{request.contextPath}/recursos/images/imagenLogin.jpg')
+                           no-repeat center center fixed;
+               background-size: cover;">
+
+    <h:form id="loginForm">
+        <p:messages autoUpdate="true" closable="true"/>
+
+        <p:panel header="Inicio de Sesión" style="max-width:1200px; margin:20px auto;">
+            
+            <!-- GRID RESPONSIVE -->
+            <p:panelGrid columns="2" layout="grid"
+                         styleClass="ui-fluid"
+                         columnClasses="form-col, image-col"
+                         style="width:100%;"
+                         >
+
+                <!-- Columna del formulario -->
+                <h:panelGroup>
+                    <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid">
+
+                        <h:outputLabel value="Usuario:" for="username"/>
+                        <p:inputText id="username" value="#{loginBean.username}" style="width:100%" />
+
+                        <h:outputLabel value="Contraseña:" for="password"/>
+                        <p:password id="password" value="#{loginBean.password}" style="width:100%" />
+
+                        <h:outputLabel value="Sucursal:" for="sucursal"/>
+                        <p:selectOneMenu id="sucursal" value="#{loginBean.sucursal}"
+                                         converter="#{loginBean.conversorSucursal}"
+                                         style="width:100%">
+                            <f:selectItems value="#{loginBean.lstSucursal}" var="suc"
+                                           itemLabel="#{suc.razonSocial}" itemValue="#{suc}"/>
+                        </p:selectOneMenu>
+
+                        <p:spacer/>
+                        <p:commandButton value="Ingresar" action="#{loginBean.doLogin}" style="width:100%" ajax="false"/>
+
+                    </p:panelGrid>
+                </h:panelGroup>
+
+                <!-- Columna de imagen -->
+                <h:panelGroup layout="block" style="text-align:center;">
+                    <p:graphicImage value="/recursos/images/LOGO.png"
+                                    library="demo"
+                                    style="max-width:100%; height:auto; margin-top:20px;" />
+                </h:panelGroup>
+
+            </p:panelGrid>
+
+        </p:panel>
+    </h:form>
+
+    <!-- CSS Responsive extra -->
+    <style>
+        /* Para pantallas pequeñas (celulares) */
+        @media (max-width: 600px) {
+            .form-col, .image-col {
+                width: 100% !important;
+                display: block;
+            }
+        }
+    </style>
+
+</h:body>
+
+</html>

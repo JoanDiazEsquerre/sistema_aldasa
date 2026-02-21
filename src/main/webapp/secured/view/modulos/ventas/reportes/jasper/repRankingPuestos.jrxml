@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="repDocumentoFacturaElectronica" language="groovy" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="511" leftMargin="42" rightMargin="42" topMargin="42" bottomMargin="42" uuid="f7cc8725-31db-46d6-9e69-d3629a2409fe">
+	<property name="ireport.zoom" value="1.996500000000068"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#E6F3FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_Color" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{CALIFICACION}.equals("BAJO")]]></conditionExpression>
+			<style mode="Opaque" backcolor="#FF6666"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{CALIFICACION}.equals("MEDIO")]]></conditionExpression>
+			<style mode="Opaque" backcolor="#6699FF"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{CALIFICACION}.equals("ALTO")]]></conditionExpression>
+			<style mode="Opaque" backcolor="#66FF66"/>
+		</conditionalStyle>
+	</style>
+	<parameter name="RUTAIMAGEN" class="java.lang.Object"/>
+	<parameter name="PATTERN" class="java.lang.Object"/>
+	<parameter name="MES1" class="java.lang.String"/>
+	<parameter name="MES2" class="java.lang.String"/>
+	<parameter name="MES3" class="java.lang.String"/>
+	<field name="ASESOR" class="java.lang.String"/>
+	<field name="NRO" class="java.lang.String"/>
+	<field name="MES3" class="java.lang.String"/>
+	<field name="MES2" class="java.lang.String"/>
+	<field name="MES1" class="java.lang.String"/>
+	<field name="PROMEDIO" class="java.lang.String"/>
+	<field name="CALIFICACION" class="java.lang.String"/>
+	<title>
+		<band height="90">
+			<image isUsingCache="true">
+				<reportElement uuid="5daf851d-66f4-45a0-aa3d-a24c5d8c5297" x="302" y="5" width="188" height="50"/>
+				<imageExpression><![CDATA[$P{RUTAIMAGEN}]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement uuid="572950cc-3f50-4d5e-b2df-0ec8017621f6" x="0" y="17" width="215" height="19"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Calle Ancón 136, Urb. Santa Victoria - Chiclayo]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ccd0144e-f9b7-497f-9553-fc5a7d6042cf" x="1" y="0" width="210" height="17"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="13" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ALDASA INMOBILIARIA]]></text>
+			</staticText>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="27">
+			<staticText>
+				<reportElement uuid="11f34c07-ff9f-4e0c-a290-ccb2abd180c4" style="table_TH" x="0" y="0" width="55" height="27" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[PUESTO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="07bc9d32-067f-434f-b776-1a50e86a5137" style="table_TH" x="55" y="0" width="233" height="27" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[ASESOR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="336ab21c-c969-46b4-bc35-1069e0c14c32" style="table_TH" x="0" y="-16" width="333" height="15" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[VENTAS DEL MES POR ASESOR]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="f9fcad10-a6a0-4f58-b459-fea27f8f709d" style="table_TH" mode="Opaque" x="288" y="0" width="45" height="27" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{MES1}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField>
+				<reportElement uuid="169986f1-cc6b-4496-932f-7d2dc712129d" style="table_TD" x="0" y="0" width="55" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NRO}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f1c6a61d-3501-4dc6-9a7d-812fcb2ff374" style="table_TD" x="55" y="0" width="233" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" "+$F{ASESOR}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d8c2849b-a36a-41d3-b704-e12842f2d910" style="table_TD" x="288" y="0" width="45" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MES1}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

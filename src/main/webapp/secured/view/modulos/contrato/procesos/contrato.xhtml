@@ -1,0 +1,1682 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+
+	<h:form id="form" style="font-size: 11px;">
+		<h2 style="color: #007d4c;">CONTRATOS > CONTRATOS</h2>
+		
+		<p:tabView id="tabView" style="font-size: 14px;" dynamic="false"> 
+			<p:tab title="Lista de Contratos" style="font-size: 11px;">
+				<p:selectOneButton value="#{contratoBean.estado}" unselectable="false">
+					<f:selectItem itemLabel="Activos" itemValue="Activo" />
+					<f:selectItem itemLabel="Terminados" itemValue="Terminado" />
+					<f:selectItem itemLabel="Resueltos" itemValue="Resuelto" />
+					<f:selectItem itemLabel="Anulados" itemValue="Anulado" />
+					<p:ajax  update="idTableContrato, idTotalEspecial, menuTableReq" listener="#{contratoBean.sumarCuotasEspeciales}"/>
+				</p:selectOneButton>
+				
+				<p:commandButton value="ACTUALIZAR" style="display:none;" onclick="PrimeFaces.monitorDownload(start, stop);" id="btnAct" styleClass="ui-button-success" icon="pi pi-check"> 
+                	<p:fileDownload value="#{generarContratoBean.fileDes}"/> 
+                </p:commandButton>
+                
+                <p:outputLabel value="Contratos con cuota especial: " style="font-size: 20px;font-weight: bold;"/>
+                <p:outputLabel value="#{contratoBean.totalCuotaEspecial}" id="idTotalEspecial" style="font-size: 20px; color:green; font-weight: bold;"/>
+                <p:selectBooleanCheckbox value="#{contratoBean.cuotaEspecialFilter}" title="BUSCAR CUOTAS ESPECIALES" style="margin-left:20px"> 
+                	<p:ajax  update="idTableContrato" />
+                </p:selectBooleanCheckbox>
+                
+                <p:commandButton value="Descargar" rendered="#{navegacionBean.usuarioLogin.profile.id eq 1}" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{contratoBean.procesarExcel}" icon="pi pi-file-excel" styleClass="ui-button-success" style="margin-left:20px">
+		           <p:fileDownload value="#{contratoBean.fileDes}"/> 
+		      	</p:commandButton>
+		      	
+		      	<h:panelGrid columns="2">
+		      		<h:outputLabel value="Buscar por persona: " />
+					<p:autoComplete  scrollHeight="500" styleClass="ui-autocompV" value="#{contratoBean.busquedaPersona}" converter="#{contratoBean.conversorPerson}" completeMethod="#{contratoBean.completePersonSurnames}"  
+					     var="pros" itemLabel="#{pros.surnames.concat(' ')}#{pros.names}" itemValue="#{pros}" forceSelection="true" >
+						<p:column width="400px">
+					   		<h:outputLabel value="#{pros.surnames} #{pros.names}" /> 
+					   	</p:column>
+					   	<p:column width="400px">
+					   		<h:outputLabel value="#{pros.dni}" /> 
+					   	</p:column> 	
+					   	
+					   	<p:ajax update="idTableContrato" />				   	
+					</p:autoComplete>
+		      	</h:panelGrid>		
+		      	
+				
+				<p:dataTable var="contrato" id="idTableContrato" value="#{contratoBean.lstContratoLazy}" widgetVar="contratoTable" rowIndexVar="row" paginator="true" rows="15" size="small"
+					emptyMessage="No se encontraron contratos." style="width: 200%"	paginatorPosition="bottom" rowKey="#{contrato.id}"  selectionMode="single"  toggleable="true"
+					selection="#{contratoBean.contratoSelected}" editable="true" editMode="cell"
+					rowStyleClass="#{contrato.lote.status eq 'Inactivo' ?'old' : null}">
+					
+					<p:ajax event="rowSelect" listener="#{contratoBean.verCronogramaPago()}" update="dialogCronogramaPago" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();PF('cronogramaPagoDialog').show();" />
+				
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Contratos</span>
+							<p:commandButton style="margin-left: 20px" actionListener="#{contratoBean.actualizarCuotasAtrasadas}" icon="pi pi-refresh" title="ACTUALIZAR CUOTAS ATRASADAS" update="idTableContrato" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();"/>
+						
+						</div>
+			
+					</f:facet>
+		
+					<p:column width="25px">
+			         	#{row +1}
+			        </p:column>
+			        
+					<p:column headerText="Proyecto" style="text-align:center; width:150px" toggleable="true">
+						<f:facet name="header">
+							Proyecto
+				        	<p:selectOneMenu value="#{contratoBean.projectFilter}" converter="#{contratoBean.conversorProject}" style="margin:5px; width:100%" disabled="#{contratoBean.busquedaPersona ne null}" >
+								<f:selectItem itemLabel="[-TODOS-]" value="#{null}"/>
+								<f:selectItems value="#{contratoBean.lstProject}" var="project" itemLabel="#{project.name}" itemValue="#{project}"/>
+								<p:ajax update="idTableContrato" />
+							</p:selectOneMenu>
+						</f:facet>
+						
+						<h:outputText value="#{contrato.lote.project.name}"/>
+					</p:column>
+					
+					<p:column headerText="Manzana" filterMatchMode="contains" width="70px" style="text-align:center" sortBy="#{contrato.lote.manzana.name}" filterBy="#{contrato.lote.manzana.name}" toggleable="true">
+						<h:outputText value="#{contrato.lote.manzana.name}"/>
+					</p:column>
+					
+					<p:column headerText="Num. Lote" filterMatchMode="contains" width="70px" style="text-align:center" sortBy="#{contrato.lote.numberLote}" filterBy="#{contrato.lote.numberLote}" toggleable="true">
+						<h:outputText value="#{contrato.lote.numberLote}"/>
+					</p:column>
+			        
+			        <p:column headerText="Fecha Venta" filterMatchMode="contains" sortBy="#{contrato.fechaVenta}" width="100px">
+						<h:outputText value="#{contrato.fechaVenta}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="As. Cobranza" width="75px" sortBy="#{contrato.usuarioCobranza.username}" filterBy="#{contrato.usuarioCobranza.username}" toggleable="true">
+		               <h:outputText value="#{contrato.usuarioCobranza.username}"/>
+		            </p:column>
+			        
+					<p:column headerText="Monto Venta" filterMatchMode="contains" width="90px">
+						<h:outputText value="#{contrato.montoVenta}"> 
+							<f:convertNumber type="currency" currencySymbol="S/"/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Tipo Pago" sortBy="#{contrato.tipoPago}" filterMatchMode="contains" width="70px">
+						<h:outputText value="#{contrato.tipoPago}"/>
+					</p:column>
+					
+					<p:column headerText="Monto Inicial" filterMatchMode="contains" width="90px" sortBy="#{contrato.montoInicial}">
+						<h:outputText value="#{contrato.montoInicial}"> 
+							<f:convertNumber type="currency" currencySymbol="S/"/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Número Cuotas" style="text-align:center" filterMatchMode="contains" width="70px" sortBy="#{contrato.numeroCuota}">
+						<h:outputText value="#{contrato.numeroCuota}"/>
+					</p:column>
+					
+					<p:column headerText="Cuotas Pagadas" style="text-align:center" filterMatchMode="contains" width="70px" sortBy="#{contrato.cuotasPagadas}">
+						<h:outputText value="#{contrato.cuotasPagadas}"/>
+					</p:column>
+					
+					<p:column headerText="Cuotas Atrasadas" filterMatchMode="contains" style="text-align: center" width="70px" sortBy="#{contrato.cuotasAtrasadas}">
+						<h:outputText value="#{contrato.cuotasAtrasadas}"/>
+					</p:column>
+					
+					<p:column headerText="Meses Deuda" filterMatchMode="contains" style="text-align: center" width="70px" sortBy="#{contrato.mesesDeuda}">
+						<h:outputText value="#{contrato.mesesDeuda}"/>
+					</p:column>
+					
+					
+					
+					<p:column headerText="Interés Original" filterMatchMode="contains" width="70px">
+						<h:outputText value="#{contrato.interesOriginal}#{contrato.interesOriginal eq null?'':'%'}">  
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Interés Actual" filterMatchMode="contains" width="70px">
+						<h:outputText value="#{contrato.interes}#{contrato.interes eq null?'':'%'}">  
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Fecha 1ra Cuota" filterMatchMode="contains" width="100px">
+						<h:outputText value="#{contrato.fechaPrimeraCuota}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 1" filterMatchMode="contains" width="200px" sortBy="#{contrato.personVenta.surnames}" filterBy="#{contrato.personVenta.surnames}">
+						<h:outputText value="#{contrato.personVenta.surnames} #{contrato.personVenta.names}" title="#{contrato.personVenta.phone} - #{contrato.personVenta.cellphone}"/>
+					</p:column>
+					
+					<p:column headerText="DNI Persona 1" filterMatchMode="contains" width="100px" sortBy="#{contrato.personVenta.dni}" filterBy="#{contrato.personVenta.dni}">
+						<h:outputText value="#{contrato.personVenta.dni}" title=""/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 2" filterMatchMode="contains" width="200px" sortBy="#{contrato.personVenta2.surnames}" filterBy="#{contrato.personVenta2.surnames}">
+						<h:outputText  value="#{contrato.personVenta2.surnames} #{contrato.personVenta2.names}" title="#{contrato.personVenta2.phone} - #{contrato.personVenta2.cellphone}"/>
+					</p:column>
+					
+					<p:column headerText="DNI Persona 2" filterMatchMode="contains" width="100px" sortBy="#{contrato.personVenta2.dni}" filterBy="#{contrato.personVenta2.dni}">
+						<h:outputText value="#{contrato.personVenta2.dni}"/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 3" filterMatchMode="contains" width="200px">
+						<h:outputText  value="#{contrato.personVenta3.surnames} #{contrato.personVenta3.names}" title="#{contrato.personVenta3.phone} - #{contrato.personVenta3.cellphone}"/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 4" filterMatchMode="contains" width="200px" rendered="false">
+						<h:outputText  value="#{contrato.personVenta4.surnames} #{contrato.personVenta4.names}" title="#{contrato.personVenta4.phone} - #{contrato.personVenta4.cellphone}"/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 5" filterMatchMode="contains" width="200px" rendered="false">
+						<h:outputText  value="#{contrato.personVenta5.surnames} #{contrato.personVenta5.names}" title="#{contrato.personVenta5.phone} - #{contrato.personVenta5.cellphone}"/>
+					</p:column>
+					
+					<p:column width="100px" headerText="Firma" sortBy="#{contrato.firma}" filterMatchMode="contains">
+						<p:commandButton id="botonFirma" value="#{contrato.firma eq true?'FIRMADO':'NO FIRMADO'}" onclick="PF('saveConfirmaFirma').show()"  styleClass="#{contrato.firma eq true? 'ui-button-success' : 'ui-button-warning'}"> 
+							<f:setPropertyActionListener value="#{contrato}" target="#{contratoBean.contratoSelected}"  />
+						</p:commandButton>
+					</p:column>
+					
+					<p:column width="70px" headerText="Pagó Independización?" sortBy="#{contrato.firma}" filterMatchMode="contains">
+						<p:commandButton id="botonInd" value="#{contrato.pagoIndependizacion eq true?'SI':'NO'}" onclick="PF('saveConfirmaPago').show()" styleClass="#{contrato.pagoIndependizacion eq true? 'ui-button-success' : 'ui-button-warning'}"> 
+							<f:setPropertyActionListener value="#{contrato}" target="#{contratoBean.contratoSelected}"  />
+						</p:commandButton>
+					</p:column>
+		            
+		            <p:column headerText="Asesor Venta" filterMatchMode="contains" width="200px" >
+						<h:outputText  value="#{contrato.personaAsesor.surnames} #{contrato.personaAsesor.names}"/>
+					</p:column>
+					
+					<p:column headerText="Supervisor" filterMatchMode="contains" width="200px" >
+						<h:outputText  value="#{contrato.personaSupervisor.surnames} #{contrato.personaSupervisor.names}"/>
+					</p:column>
+		            
+		            <p:column width="70px" headerText="Minuta Leg." sortBy="#{contrato.minutaLegalizada}" filterMatchMode="contains">
+						<p:commandButton value="#{contrato.firma eq true?'SI':'NO'}" onclick="PF('saveConfirmaML').show()"  styleClass="#{contrato.minutaLegalizada eq true? 'ui-button-success' : 'ui-button-warning'}"> 
+							<f:setPropertyActionListener value="#{contrato}" target="#{contratoBean.contratoSelected}"  />
+						</p:commandButton>
+					</p:column>
+					<p:column width="70px" headerText="Minuta Aut." sortBy="#{contrato.minutaAutorizada}" filterMatchMode="contains">
+						<p:commandButton  value="#{contrato.minutaAutorizada eq true?'SI':'NO'}" onclick="PF('saveConfirmaMA').show()"  styleClass="#{contrato.minutaAutorizada eq true? 'ui-button-success' : 'ui-button-warning'}"> 
+							<f:setPropertyActionListener value="#{contrato}" target="#{contratoBean.contratoSelected}"  />
+						</p:commandButton>
+					</p:column>
+					<p:column width="70px" headerText="Escritura." sortBy="#{contrato.escritura}" filterMatchMode="contains">
+						<p:commandButton  value="#{contrato.escritura eq true?'SI':'NO'}" onclick="PF('saveConfirmaEsc').show()"  styleClass="#{contrato.escritura eq true? 'ui-button-success' : 'ui-button-warning'}"> 
+							<f:setPropertyActionListener value="#{contrato}" target="#{contratoBean.contratoSelected}"  />
+						</p:commandButton>
+					</p:column>
+					<p:column width="70px" headerText="Indep." sortBy="#{contrato.independizacion}" filterMatchMode="contains">
+						<p:commandButton value="#{contrato.independizacion eq true?'SI':'NO'}" onclick="PF('saveConfirmaInd').show()"  styleClass="#{contrato.independizacion eq true? 'ui-button-success' : 'ui-button-warning'}"> 
+							<f:setPropertyActionListener value="#{contrato}" target="#{contratoBean.contratoSelected}"  />
+						</p:commandButton>
+					</p:column>
+					
+					<p:column width="70px" headerText="Cuota Especial" sortBy="#{contrato.cuotaEspecial}" filterMatchMode="contains">
+						<p:outputLabel value="#{contrato.cuotaEspecial eq true?'SI':'NO'}"/>
+					</p:column>
+					
+					<p:column width="70px" headerText="Compromiso Pago" >
+						<f:facet name="header">
+							Compromiso Pago
+							<p:selectOneMenu id="option" value="#{contratoBean.compromisoPagoFilter}"> 
+								<f:selectItem itemLabel="[-TODOS-]" itemValue="%%"/>
+			                    <f:selectItem itemLabel="NO" itemValue="%NO%"/>
+			                    <f:selectItem itemLabel="SI" itemValue="%SI%"/>
+								<p:ajax update="idTableContrato" />
+			                </p:selectOneMenu>
+						</f:facet>
+						<h:outputText value="#{contrato.compromisoPago}" />
+					</p:column>
+					
+					<p:column width="90px" headerText="Fecha Vencimiento" filterMatchMode="contains" sortBy="#{contrato.fechaVenta}" >
+						<h:outputText value="#{contrato.fechaVencimientoComp}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					
+				</p:dataTable>
+				
+				<p:contextMenu id="menuTableReq" for="idTableContrato" > 
+					<p:menuitem value="Liberar Lote" icon="pi pi-lock-open" oncomplete="PF('liberarContra').show()"  rendered="#{contratoBean.estado eq 'Resuelto' and navegacionBean.usuarioLogin.profile.id eq 1}"/>	
+					
+		            <p:menuitem value="Generar Contrato" icon="pi pi-check" action="#{contratoBean.generarContrato}" oncomplete="hacerClick('#{p:resolveFirstComponentWithId('btnAct', view).clientId}');"  />
+		        	<p:menuitem value="Ver Vouchers de Pago" icon="pi pi-search-plus" action="#{contratoBean.verVouchersPago}" oncomplete="PF('voucherDialog').show();" update="dialogVoucher"  />		        
+		        	<p:menuitem value="Añadir Observación" icon="pi pi-comments" action="#{contratoBean.cargarListaObservacion()}" oncomplete="PF('añadirObservacionDialog').show();" update="dialogAñadirObservacion"  />	
+		        	<p:menuitem value="Subir Archivo" icon="pi pi-cloud-upload" action="#{contratoBean.listarArchivosContrato}" oncomplete="PF('archivoDialog').show();" update="dialogArchivo"  />	
+		       		<p:menuitem value="Pasar a Terminado" icon="pi pi-check-circle" oncomplete="PF('terminarContra').show()"  />	
+		       		<p:menuitem value="Pasar a Resuelto" icon="pi pi-arrow-circle-down" oncomplete="PF('resolverContra').show()" rendered="#{contratoBean.estado eq 'Activo'}"  />	
+		       		<p:menuitem value="Cambiar Titular" rendered="#{navegacionBean.usuarioLogin.profile.id eq 1}" icon="pi pi-users" update="formTitularDialog" oncomplete="PF('cambiarTitularDialog').show()"  />	
+		       		<p:menuitem value="Cambiar Lote" update="formCambioLote" action="#{contratoBean.iniciarVariablesCambioLote}" icon="pi pi-pencil" onclick="PF('cambiarLoteDialog').show();"/>
+		       		<p:menuitem value="Pasar a Activo" icon="pi pi-check-circle" oncomplete="PF('activoContra').show()"  />	
+		       		<p:menuitem value="Anular" icon="pi pi-trash" oncomplete="PF('anulaContra').show()"  />		        
+		        </p:contextMenu>
+		        
+		        <p:panel header="OBSERVACIONES" style="margin: 20px; width: 40%">
+			        <h:panelGrid columns="5">
+			        	
+						<h:outputLabel value="Fecha Inicio:" />
+						<p:datePicker value="#{contratoBean.fechaIniObs}" />
+						
+						<h:outputLabel value="Fecha Fin:" />
+						<p:datePicker value="#{contratoBean.fechaFinObs}" />
+						
+						<p:commandButton  value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop); PF('blockUIWidgetGeneral').block();" actionListener="#{contratoBean.procesarExcelObsContrato}" oncomplete="PF('blockUIWidgetGeneral').unblock();" icon="pi pi-file-excel" styleClass="mr-2">
+				           <p:fileDownload value="#{contratoBean.fileDes}"/> 
+				      	</p:commandButton>
+			        
+			        </h:panelGrid>
+			    </p:panel>
+			    
+			    <p:panel header="RESUMEN BÁSICO DE LOTES VENDIDOS" style="margin: 20px; width: 40%">
+			        <h:panelGrid columns="5">
+			        	
+						<p:outputLabel value="Año:" style="margin-left: 20px;"/>
+						<p:selectOneMenu value="#{contratoBean.year}">
+							<f:selectItem itemLabel="[-TODOS-]" itemValue="#{0}" />
+							<f:selectItem itemLabel="2019" itemValue="#{2019}" />
+							<f:selectItem itemLabel="2020" itemValue="#{2020}" />
+							<f:selectItem itemLabel="2021" itemValue="#{2021}" />
+							<f:selectItem itemLabel="2022" itemValue="#{2022}" />
+							<f:selectItem itemLabel="2023" itemValue="#{2023}" />
+							<f:selectItem itemLabel="2024" itemValue="#{2024}" />
+							<f:selectItem itemLabel="2025" itemValue="#{2025}" />
+							<f:selectItem itemLabel="2026" itemValue="#{2026}" />
+							<f:selectItem itemLabel="2027" itemValue="#{2027}" />
+							<f:selectItem itemLabel="2028" itemValue="#{2028}" />
+							<f:selectItem itemLabel="2029" itemValue="#{2029}" />
+							<f:selectItem itemLabel="2030" itemValue="#{2030}" />
+						</p:selectOneMenu>
+						
+						<p:outputLabel value="Mes:" style="margin-left: 20px;"/>
+						<p:selectOneMenu value="#{contratoBean.month}">
+							<f:selectItem itemLabel="[-TODOS-]" itemValue="#{0}" />
+							<f:selectItem itemLabel="Enero" itemValue="#{1}" />
+							<f:selectItem itemLabel="Febrero" itemValue="#{2}" />
+							<f:selectItem itemLabel="Marzo" itemValue="#{3}" />
+							<f:selectItem itemLabel="Abril" itemValue="#{4}" />
+							<f:selectItem itemLabel="Mayo" itemValue="#{5}" />
+							<f:selectItem itemLabel="Junio" itemValue="#{6}" />
+							<f:selectItem itemLabel="Julio" itemValue="#{7}" />
+							<f:selectItem itemLabel="Agosto" itemValue="#{8}" />
+							<f:selectItem itemLabel="Setiembre" itemValue="#{9}" />
+							<f:selectItem itemLabel="Octubre" itemValue="#{10}" />
+							<f:selectItem itemLabel="Noviembre" itemValue="#{11}" />
+							<f:selectItem itemLabel="Diciembre" itemValue="#{12}" />
+						</p:selectOneMenu>
+						
+						<p:commandButton  value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop); PF('blockUIWidgetGeneral').block();" actionListener="#{contratoBean.procesarResumenContrato}" oncomplete="PF('blockUIWidgetGeneral').unblock();" icon="pi pi-file-excel" styleClass="mr-2">
+				           <p:fileDownload value="#{contratoBean.fileResumen}"/> 
+				      	</p:commandButton>
+			        
+			        </h:panelGrid>
+			    </p:panel>
+			</p:tab>
+			
+			<p:tab title="Nuevo Contrato"  style="font-size: 11px;" rendered="#{navegacionBean.usuarioLogin.crearContrato eq true}">
+			
+				<h:panelGrid columns="5" id="gridNomLote"> 
+					<p:commandButton id="movieBtn" style="font-size: 14px;" value="Importar Lote" icon="pi pi-search" update=":form:tabView:tableLote"/>
+					<p:overlayPanel for="movieBtn" dynamic="true" style="width:600px" widgetVar="moviePicker">
+						<p:outputLabel value="LISTA DE LOTES VENDIDOS"/>
+						<p:dataTable var="lote" value="#{contratoBean.lstLotesSinContratoLazy}" rows="5" paginator="true" selectionMode="single" rowIndexVar="row" paginatorPosition="bottom" 
+							selection="#{contratoBean.loteSelected}" rowKey="#{lote.id}" id="tableLote" emptyMessage="No se encontraron resultados" size="small">
+							<p:ajax event="rowSelect" listener="#{contratoBean.seleccionarLote()}" oncomplete="PF('moviePicker').hide()" update=":form:tabView:gridNomLote :form:tabView:grid  "/>
+	
+							<p:column headerText="Proyecto" style="text-align:center; width:150px">
+								<f:facet name="header">
+									Proyecto
+						        	<p:selectOneMenu value="#{contratoBean.projectFilterLote}" converter="#{contratoBean.conversorProject}" style="margin:5px; width:100%" >
+										<f:selectItem itemLabel="[-TODOS-]" value="#{null}"/>
+										<f:selectItems value="#{contratoBean.lstProject}" var="project" itemLabel="#{project.name}" itemValue="#{project}"/>
+										<p:ajax update=":form:tabView:tableLote" />
+									</p:selectOneMenu>
+								</f:facet>
+								
+								<h:outputText value="#{lote.project.name}"/>
+							</p:column>
+							
+							<p:column headerText="Manza" style="text-align:center" filterBy="#{lote.manzana.name}">
+								<h:outputText value="#{lote.manzana.name}" style="font-size: 14px;"/>
+							</p:column>
+	 
+							<p:column headerText="Nro. Lote" style="text-align:center" filterBy="#{lote.numberLote}">
+								<h:outputText value="#{lote.numberLote}" style="font-size: 14px;"/>
+							</p:column>
+							
+							<p:column headerText="Tipo Pago" style="text-align:center">
+								<h:outputText value="#{lote.tipoPago}" style="font-size: 14px;"/>
+							</p:column>
+							<p:column headerText="Fecha Venta" style="text-align:center">
+								<h:outputText value="#{lote.fechaVendido}" style="font-size: 14px;"> 
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+							
+						</p:dataTable>
+					</p:overlayPanel>
+				
+				
+					<h:outputText value="Lote: " style="font-size: 20px;font-weight: bolder;" rendered="#{contratoBean.loteSelected ne null}"/>
+					<h:outputText value="#{contratoBean.nombreLoteSelected}" style="font-size: 20px;color:#007d4c;font-weight: bolder;" rendered="#{contratoBean.loteSelected ne null}"/>
+					
+					<p:commandLink actionListener="#{contratoBean.eliminarLoteSelected}" update=":form:tabView:gridNomLote :form:tabView:grid" title="ELIMINAR" >
+                        <p:graphicImage value="/recursos/images/eliminar.gif" rendered="#{contratoBean.loteSelected ne null}" />
+                    </p:commandLink>
+				</h:panelGrid>
+				
+				<h:panelGrid id="grid" columns="4" > 				
+					
+					<h:outputLabel  value="Fecha de venta: " />
+					<p:datePicker  value="#{contratoBean.fechaVenta}" style="margin:5px; width:220px" />
+					
+					<h:outputLabel  value="Monto de venta: " />
+					<p:inputNumber decimalSeparator="." thousandSeparator=","   value="#{contratoBean.montoVenta}" style="margin:5px; width:220px" />
+					
+					<h:outputLabel value="Tipo de Pago:"  />
+					<p:selectOneMenu  value="#{contratoBean.tipoPago}" style="margin:5px; width:220px" >
+						<f:selectItem itemLabel="Contado" itemValue="Contado" />
+						<f:selectItem itemLabel="Crédito" itemValue="Crédito"/>
+						<p:ajax listener="#{contratoBean.cambiarTipoPago}" update=":form:tabView:grid" />
+					</p:selectOneMenu>
+										
+					<h:outputLabel value="Monto Inicial: " id="lblMontoInicial" rendered="#{contratoBean.tipoPago eq 'Crédito'}" />
+					<p:inputNumber decimalSeparator="." thousandSeparator=","  id="nbrMontoInicial" value="#{contratoBean.montoInicial}" style="margin:5px; width:220px" modifyValueOnWheel="false" rendered="#{contratoBean.tipoPago eq 'Crédito'}"/> 
+										
+					<h:outputLabel value="Nro. de Cuotas: " id="lblNroCuota"  rendered="#{contratoBean.tipoPago eq 'Crédito'}"/>
+					<p:inputNumber decimalSeparator="." thousandSeparator=","   value="#{contratoBean.nroCuotas}" style="margin:5px; width:220px"  decimalPlaces="0" rendered="#{contratoBean.tipoPago eq 'Crédito'}"/> 
+				
+					<h:outputLabel value="Interés:" id="lblInteres"  rendered="#{contratoBean.tipoPago eq 'Crédito'}"/>
+					<p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{contratoBean.interes}" style="margin:5px; width:220px" rendered="#{contratoBean.tipoPago eq 'Crédito'}"/>
+					
+					<h:outputLabel value="Fecha de 1ra Cuota: " rendered="#{contratoBean.tipoPago eq 'Crédito'}"/>
+					<p:datePicker value="#{contratoBean.fechaPrimeraCuota}" style="margin:5px; width:220px" rendered="#{contratoBean.tipoPago eq 'Crédito'}"/>
+					
+					<h:outputLabel value="Persona de venta 1: " />
+					<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.persona1}" converter="#{contratoBean.conversorPersonSurnames}"  
+					completeMethod="#{contratoBean.completePersonSurnames}"  var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+						<p:column width="400px">
+								<h:outputLabel value="#{per.surnames} #{per.names}" />
+							</p:column>
+							<p:column width="400px">
+								<h:outputLabel value="#{per.dni}" />
+							</p:column>
+					
+					</p:autoComplete>
+		             
+					<h:outputLabel value="Persona de venta 2: " />
+					<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.persona2}" converter="#{contratoBean.conversorPersonSurnames}"  
+					completeMethod="#{contratoBean.completePersonSurnames}"  var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+						<p:column width="400px">
+								<h:outputLabel value="#{per.surnames} #{per.names}" />
+							</p:column>
+							<p:column width="400px">
+								<h:outputLabel value="#{per.dni}" />
+							</p:column>
+					
+					</p:autoComplete>
+		                
+		            <h:outputLabel  value="Persona de venta 3: " />
+					<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.persona3}" converter="#{contratoBean.conversorPersonSurnames}" 
+					completeMethod="#{contratoBean.completePersonSurnames}" var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px" > 
+						<p:column width="400px">
+								<h:outputLabel value="#{per.surnames} #{per.names}" />
+							</p:column>
+							<p:column width="400px">
+								<h:outputLabel value="#{per.dni}" />
+							</p:column>
+					
+					</p:autoComplete>
+		                
+					<h:outputLabel  value="Persona de venta 4: " />
+					<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.persona4}" converter="#{contratoBean.conversorPersonSurnames}" 
+					completeMethod="#{contratoBean.completePersonSurnames}" var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+						<p:column width="400px">
+								<h:outputLabel value="#{per.surnames} #{per.names}" />
+							</p:column>
+							<p:column width="400px">
+								<h:outputLabel value="#{per.dni}" />
+							</p:column>
+					
+					</p:autoComplete>
+					
+					<h:outputLabel  value="Persona de venta 5: " />
+					<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.persona5}" converter="#{contratoBean.conversorPersonSurnames}" 
+					completeMethod="#{contratoBean.completePersonSurnames}" var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+						<p:column width="400px">
+								<h:outputLabel value="#{per.surnames} #{per.names}" />
+							</p:column>
+							<p:column width="400px">
+								<h:outputLabel value="#{per.dni}" />
+							</p:column>
+					
+					</p:autoComplete>
+					
+					<p:selectBooleanCheckbox value="#{contratoBean.cuotaEspecial}" itemLabel="Cuota Especial"/>
+
+
+					<p:commandButton value="Guardar" oncomplete="PF('saveContra').show()"  style="margin-right:10px"/> 
+					<p:commandButton id="btnCuotas" value="Ver Cuotas"   actionListener="#{contratoBean.botonVerCuota(false,null)}" oncomplete="mostrarSimulacion(xhr, status, args)"  update="dialogSimulador" rendered="#{contratoBean.tipoPago eq 'Crédito' and contratoBean.loteSelected ne null}"/> 
+					
+
+				</h:panelGrid>
+				
+				<p:panel header="CUOTAS ESPECIALES" style="margin: 20px; width: 40%" id="idPnlEspecial" >
+			        <h:panelGrid columns="2">
+			        	<h:outputLabel value="Monto: " />
+			        	<p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{contratoBean.montoCuotaEspecial}" />
+			        	
+						<h:outputLabel value="Duración cuota especial(meses): " />
+			        	<p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{contratoBean.hastaCuotaEspecial}" decimalPlaces="0"/>
+			        </h:panelGrid>
+			    </p:panel>
+				
+				
+			</p:tab>
+		
+			<p:tab title="Mapeo de Cuotas" style="font-size: 11px;">
+				<p:outputLabel for="optionProject" value="Proyecto: " />
+				<p:selectOneMenu id="optionProject" value="#{contratoBean.proyectoGerencial}" style="font-size: 35px" converter="#{contratoBean.conversorProyectoGerencial}" >
+					<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+					<f:selectItems value="#{mapeoLoteBean.lstProject}" var="proy" itemLabel="#{proy.name}" itemValue="#{proy}"/>
+					<p:ajax update=":form:tabView:grdLotes :form:tabView:idGridtotalMapeo :form:tabView:tableManzanaGerencial" listener="#{contratoBean.listarLotesGerencial}" onstart="PF('blockUIWidget').block();" oncomplete="PF('blockUIWidget').unblock();"/>
+				</p:selectOneMenu>
+				
+				<p:panelGrid style="width: 55%; float: left" id="grdLotes" columns="5" layout="grid" >
+					<p:outputLabel value="No se ha registrado lotes" rendered="#{contratoBean.cantidadLotes eq 0}" />
+					<p:repeat value="#{contratoBean.lstLotesGerencial}" var="lote"> 
+		          		<p:commandButton value="#{lote.nombreLote}" rendered="#{lote.numberLote ne 'x'}" style=" font-size: 20px; width: 120px; height:120px;color: black;background:#{lote.color}" /> 
+		       			<p:separator rendered="#{lote.numberLote eq 'x'}" style="margin: 20px"/>
+		       		</p:repeat>
+				</p:panelGrid>
+				
+				<p:dataTable var="mzn" value="#{contratoBean.lstManzanaGerencial}"  rowIndexVar="row"  style="float: right; width: 45%;"
+					paginatorPosition="bottom"  rowKey="#{mzn.id}" id="tableManzanaGerencial" 
+					emptyMessage="No se encontraron Manzanas" size="small">
+					
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>#{contratoBean.proyectoGerencial.name} / CANTIDAD DE LOTES: #{contratoBean.totalLotes}</span>
+						</div>
+					</f:facet>   
+	
+					<p:column headerText="MANZANA" filterMatchMode="contains" style="text-align: center" >
+						<h:outputText value="#{mzn.name}"/>
+					</p:column>
+					
+					<p:column headerText="TERMINADOS" style="background: #fc33ff;text-align: center" filterMatchMode="contains" >
+						<h:outputText value="#{mzn.terminados}"/>
+					</p:column>
+					
+					<p:column headerText="DISPONIBLES" style="background: #3ff32d;text-align: center" filterMatchMode="contains" >
+						<h:outputText value="#{mzn.disponibles}"/>
+					</p:column>
+					
+					
+					<p:column headerText="LOTES AL DIA" style="background: #33beff;text-align: center" filterMatchMode="contains" >
+						<h:outputText value="#{mzn.alDia}"/>
+					</p:column>
+					
+					<p:column headerText="ATRASADOS DE 3 A 4" style="background: #DAF7A6;text-align: center" filterMatchMode="contains" >
+						<h:outputText value="#{mzn.atrasados1}"/>
+					</p:column>
+					
+					<p:column headerText="ATRASADOS DE 5 A 6" style="background: #FFC300 ;text-align: center" filterMatchMode="contains" >
+						<h:outputText value="#{mzn.atrasados2}"/>
+					</p:column>
+					
+					<p:column headerText="ATRASADOS DE 7 A MÁS" style="background: #FF5733 ;text-align: center" filterMatchMode="contains" >
+						<h:outputText value="#{mzn.atrasados3}"/>
+					</p:column>
+					
+					<p:column headerText="RESUELTOS" style="background: #9c9f9c ;text-align: center" filterMatchMode="contains" >
+						<h:outputText value="#{mzn.resueltos}"/>
+					</p:column>
+				</p:dataTable>
+				
+				<h:panelGrid columns="3" id="idGridtotalMapeo" style=" margin-top: 100px">
+					<p:outputLabel value="TOTAL TERMINADOS: " style="font-size: 20px"/>
+					<p:outputLabel value="#{contratoBean.totalTerminados}" style="font-weight: bold; color: #fc33ff; font-size: 20px"/>
+					<p:outputLabel value="(#{contratoBean.porcTerminado}%)" style="font-weight: bold; color: #fc33ff; font-size: 20px"/>
+					
+					<p:outputLabel value="TOTAL DISPONIBLES: " style="font-size: 20px"/> 
+					<p:outputLabel value="#{contratoBean.totalDisponibles}" style="font-weight: bold; color: #3ff32d; font-size: 20px"/>
+					<p:outputLabel value="(#{contratoBean.porcDisponible}%)" style="font-weight: bold; color: #3ff32d; font-size: 20px"/>
+					
+					<p:outputLabel value="TOTAL AL DIA: " style="font-size: 20px"/>
+					<p:outputLabel value="#{contratoBean.totalAlDia}" style="font-weight: bold; color: #33beff; font-size: 20px"/>
+					<p:outputLabel value="(#{contratoBean.porcAlDia}%)" style="font-weight: bold; color: #33beff; font-size: 20px"/>
+					
+					<p:outputLabel value="TOTAL ATRASADOS DE 3 A 4: " style="font-size: 20px"/>
+					<p:outputLabel value="#{contratoBean.totalAtrasados3a4}" style="font-weight: bold; color: #DAF7A6; font-size: 20px"/>
+					<p:outputLabel value="(#{contratoBean.porc3a4}%)" style="font-weight: bold; color: #DAF7A6; font-size: 20px"/>
+					
+					<p:outputLabel value="TOTAL ATRASADOS DE 5 A 6: " style="font-size: 20px"/>
+					<p:outputLabel value="#{contratoBean.totalAtrasados5a6}" style="font-weight: bold; color: #FFC300; font-size: 20px"/>
+					<p:outputLabel value="(#{contratoBean.porc5a6}%)" style="font-weight: bold; color: #FFC300; font-size: 20px"/>
+					
+					<p:outputLabel value="TOTAL ATRASADOS DE 7 A MÁS: " style="font-size: 20px"/>
+					<p:outputLabel value="#{contratoBean.totalAtrasados7aMas}" style="font-weight: bold; color: #FF5733; font-size: 20px"/>
+					<p:outputLabel value="(#{contratoBean.porc7aMas}%)" style="font-weight: bold; color: #FF5733; font-size: 20px"/>
+					
+					<p:outputLabel value="RESUELTOS: " style="font-size: 20px"/>
+					<p:outputLabel value="#{contratoBean.totalResueltos}" style="font-weight: bold; color: #9c9f9c; font-size: 20px"/>
+					<p:outputLabel value="(#{contratoBean.porcResuelto}%)" style="font-weight: bold; color: #9c9f9c; font-size: 20px"/>
+				</h:panelGrid>
+				
+			</p:tab>
+	
+		</p:tabView>
+	</h:form>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="cambiarTitularDialog" header="CAMBIAR TITULAR" widgetVar="cambiarTitularDialog" resizable="false" closable="true"
+		appendTo="@(body)">
+		<h:form id="formTitularDialog">
+			<h:panelGrid columns="2">
+			
+				<h:outputLabel value="Persona de venta 1: " />
+				<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.contratoSelected.personVenta}" converter="#{contratoBean.conversorPersonSurnames}"  
+				completeMethod="#{contratoBean.completePersonSurnames}"  var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+					<p:column width="400px">
+							<h:outputLabel value="#{per.surnames} #{per.names}" />
+						</p:column>
+						<p:column width="400px">
+							<h:outputLabel value="#{per.dni}" />
+						</p:column>
+				
+				</p:autoComplete>
+				
+				<h:outputLabel value="Persona de venta 2: " />
+				<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.contratoSelected.personVenta2}" converter="#{contratoBean.conversorPersonSurnames}"  
+				completeMethod="#{contratoBean.completePersonSurnames}"  var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+					<p:column width="400px">
+							<h:outputLabel value="#{per.surnames} #{per.names}" />
+						</p:column>
+						<p:column width="400px">
+							<h:outputLabel value="#{per.dni}" />
+						</p:column>
+				
+				</p:autoComplete>
+				
+				<h:outputLabel value="Persona de venta 3: " />
+				<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.contratoSelected.personVenta3}" converter="#{contratoBean.conversorPersonSurnames}"  
+				completeMethod="#{contratoBean.completePersonSurnames}"  var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+					<p:column width="400px">
+							<h:outputLabel value="#{per.surnames} #{per.names}" />
+						</p:column>
+						<p:column width="400px">
+							<h:outputLabel value="#{per.dni}" />
+						</p:column>
+				
+				</p:autoComplete>
+				
+				<h:outputLabel value="Persona de venta 4: " />
+				<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.contratoSelected.personVenta4}" converter="#{contratoBean.conversorPersonSurnames}"  
+				completeMethod="#{contratoBean.completePersonSurnames}"  var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+					<p:column width="400px">
+							<h:outputLabel value="#{per.surnames} #{per.names}" />
+						</p:column>
+						<p:column width="400px">
+							<h:outputLabel value="#{per.dni}" />
+						</p:column>
+				
+				</p:autoComplete>
+				
+				<h:outputLabel value="Persona de venta 5: " />
+				<p:autoComplete scrollHeight="300" styleClass="ui-autocompV" value="#{contratoBean.contratoSelected.personVenta5}" converter="#{contratoBean.conversorPersonSurnames}"  
+				completeMethod="#{contratoBean.completePersonSurnames}"  var="per" itemLabel="#{per.surnames.concat(' ')}#{per.names}" itemValue="#{per}" forceSelection="true" style="margin:5px; width:220px"  > 
+					<p:column width="400px">
+							<h:outputLabel value="#{per.surnames} #{per.names}" />
+						</p:column>
+						<p:column width="400px">
+							<h:outputLabel value="#{per.dni}" />
+						</p:column>
+				
+				</p:autoComplete>
+				
+				<p:commandButton value="GUARDAR" action="#{contratoBean.actualizarPersonaContrato}" update=":form:tabView:idTableContrato"/>
+			</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" height="600px" dynamic="true" closeOnEscape="true" id="dialogVoucher" header="Vouchers de Pagos" widgetVar="voucherDialog" resizable="false" closable="true"
+		appendTo="@(body)"  width="100%">
+		<h:form id="formVoucherDialog" enctype="multipart/form-data">
+			<p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{contratoBean.procesarExcelVoucher}" icon="pi pi-file-excel" styleClass="ui-button-success" style="margin-left:20px">
+	           <p:fileDownload value="#{contratoBean.fileDesVoucher}"/> 
+	      	</p:commandButton>
+	      	
+	      	<p:commandButton value="Descargar Imágenes" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{contratoBean.descargarImagenesWord}" icon="pi pi-imagen" styleClass="ui-button-success" style="margin-left:20px">
+	           <p:fileDownload value="#{contratoBean.fileDesImagenes}"/> 
+	      	</p:commandButton>
+	      	
+	     
+	      			
+	      	<p:dataTable var="dv" value="#{contratoBean.lstImagenVoucher}" paginator="true" selectionMode="single" rowIndexVar="row" paginatorPosition="bottom" id="tablaImagen"
+				 emptyMessage="No se encontraron resultados" size="small" rowKey="#{dv.id}">
+
+				<p:column headerText="N° Cuenta" style="text-align:center">
+					<h:outputText value="#{dv.cuentaBancaria.numero}"/>
+				</p:column>
+
+				<p:column headerText="Monto" style="text-align:center">
+					<h:outputText value="#{dv.monto}" style="font-size: 14px;"/>
+				</p:column>
+				
+				<p:column headerText="Banco" style="text-align:center">
+					<h:outputText value="#{dv.cuentaBancaria.banco.nombre}"/>
+				</p:column>
+				
+				<p:column headerText="Fecha" style="text-align:center">
+					 <p:outputLabel value="#{contratoBean.convertirHoraFull(dv.fecha)}"/>
+				</p:column>
+				
+				<p:column headerText="N° Operacion" style="text-align:center">
+					<h:outputText value="#{dv.numeroOperacion}"/>
+				</p:column>
+				
+				<p:column headerText="Documento Venta" style="text-align:center">
+					<h:outputText value="#{dv.documentoVenta.serie}-#{dv.documentoVenta.numero}"/>
+				</p:column>
+				
+				<p:column headerText="Detalle Documento" width="30%">
+					<h:outputText value="#{contratoBean.obtenerDetalleBoleta(dv.documentoVenta)}" rendered="#{dv.documentoVenta ne null}"/>					
+				</p:column>
+				
+				<p:column headerText="Comentario">
+					<h:outputText value="#{dv.comentario}"/>
+				</p:column>
+				
+				<p:column headerText="Incluir a Correo" style="text-align: center">
+					<p:selectBooleanCheckbox value="#{dv.incluirCorreo}">
+			            <p:ajax listener="#{contratoBean.cambioIncluirCorreoImagen(dv)}" update="tablaImagen"/>
+			        </p:selectBooleanCheckbox>
+				</p:column>
+				
+				<p:column>
+					<p:commandButton title="Ver Documento" icon="pi pi-book" action="#{contratoBean.listarDetalleDocumentoVenta(dv)}" update="formDocumentoVentaDialog" styleClass="rounded-button ui-button-secondary"  >
+						<f:setPropertyActionListener value="#{dv}" target="#{contratoBean.imagenSelected}" />
+					</p:commandButton>
+				
+					<p:commandButton id="botton" icon="pi pi-image" update="imagenLoad" process="@this">
+						<f:setPropertyActionListener value="#{dv.nombre}" target="#{loadImageDocumentoBean.nombreArchivo}"  />
+					</p:commandButton>
+					<p:overlayPanel for="botton" dismissable="false" showCloseIcon="true" style="width:550px">
+						<h:commandLink value="Descargar Imagen" action="#{fileDownloadBean.downloadFile(navegacionBean.sucursalLogin.empresa.rutaDocumentoVenta.concat(dv.nombre))}" style="font-size: 20px;color: #3399ff;" />
+						
+						
+			        	<p:graphicImage width="500px"  value="#{loadImageDocumentoBean.image}" style="float: left;" id="imagenLoad" cache="false"/>
+			        </p:overlayPanel>
+				</p:column>
+				
+			
+									
+			</p:dataTable>
+				
+			
+		</h:form>
+	</p:dialog> 
+	
+	<p:dialog height="670px" modal="true" dynamic="true" closeOnEscape="true" id="dialogDocumentoVenta" header="DOCUMENTO DE VENTA" widgetVar="docVentDialog" resizable="false" closable="true"
+		appendTo="@(body)" style="background-color:green;" width="80%" >
+		<h:form id="formDocumentoVentaDialog">
+
+			<h:panelGrid width="100%" columns="2" styleClass="companyHeaderGrid"> 
+			
+				<p:graphicImage  value="#{contratoBean.obtenerRutaLogo(contratoBean.imagenSelected.documentoVenta.sucursal)}"  library="demo" style="width:150px"/>	
+
+	        	<h:panelGrid columns="1" style="float:right" >	
+	        		<h:panelGrid columns="1" >	
+	        			<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.tipoDocumento.abreviatura eq 'B'?'BOLETA': contratoBean.imagenSelected.documentoVenta.tipoDocumento.abreviatura eq 'F'?'FACTURA': contratoBean.imagenSelected.documentoVenta.tipoDocumento.abreviatura eq 'C'?'NOTA DE CRÉDITO': 'NOTA DE DÉBITO'} N° #{contratoBean.imagenSelected.documentoVenta.serie}-#{contratoBean.imagenSelected.documentoVenta.numero}" style="width : 100px;color:#337CFF;font-size: 20px;"/>				
+					</h:panelGrid>
+					<h:panelGrid columns="2" >	
+						<h:outputText value="Fecha Emisión:" style="float:right"/>
+		        		<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.fechaEmision}" style="float:right" > 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputText>
+					</h:panelGrid>
+					
+				</h:panelGrid>
+			</h:panelGrid>
+			
+			<h:panelGrid columns="2" styleClass="companyHeaderGrid">
+	
+				<h:outputText value="Ruc:" />
+	        	<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.ruc}" />
+				
+				<h:outputText value="Cliente:" />
+	        	<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.razonSocial}" />
+	
+				<h:outputText value="Dirección:" />
+	        	<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.direccion}" />
+	
+				<h:outputText value="Tipo Pago:" />
+	        	<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.tipoPago}"  />
+	        	
+	        	<h:outputText value="Moneda:" />
+	        	<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.tipoMoneda eq 'S'?'Soles':'Dólares'}"  />
+	        	
+	        	<h:outputText value="Observación:" />
+	        	<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.observacion}"  />
+	        	
+	        	<h:outputText value="Correo 1:" />
+	        	<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.cliente.email1Fe}"  />
+	        	 
+		        <h:outputText value="Correo 2:" />
+		        <h:outputText value="#{contratoBean.imagenSelected.documentoVenta.cliente.email2Fe}"  />
+		       
+		        <h:outputText value="Correo 3:" />
+		        <h:outputText value="#{contratoBean.imagenSelected.documentoVenta.cliente.email3Fe}"  />
+		        
+		        <h:outputText value="Documento Referencia:" rendered="#{contratoBean.imagenSelected.documentoVenta.documentoVentaRef ne null}"/>
+		        <p:outputLabel value="#{contratoBean.imagenSelected.documentoVenta.documentoVentaRef.serie}-#{contratoBean.imagenSelected.documentoVenta.documentoVentaRef.numero}" rendered="#{contratoBean.imagenSelected.documentoVenta.documentoVentaRef ne null}"/>
+	
+				<h:outputText value="Número Nota Crédito:" rendered="#{contratoBean.imagenSelected.documentoVenta.numeroNotaCredito ne null}"/>
+		        <p:outputLabel value="#{contratoBean.imagenSelected.documentoVenta.numeroNotaCredito}" rendered="#{contratoBean.imagenSelected.documentoVenta.numeroNotaCredito ne null}"/>
+	
+				<h:outputText value="Número Nota Débito:" rendered="#{contratoBean.imagenSelected.documentoVenta.numeroNotaDebito ne null}"/>
+		        <p:outputLabel value="#{contratoBean.imagenSelected.documentoVenta.numeroNotaDebito}" rendered="#{contratoBean.imagenSelected.documentoVenta.numeroNotaDebito ne null}"/>
+	
+			</h:panelGrid>   
+				
+			<h:panelGrid>
+		
+				<p:dataTable var="det" id="idTableDetalleDocumento" value="#{contratoBean.lstDetalleDocumentoVentaSelected}"  rowIndexVar="row" paginator="true" rows="15" size="small"
+				emptyMessage="No se encontraron detalles de documento de venta." style="width:100%" paginatorPosition="bottom" rowKey="#{det.id}">
+	
+					<p:column headerText="Cantidad" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="1"/>
+					</p:column>
+					
+					<p:column headerText="Descripción" filterMatchMode="contains" style="text-align:center;width:400px" >
+						<h:outputText value="#{det.descripcion}"  style="width:400px"/>
+					</p:column>
+	
+					<p:column headerText="Amortización" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="#{det.amortizacion}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Interés" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="#{det.interes}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Adelanto" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="#{det.adelanto}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Importe de Venta(**)" filterMatchMode="contains" style="text-align:center">
+						<h:outputText value="#{det.importeVenta}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+			
+				</p:dataTable>
+	
+			</h:panelGrid>
+			
+			<h:panelGrid style="width:50%;float:left;" columns="1" >	
+				<h:panelGrid  columns="2" styleClass="companyHeaderGrid">
+				
+					<h:outputText value="Son:" />
+	         		<h:outputText value="#{contratoBean.montoLetra}" />
+	
+				</h:panelGrid>
+	
+			</h:panelGrid>
+				
+			<h:panelGrid style="width:50%;float:right;" columns="1" >	
+				<h:panelGrid style="float:right"  columns="3" styleClass="companyHeaderGrid">
+				
+					<h:outputText value="Sub-Total:" />
+					<h:outputText value="S/" />	         		
+	         		<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.subTotal}"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+				
+					<h:outputText value="Igv:" />
+					<h:outputText value="S/" />		
+	         		<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.igv}"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+	
+					<h:outputText value="Total:" style="color:blue"/>
+					<h:outputText value="S/" style="color:blue"/>	         		
+	         		<h:outputText value="#{contratoBean.imagenSelected.documentoVenta.total}" style="color:blue"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+	
+				</h:panelGrid>
+			</h:panelGrid>
+			
+			<h:panelGrid columns="2" >
+				<p:commandButton value="Descargar" icon="pi pi-file-pdf" action="#{contratoBean.pdfDocumentoElectronico()}" ajax="false" />
+			</h:panelGrid>  
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" height="600px" dynamic="true" closeOnEscape="true" id="dialogSimulador" header="Cronograma de pagos" widgetVar="cronogramaDialog" resizable="false" closable="true"
+		appendTo="@(body)"  width="50%">
+		<h:form id="formCronogramaDialog">
+			<p:dataTable var="cuota" value="#{contratoBean.lstSimuladorPrevio}"  paginator="true" selectionMode="single" rowIndexVar="row" paginatorPosition="bottom" 
+				 emptyMessage="No se encontraron resultados" size="small" rowKey="#{cuota.nroCuota}">
+
+				<p:column headerText="Nro Cuota" style="text-align:center">
+					<h:outputText value="#{cuota.nroCuota}" style="font-size: 14px;"/>
+				</p:column>
+
+				<p:column headerText="Periodo" style="text-align:center">
+					<h:outputText value="#{cuota.fechaPago}" style="font-size: 14px;"> 
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+				
+				<p:column  headerText="Cuota Inicial" >
+				S/
+					<h:outputText   value="#{cuota.inicial}" style="font-size: 14px;"> 
+						<f:convertNumber type="currency" currencySymbol=""  />
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Cuota SI" style="text-align:center">
+				S/
+					<h:outputText value="#{cuota.cuotaSI}" style="font-size: 14px;"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Interés" style="text-align:center">
+				S/
+					<h:outputText value="#{cuota.interes}" style="font-size: 14px;"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Cuota Total" style="text-align:center">
+				S/
+					<h:outputText value="#{cuota.cuotaTotal}" style="font-size: 14px;"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+				</p:column>
+			</p:dataTable>
+		</h:form>
+	</p:dialog>
+	
+	
+	<pe:blockUI target="dialogCronogramaPago" widgetVar="blockUIWidgetModCrono">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:dialog modal="true" height="750px" dynamic="true" closeOnEscape="true" id="dialogCronogramaPago" header="Cronograma: #{contratoBean.contratoSelected.personVenta.surnames} #{contratoBean.contratoSelected.personVenta.names} / LT-MZ: #{contratoBean.contratoSelected.lote.numberLote}-#{contratoBean.contratoSelected.lote.manzana.name} / #{contratoBean.contratoSelected.lote.project.name}" widgetVar="cronogramaPagoDialog" resizable="false" closable="true"
+		appendTo="@(body)"  width="70%" >
+		<h:form id="formCronogramaPagoDialog">
+		
+			
+			<h:panelGrid columns="2" id="montosCrono"> 
+				<h:outputText value="Interés %:" style="font-weight: bold; color: #007d4c"/>
+	        	<p:inplace>
+		            <p:inputText value="#{contratoBean.contratoSelected.interes}" id="textoEditado" rendered="#{navegacionBean.usuarioLogin.modificarCronograma eq true}">
+			            <p:ajax event="blur" listener="#{contratoBean.editarInteres}" update=":formCronogramaPagoDialog :form:tabView:idTableContrato" oncomplete="PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();"  />
+			        </p:inputText>
+		        </p:inplace>
+				
+				<h:outputText value="Total Cuota S.I.:" style="font-weight: bold; color: #007d4c"/> 
+				<h:outputText value="#{contratoBean.sumaCuotaSI}"> 
+					<f:convertNumber type="currency" currencySymbol=""/>
+				</h:outputText> 
+				
+				<h:outputText value="Total Interés:" style="font-weight: bold; color : #007d4c"/> 
+				<h:outputText value="#{contratoBean.sumaInteres}"> 
+					<f:convertNumber type="currency" currencySymbol=""/>
+				</h:outputText>
+				
+				<h:outputText />
+				<h:outputText />
+				
+				<h:outputText value="Total Cuota Total:" style="font-weight: bold; color: #007d4c;"/> 
+				<h:outputText value="#{contratoBean.sumaCuotaTotal}"> 
+					<f:convertNumber type="currency" currencySymbol=""/>
+				</h:outputText> 
+			</h:panelGrid>
+			
+			<h:panelGrid columns="8" id="pnlDescuento" style="margin-top: 20px"> 
+				<h:outputText value="Saldo Capital Pendiente:" style="font-weight: bold; color: #007d4c;"/> 
+				<h:outputText value="#{contratoBean.totalSaldoCapital}"> 
+					<f:convertNumber type="currency" currencySymbol=""/> 
+				</h:outputText>
+				
+				<h:outputText value="Interes Pendiente:" style="font-weight: bold; color: #007d4c; margin-left:15px"/> 
+				<h:outputText value="#{contratoBean.totalInteresPendiente}"> 
+					<f:convertNumber type="currency" currencySymbol=""/> 
+				</h:outputText>
+				
+				<h:outputText value="Calcular Dsct. %:" style="font-weight: bold; color: #007d4c; margin-left:15px"/> 
+				<p:inputNumber tabindex="-1" decimalSeparator="." thousandSeparator="," value="#{contratoBean.descuento}" minValue="1"> 
+					<p:ajax event="blur" listener="#{contratoBean.calcularDescuentoContrato()}" update=":formCronogramaPagoDialog:pnlDescuento" oncomplete="PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();"  />
+				</p:inputNumber>
+				
+				<h:outputText value="="/>
+				
+				<h:outputText value="#{contratoBean.calculoDescuento}" id="descuento"> 
+					<f:convertNumber type="currency" currencySymbol=""/> 
+				</h:outputText>
+				
+				<h:outputText value="Total Pago sin Dsct:" style="font-weight: bold; color: #007d4c;"/> 
+				<h:outputText value="#{contratoBean.pagoSinDescuento}" id="pagoDescuento"> 
+					<f:convertNumber type="currency" currencySymbol=""/> 
+				</h:outputText>
+				
+				<h:outputText value="Total Pago con Dsct:" style="font-weight: bold; color: #007d4c;"/> 
+				<h:outputText value="#{contratoBean.pagoConDescuento}"> 
+					<f:convertNumber type="currency" currencySymbol=""/> 
+				</h:outputText>
+				
+				<h:outputText value="Total Ahorro:" style="font-weight: bold; color: #007d4c;"/> 
+				<h:outputText value="#{contratoBean.ahorro}"> 
+					<f:convertNumber type="currency" currencySymbol=""/> 
+				</h:outputText>
+				
+			</h:panelGrid>
+							
+					 
+			<p:commandButton value="Descargar" icon="pi pi-file-pdf" action="#{contratoBean.generarPdfCronograma()}" ajax="false" styleClass="ui-button-raised ui-button-help" /> 
+			<p:commandButton value="Estado de Cuenta" icon="pi pi-file-pdf" action="#{contratoBean.pdfEstadoCuenta()}" ajax="false" style="margin-left: 30px" styleClass="ui-button-raised ui-button-success" /> 
+			<p:commandButton value="Carátula" icon="pi pi-file-pdf" action="#{contratoBean.pdfCaratulaContrato()}" ajax="false" style="margin-left: 30px" styleClass="ui-button-raised ui-button-success" /> 
+	
+			<pe:remoteCommand update="tableCuotaContrato" name="updateTableCuotaContrato" />
+			<p:commandLink rendered="#{navegacionBean.usuarioLogin.modificarCronograma eq true}" actionListener="#{contratoBean.agregarFilaCronograma}" title="AGREGAR CUOTA" update=":formCronogramaPagoDialog :form:tabView:idTableContrato" 
+				oncomplete="PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();">
+				<p:graphicImage width="50" value="/recursos/images/anadir.png" style="float:right" />
+			</p:commandLink>
+			<p:dataTable var="c" value="#{contratoBean.lstCuotaVista}" rows="70" paginator="true" rowIndexVar="row"  
+				paginatorPosition="bottom"  rowKey="#{c.id}" id="tableCuotaContrato" editable="true" editMode="cell"
+				emptyMessage="No se encontraron cronograma de deudas." size="small" rowStyleClass="#{c.cuotaFuerte eq true ? 'old3' : null}">>
+				
+				<p:ajax event="cellEdit" listener="#{contratoBean.onCellEdit}" oncomplete="updateTableCuotaContrato();PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();" 
+					update=":formCronogramaPagoDialog:tableCuotaContrato :formCronogramaPagoDialog:montosCrono"/>
+
+				<f:facet name="header">
+					CRONOGRAMA DE LA DEUDA
+						
+				</f:facet> 
+			
+				<p:column headerText="Nro Cuota" filterMatchMode="contains" style="text-align:center">
+					<p:cellEditor>
+	                    <f:facet name="output">
+							<p:outputLabel value="#{c.prepago eq true ? 'Prepago' : c.nroCuota}" style="font-weight: bold;color:#{c.prepago eq true ?'green':'black'}"/>
+						</f:facet>
+						<f:facet name="input"> 
+							<p:inputNumber value="#{c.nroCuota}" modifyValueOnWheel="false" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}">
+								<p:ajax event="blur" listener="#{contratoBean.editarNumeroCuota(c)}" update=":formCronogramaPagoDialog:tableCuotaContrato" oncomplete="PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();"  />
+							</p:inputNumber>
+						</f:facet>
+					</p:cellEditor>
+				</p:column> 
+				
+				<p:column id="idPeriodo"  headerText="Periodo" filterMatchMode="contains" style="text-align:center">
+	                <p:cellEditor>
+	                    <f:facet name="output">
+	                       	<h:outputText value="#{c.fechaPago}" style="font-weight: bold;color:#{c.prepago eq true ?'green':'black'}"> 
+			        			<f:convertDateTime pattern="dd/MM/yyyy" />
+			        		</h:outputText>
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:datePicker id="dateFecha" value="#{c.fechaPago}" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}"> 
+	                        	<p:ajax event="dateSelect" listener="#{contratoBean.editarFecha(c)}" update=":formCronogramaPagoDialog:tableCuotaContrato"/>
+	                        </p:datePicker>
+	                    </f:facet>
+	                </p:cellEditor>
+                </p:column>
+			
+				<p:column id="idCuotaSI" headerText="Cuota SI" filterMatchMode="contains" style="text-align:center">
+					 <p:cellEditor>
+	                    <f:facet name="output">
+	                       	<h:outputText  value="#{c.cuotaSI}" style="font-weight: bold;color:#{c.prepago eq true ?'green':'black'}"> 
+								<f:convertNumber type="currency" currencySymbol=""/>
+							</h:outputText>
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:inputNumber decimalSeparator="." thousandSeparator=","  id="input" value="#{c.cuotaSI}" modifyValueOnWheel="false" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}"/>
+	                    </f:facet>
+	                </p:cellEditor>
+				</p:column>
+				
+				<p:column headerText="Interés" id="idInteres" filterMatchMode="contains" style="text-align:center">
+					<p:cellEditor>
+	                    <f:facet name="output">
+	                       	<h:outputText  value="#{c.interes}" style="font-weight: bold;color:#{c.prepago eq true ?'green':'black'}"> 
+								<f:convertNumber type="currency" currencySymbol=""/>
+							</h:outputText>
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:inputNumber decimalSeparator="." thousandSeparator=","  id="intCuota" value="#{c.interes}" modifyValueOnWheel="false" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}"> 
+	                        	<p:ajax listener="#{contratoBean.editarInteres(c)}" update=":formCronogramaPagoDialog:tableCuotaContrato:intCuota"/>
+	                        </p:inputNumber>
+	                    </f:facet>
+	                </p:cellEditor>
+				</p:column>
+				
+				<p:column headerText="Adelanto" id="idAdelanto" filterMatchMode="contains" style="text-align:center">
+					<p:cellEditor>
+	                    <f:facet name="output">
+	                       	<h:outputText  value="#{c.adelanto}" style="font-weight: bold;color:#{c.prepago eq true ?'green':'black'}"> 
+								<f:convertNumber type="currency" currencySymbol=""/>
+							</h:outputText>
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:inputNumber decimalSeparator="." thousandSeparator=","  id="adeCuota" value="#{c.adelanto}" modifyValueOnWheel="false" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}"> 
+	                        	<p:ajax listener="#{contratoBean.editarAdelanto(c)}" update=":formCronogramaPagoDialog:tableCuotaContrato:adeCuota"/>
+	                        </p:inputNumber>
+	                    </f:facet>
+	                </p:cellEditor>
+				</p:column>
+				
+				<p:column headerText="Cuota Total" id="idCuotaTotal" filterMatchMode="contains" style="text-align:center">
+					<p:cellEditor>
+	                    <f:facet name="output">
+	                       	<h:outputText value="#{c.cuotaTotal}" style="font-weight: bold;color:#{c.prepago eq true ?'green':'black'}"> 
+								<f:convertNumber type="currency" currencySymbol=""/>
+							</h:outputText>
+	                    </f:facet>
+	                    <f:facet name="input">
+	                        <p:inputNumber decimalSeparator="." thousandSeparator=","  id="totCuota" value="#{c.cuotaTotal}" modifyValueOnWheel="false" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}"> 
+	                        	<p:ajax listener="#{contratoBean.editarTotalCuota(c)}" update=":formCronogramaPagoDialog:tableCuotaContrato:totCuota"/>
+	                        </p:inputNumber>
+	                    </f:facet>
+	                </p:cellEditor>
+				</p:column>
+				
+				<p:column headerText="Estado de Pago" filterMatchMode="contains" style="text-align:center">
+					<h:outputText value="#{c.prepago eq true ? 'PREPAGO' : c.pagoTotal eq 'S'?'PAGADO':'PENDIENTE'}"  style="font-weight: bold;color:#{c.prepago eq true ?'green':c.pagoTotal eq 'S'?'blue':c.pagoTotal eq 'N'?'red':'black'}"/>
+					<p:outputLabel value="#{contratoBean.detectarCuotaAtrasada(c)}"/>
+					
+				
+				</p:column>
+				
+				<p:column headerText="PAGÓ?" style="text-align:center">
+					<p:commandButton update="formCronogramaPagoDialog" value="#{c.pagoTotal eq 'S'?'SI':'NO'}" action="#{contratoBean.cambiarPagoTotalCuota(c)}" 
+						styleClass="#{c.pagoTotal eq 'S'? 'ui-button-success' : 'ui-button-warning'}" disabled="#{navegacionBean.usuarioLogin.modificarCronograma eq false}"/>
+						
+				</p:column>
+				
+				<p:column headerText="" style="text-align:center">	
+					<p:commandButton title="ELIMINAR CUOTA" icon="pi pi-trash" styleClass="rounded-button ui-button-danger" action="#{contratoBean.eliminarFilaCronograma(c)}" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}" oncomplete="PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();"
+							update="formCronogramaPagoDialog :form:tabView:idTableContrato"/>
+							
+					<p:commandButton title="COPIAR DE CUOTA ANTERIOR"  icon="pi pi-arrow-down" styleClass="rounded-button ui-button-secondary" style="margin-left:10px" 
+					action="#{contratoBean.copiarDatosCuotaAnterior(c)}" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}" 
+					oncomplete="PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();" update=":formCronogramaPagoDialog"/>
+					
+					<p:commandButton title="SELECCIONAR CUOTA FUERTE"  icon="pi pi-dollar" style="margin-left:10px" styleClass="rounded-button ui-button-outlined" action="#{contratoBean.cambiarCuotaFuerte(c)}" rendered="#{navegacionBean.usuarioLogin.modificarCronograma}"
+					oncomplete="PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();" update=":formCronogramaPagoDialog" />
+				</p:column>
+
+			</p:dataTable>
+			
+			
+			<h:panelGrid columns="3" id="gridPersonasGestion">
+				<p:outputLabel value="ASESOR COBRANZA: "/>
+				<p:outputLabel value="#{contratoBean.contratoSelected.usuarioCobranza.person.surnames} #{contratoBean.contratoSelected.usuarioCobranza.person.names}" rendered="#{contratoBean.contratoSelected.usuarioCobranza ne null}"/>
+				<p:selectOneMenu value="#{contratoBean.contratoSelected.usuarioCobranza}" converter="#{contratoBean.conversorUsuario}" rendered="#{contratoBean.contratoSelected.usuarioCobranza eq null}" > 
+					<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+					<f:selectItems value="#{contratoBean.lstUsuarioCobranza}" var="user" itemLabel="#{user.person.surnames} #{user.person.names}" itemValue="#{user}"/>
+				</p:selectOneMenu>
+				<p:commandButton icon="pi pi-trash" styleClass="rounded-button ui-button-danger" actionListener="#{contratoBean.eliminarPersonaCobranzaAsesorSupervisor('COBRANZA')}" update=":formCronogramaPagoDialog:gridPersonasGestion :form:tabView:idTableContrato" disabled="#{navegacionBean.usuarioLogin.modificarCronograma eq false}"/>
+			
+				<p:outputLabel value="ASESOR DE VENTA: "/>
+				<p:outputLabel value="#{contratoBean.contratoSelected.personaAsesor.surnames} #{contratoBean.contratoSelected.personaAsesor.names}" rendered="#{contratoBean.contratoSelected.personaAsesor ne null}"/>
+				<p:autoComplete  scrollHeight="500" styleClass="ui-autocompV" value="#{contratoBean.contratoSelected.personaAsesor}" converter="#{contratoBean.conversorPerson}" completeMethod="#{contratoBean.completePersonSurnames}"  
+				     var="pros" itemLabel="#{pros.surnames.concat(' ')}#{pros.names}" itemValue="#{pros}" forceSelection="true" rendered="#{contratoBean.contratoSelected.personaAsesor eq null}" >
+					<p:column width="400px">
+				   		<h:outputLabel value="#{pros.surnames} #{pros.names}" /> 
+				   	</p:column>
+				   	<p:column width="400px">
+				   		<h:outputLabel value="#{pros.dni}" /> 
+				   	</p:column> 		   	
+				</p:autoComplete>
+				<p:commandButton icon="pi pi-trash" styleClass="rounded-button ui-button-danger" actionListener="#{contratoBean.eliminarPersonaCobranzaAsesorSupervisor('ASESOR')}" update=":formCronogramaPagoDialog:gridPersonasGestion :form:tabView:idTableContrato" disabled="#{navegacionBean.usuarioLogin.modificarCronograma eq false}"/>
+				
+				<p:outputLabel value="SUPERVISOR DE VENTA: "/>
+				<p:outputLabel value="#{contratoBean.contratoSelected.personaSupervisor.surnames} #{contratoBean.contratoSelected.personaSupervisor.names}" rendered="#{contratoBean.contratoSelected.personaSupervisor ne null}"/>
+				
+				<p:autoComplete  scrollHeight="500" styleClass="ui-autocompV" value="#{contratoBean.contratoSelected.personaSupervisor}" converter="#{contratoBean.conversorPerson}" completeMethod="#{contratoBean.completePersonSurnames}"  
+				     var="pros" itemLabel="#{pros.surnames.concat(' ')}#{pros.names}" itemValue="#{pros}" forceSelection="true" rendered="#{contratoBean.contratoSelected.personaSupervisor eq null}" >
+					<p:column width="400px">
+				   		<h:outputLabel value="#{pros.surnames} #{pros.names}" /> 
+				   	</p:column>
+				   	<p:column width="400px">
+				   		<h:outputLabel value="#{pros.dni}" /> 
+				   	</p:column> 		   	
+				</p:autoComplete>
+				<p:commandButton icon="pi pi-trash" styleClass="rounded-button ui-button-danger" actionListener="#{contratoBean.eliminarPersonaCobranzaAsesorSupervisor('SUPERVISOR')}" update=":formCronogramaPagoDialog:gridPersonasGestion :form:tabView:idTableContrato" disabled="#{navegacionBean.usuarioLogin.modificarCronograma eq false}"/>
+			
+				<p:commandButton value="GUARDAR" actionListener="#{contratoBean.eliminarPersonaCobranzaAsesorSupervisor('')}" update=":formCronogramaPagoDialog:gridPersonasGestion :form:tabView:idTableContrato"/>
+			</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" height="600px" dynamic="true" closeOnEscape="true" id="dialogAñadirObservacion" header="Observaciones del Contrato" widgetVar="añadirObservacionDialog" resizable="false" closable="true"
+		appendTo="@(body)"  width="50%">
+		<h:form id="formAñadirObservacionDialog">
+			<h:panelGrid id="idPanelObs" columns="1" width="100%">
+				<p:inputTextarea value="#{contratoBean.observacion}" style="width:100%" rows="2" cols="30" counter="display" maxlength="500"
+	                         counterTemplate="{0} caracteres restantes." autoResize="false"/>
+	        	<h:outputText id="display" class="block" />
+	        	
+	        	<p:commandButton value="Añadir" action="#{contratoBean.anadirObsContrato()}" update="idObsContrato idPanelObs" />
+        	</h:panelGrid>
+        	
+        	<p:dataTable var="observacion" id="idObsContrato" value="#{contratoBean.lstObservacionContrato}"  rowIndexVar="row" paginator="true" rows="5" 
+				size="small" emptyMessage="No se encontratos resultados." paginatorPosition="bottom" rowKey="#{observacion.id}" selectionMode="single">
+				
+				<p:column width="25px">
+	                      #{row +1}
+	        	</p:column>
+	        	
+				<p:column headerText="Observación" >
+					<h:outputText value="#{observacion.observacion}" />
+				</p:column>
+				
+				<p:column headerText="Usuario" filterMatchMode="contains" style="text-align: center; width:50px">
+					<h:outputText value="#{observacion.usuario.username}" />
+				</p:column>
+				
+				<p:column headerText="Fecha Registro" filterMatchMode="contains" sortBy="#{observacion.fechaRegistro}" style="text-align: center; width:100px">
+					<h:outputText value="#{contratoBean.convertirHoraFull(observacion.fechaRegistro)}">
+					</h:outputText>
+				</p:column>
+				
+				<p:column width="10%" filterMatchMode="contains">
+					<p:commandButton icon="pi pi-trash" styleClass="rounded-button ui-button-danger" process="@this" oncomplete="PF('deleteObsDialog').show()" >
+						<f:setPropertyActionListener value="#{observacion}" target="#{contratoBean.obsSelected}"  />
+					</p:commandButton>
+				</p:column>
+				
+			</p:dataTable>
+			
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" height="600px" dynamic="true" closeOnEscape="true" id="dialogArchivo" header="Subir Archivos" widgetVar="archivoDialog" resizable="false" closable="true"
+		appendTo="@(body)"  width="50%">
+		<h:form id="formArchivo" enctype="multipart/form-data">
+			<p:fileUpload value="#{contratoBean.file}" id="uploader3" mode="simple" skinSimple="true" styleClass="block mb-5" title="Seleccionar un archivo"/> 
+			<h:panelGrid id="gridArchivo" columns="2">
+			
+				<p:outputLabel value="Compromiso de Pago: "/>
+				<p:selectOneMenu id="option" value="#{contratoBean.compromisoPago}">
+                    <f:selectItem itemLabel="NO" itemValue="#{false}"/>
+                    <f:selectItem itemLabel="SI" itemValue="#{true}"/>
+                    <p:ajax update="gridArchivo"/>
+                </p:selectOneMenu>
+				
+				<p:outputLabel value="Nombre de Archivo: "/>
+				<p:inputText value="#{contratoBean.nombreArchivoUpload}" maxlength="95" id="idNombreUpload"/>
+				
+                <p:outputLabel value="Fecha Compromiso: " id="txtFechaCompromiso" rendered="#{contratoBean.compromisoPago}"/>
+                <p:datePicker  value="#{contratoBean.fechaCompromiso}" id="dateCompromiso" rendered="#{contratoBean.compromisoPago}"/>
+                
+				
+				<p:commandButton value="GUARDAR" update="idTableArchivo, idNombreUpload, uploader3, form:tabView:idTableContrato" action="#{contratoBean.subirImagenes}"/>
+        	</h:panelGrid>
+        	
+        	<p:dataTable var="archivo" id="idTableArchivo" value="#{contratoBean.lstContratoArchivoSelected}"  rowIndexVar="row" paginator="true" rows="10"
+				size="small" emptyMessage="No se encontratos resultados." paginatorPosition="bottom" rowKey="#{archivo.id}" selectionMode="single">
+				
+				<p:column width="25px">
+	                      #{row +1}
+	        	</p:column>
+	        	
+				<p:column headerText="Nombre archivo" >
+					<h:outputText value="#{archivo.nombreArchivo}" />
+				</p:column>
+				
+				<p:column headerText="Compromiso Pago" >
+					<h:outputText value="#{archivo.compromisoPago ? 'SI': 'NO'}" />
+				</p:column>
+				
+				<p:column headerText="Fecha Vencimiento" filterMatchMode="contains" sortBy="#{contrato.fechaVenta}" >
+					<h:outputText value="#{archivo.fechaVencimiento}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Usuario Reg." filterMatchMode="contains">
+					<h:outputText value="#{archivo.usuarioRegistro.username}"/>
+				</p:column>
+				
+				<p:column headerText="Fecha Registro" filterMatchMode="contains" sortBy="#{archivo.fechaRegistro}">
+					<h:outputText value="#{contratoBean.convertirHoraFull(archivo.fechaRegistro)}">
+					</h:outputText>
+				</p:column>
+				
+				<p:column headerText="Incluir a Correo">
+					<p:selectBooleanCheckbox value="#{archivo.incluirCorreo}">
+			            <p:ajax listener="#{contratoBean.cambioIncluirCorreoArchivo(archivo)}" update="idTableArchivo"/>
+			        </p:selectBooleanCheckbox>
+				</p:column>
+				
+				<p:column filterMatchMode="contains" width="20%">
+						
+					<h:commandLink value="Descargar Archivo" action="#{fileDownloadBean.downloadFile(navegacionBean.sucursalLogin.empresa.rutaArchivoContrato.concat(archivo.nombreArchivo))}" style="font-size: 10px;color: #3399ff;" />
+					
+					<p:commandButton rendered="#{navegacionBean.usuarioLogin.profile.id eq 1}" action="#{contratoBean.eliminarArchivo}" icon="pi pi-trash" styleClass="rounded-button ui-button-danger" process="@this" style="margin-left: 10px" update=":formArchivo:idTableArchivo :form:tabView:idTableContrato" >
+						<f:setPropertyActionListener value="#{archivo}" target="#{contratoBean.archivoSelected}"  />
+					</p:commandButton>
+				</p:column>
+				
+			</p:dataTable>
+			
+		</h:form>
+	</p:dialog>
+	
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogCambiarLote" header="CAMBIAR LOTE" widgetVar="cambiarLoteDialog" resizable="false" closable="true"
+		appendTo="@(body)">
+		<h:form id="formCambioLote">
+			<p:panel header="LOTE ACTUAL" style="margin: 20px;">
+		        <h:panelGrid columns="2">
+		        	<p:outputLabel value="Proyecto: "/>
+					<p:outputLabel value="#{contratoBean.contratoSelected.lote.project.name}"/>
+					
+					<p:outputLabel value="Manzana: "/>
+					<p:outputLabel value="#{contratoBean.contratoSelected.lote.manzana.name}"/>
+					
+					<p:outputLabel value="Número del lote: "/>
+					<p:outputLabel value="#{contratoBean.contratoSelected.lote.numberLote}"/>
+			
+		        </h:panelGrid>
+		    </p:panel>
+		    
+		    <p:panel header="CAMBIAR DE LOTE A:" style="margin: 20px;">
+		        <h:panelGrid columns="2">
+		        	
+					<h:outputLabel value="Proyecto:" />
+					 <p:selectOneMenu value="#{contratoBean.proyectoCambio}" converter="#{contratoBean.conversorProyectoCambio}" > 
+						<f:selectItem itemLabel="[-Seleccionar-]" itemValue="#{null}"/> 
+						<f:selectItems value="#{contratoBean.lstProyectosCambio}" var="pro" itemLabel="#{pro.name}" itemValue="#{pro}"/> 
+						<p:ajax update=":formCambioLote:manzana :formCambioLote:lote" listener="#{contratoBean.listarManzanas}"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Manzana: " />
+					<p:selectOneMenu id="manzana" value="#{contratoBean.manzanaCambio}" converter="#{contratoBean.conversorManzanaCambio}" > 
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{contratoBean.lstManzanasCambio}" var="manz" itemLabel="#{manz.name}" itemValue="#{manz}"/>
+						<p:ajax update=":formCambioLote:lote" listener="#{contratoBean.listarLotes}"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Lote: " />
+					<p:selectOneMenu id="lote" value="#{contratoBean.loteCambio}" converter="#{contratoBean.conversorLoteCambio}" > 
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{contratoBean.lstLotesCambio}" var="manz" itemLabel="#{manz.numberLote}" itemValue="#{manz}"/>
+					</p:selectOneMenu>
+					
+					<p:commandButton value="Guardar" action="#{contratoBean.saveCambioLote}" update=":form:tabView:idTableContrato"/>
+		        
+		        </h:panelGrid>
+		    </p:panel>
+		
+		</h:form>
+	</p:dialog>
+	
+	<pe:blockUI target="anulaContra" widgetVar="blockUIWidgetAnularContrato">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:confirmDialog id="anulaContra" message="¿Está seguro de anular el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="anulaContra" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetAnularContrato').block();" oncomplete="PF('blockUIWidgetAnularContrato').unblock();PF('anulaContra').hide()"  action="#{contratoBean.anularContrato}" update=":form:tabView:idTableContrato"/>
+            <p:commandButton value="NO" oncomplete="PF('anulaContra').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI target="terminarContra" widgetVar="blockUIWidgetTerminarContrato">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:confirmDialog id="terminarContra" message="¿Está seguro de Terminar el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="terminarContra" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetTerminarContrato').block();" oncomplete="PF('blockUIWidgetTerminarContrato').unblock();PF('terminarContra').hide()"  action="#{contratoBean.terminarContrato}" update=":form:tabView:idTableContrato"/>
+            
+            <p:commandButton value="SI, enviar correo" onstart="PF('blockUIWidgetTerminarContrato').block();" oncomplete="PF('blockUIWidgetTerminarContrato').unblock();PF('terminarContra').hide()"  action="#{contratoBean.terminarContratoCorreo}" update=":form:tabView:idTableContrato"/>
+            
+            
+            <p:commandButton value="NO" oncomplete="PF('terminarContra').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI target="resolverContra" widgetVar="blockUIWidgetResolverContrato">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:confirmDialog id="resolverContra" message="¿Está seguro de Resolver el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="resolverContra" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetResolverContrato').block();" oncomplete="PF('blockUIWidgetResolverContrato').unblock();PF('resolverContra').hide()"  
+            action="#{contratoBean.resolverContrato}" update=":form:tabView:idTableContrato"/>
+            <p:commandButton value="NO" oncomplete="PF('resolverContra').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI target="saveContra" widgetVar="blockUIWidgetSaveContrato">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveContra" message="¿Está seguro de guardar el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="saveContra" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetSaveContrato').block();" oncomplete="PF('blockUIWidgetSaveContrato').unblock();PF('saveContra').hide()"  actionListener="#{contratoBean.saveContrato()}" update=":form:tabView:gridNomLote :form:tabView:grid :form:tabView:idTableContrato" />
+            <p:commandButton value="NO" oncomplete="PF('saveContra').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+     <pe:blockUI target="idDeleteObsDialog" widgetVar="blockUIWidgetDeleteObs">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="idDeleteObsDialog" widgetVar="deleteObsDialog" showEffect="fade" width="300" message="¿Deseas eliminar la observación del contrato?" header="Confirmación" severity="warn" appendTo="@(body)">
+        <p:commandButton value="Si" onstart="PF('blockUIWidgetDeleteObs').block();" oncomplete="PF('blockUIWidgetDeleteObs').unblock();PF('deleteObsDialog').hide()" icon="pi pi-check" process="@this" update=":formAñadirObservacionDialog:idObsContrato" actionListener="#{contratoBean.deleteObs()}" />
+        <p:commandButton value="No" type="button" styleClass="ui-button-secondary" icon="pi pi-times" onclick="PF('deleteObsDialog').hide()" />
+    </p:confirmDialog>
+	
+	<pe:blockUI target="saveConfirmaFirma" widgetVar="blockUIWidgetFirma">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveConfirmaFirma" message="¿Está seguro que firmó el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="saveConfirmaFirma" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetFirma').block();" oncomplete="PF('blockUIWidgetFirma').unblock();PF('saveConfirmaFirma').hide()" actionListener="#{contratoBean.cambiarEstadoFirma(contratoBean.contratoSelected)}" update=":form:tabView:idTableContrato" />
+            <p:commandButton value="NO" oncomplete="PF('saveConfirmaFirma').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    <pe:blockUI target="saveConfirmaPago" widgetVar="blockUIWidgetPago">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveConfirmaPago" message="¿Está seguro que pagó independización?" header="Confirmación"
+                      severity="alert" widgetVar="saveConfirmaPago" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetPago').block();" oncomplete="PF('blockUIWidgetPago').unblock();PF('saveConfirmaPago').hide()" actionListener="#{contratoBean.cambiarEstadoPagoIndependizacion(contratoBean.contratoSelected)}" update=":form:tabView:idTableContrato" />
+            <p:commandButton value="NO" oncomplete="PF('saveConfirmaPago').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    
+    <pe:blockUI target="activoContra" widgetVar="blockUIWidgetactivoContrato">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:confirmDialog id="activoContra" message="¿Está seguro de ACTIVAR el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="activoContra" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetactivoContrato').block();" oncomplete="PF('blockUIWidgetactivoContrato').unblock();PF('activoContra').hide()"  action="#{contratoBean.activarContrato}" update=":form:tabView:idTableContrato"/>
+            <p:commandButton value="NO" oncomplete="PF('activoContra').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI target="liberarContra" widgetVar="blockUIWidgetLiberarContrato">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:confirmDialog id="liberarContra" message="¿Está seguro de LIBERAR el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="liberarContra" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetLiberarContrato').block();" oncomplete="PF('blockUIWidgetLiberarContrato').unblock();PF('liberarContra').hide()"  action="#{contratoBean.liberarContrato}" update=":form:tabView:idTableContrato"/>
+            <p:commandButton value="NO" oncomplete="PF('liberarContra').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    <pe:blockUI target="saveConfirmaML" widgetVar="blockUIWidgetML">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveConfirmaML" message="¿Está seguro que tiene minuta legalizada?" header="Confirmación"
+                      severity="alert" widgetVar="saveConfirmaML" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetML').block();" oncomplete="PF('blockUIWidgetML').unblock();PF('saveConfirmaML').hide()" actionListener="#{contratoBean.cambiarEstadoMinutaLegalizada(contratoBean.contratoSelected)}" update=":form:tabView:idTableContrato" />
+            <p:commandButton value="NO" oncomplete="PF('saveConfirmaML').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    
+    <pe:blockUI target="saveConfirmaMA" widgetVar="blockUIWidgetMA">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveConfirmaMA" message="¿Está seguro que firmó el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="saveConfirmaMA" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetMA').block();" oncomplete="PF('blockUIWidgetMA').unblock();PF('saveConfirmaMA').hide()" actionListener="#{contratoBean.cambiarEstadoMinutaAutorizada(contratoBean.contratoSelected)}" update=":form:tabView:idTableContrato" />
+            <p:commandButton value="NO" oncomplete="PF('saveConfirmaMA').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    
+    <pe:blockUI target="saveConfirmaEsc" widgetVar="blockUIWidgetEsc">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveConfirmaEsc" message="¿Está seguro que firmó el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="saveConfirmaEsc" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetEsc').block();" oncomplete="PF('blockUIWidgetEsc').unblock();PF('saveConfirmaEsc').hide()" actionListener="#{contratoBean.cambiarEstadoEscritura(contratoBean.contratoSelected)}" update=":form:tabView:idTableContrato" />
+            <p:commandButton value="NO" oncomplete="PF('saveConfirmaEsc').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    
+    <pe:blockUI target="saveConfirmaInd" widgetVar="blockUIWidgetInd">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveConfirmaInd" message="¿Está seguro que firmó el cotrato?" header="Confirmación"
+                      severity="alert" widgetVar="saveConfirmaInd" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetInd').block();" oncomplete="PF('blockUIWidgetInd').unblock();PF('saveConfirmaInd').hide()" actionListener="#{contratoBean.cambiarEstadoIndependizacion(contratoBean.contratoSelected)}" update=":form:tabView:idTableContrato" />
+            <p:commandButton value="NO" oncomplete="PF('saveConfirmaInd').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI widgetVar="blockUIWidgetGeneral">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    
+    
+    
+    
+    <pe:blockUI widgetVar="blockUIWidget">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    
+	
+	<script type="text/javascript">
+        
+        function hacerClick(elementName) {
+            element = document.getElementById(elementName);
+            element.click();
+        }
+        
+        function mostrarSimulacion(xhr, status, args) {
+            if (args.noEsValido) {
+            	 PF('cronogramaDialog').show();
+            }
+        }
+        
+        function mostrarCronograma(xhr, status, args) {
+            if (args.noEsValido) {
+            	 PF('cronogramaPagoDialog').show();
+            }
+        }
+        
+        function descargarArchivo() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', 'C:\ARCHIVO-CONTRATO\doc.pdf', true);
+            xhr.responseType = 'blob';
+
+            xhr.onload = function (e) {
+                if (this.status === 200) {
+                    var blob = this.response;
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = 'archivo.txt';
+                    link.click();
+                }
+            };
+
+            xhr.send();
+        }
+
+    </script>
+    
+    <script>
+	    PrimeFaces.locales['es'] = {
+	        monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+	        monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+	        dayNames: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+	        dayNamesShort: ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'],
+	        dayNamesMin: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
+	        weekHeader: 'Semana',
+	        firstDay: 1,
+	        isRTL: false,
+	        showMonthAfterYear: false,
+	        yearSuffix: '',
+	        timeOnlyTitle: 'Sólo hora',
+	        timeText: 'Tiempo',
+	        hourText: 'Hora',
+	        minuteText: 'Minuto',
+	        secondText: 'Segundo',
+	        millisecondText: 'Milisegundo',
+	        ampm: false,
+	        month: 'Mes',
+	        week: 'Semana',
+	        day: 'Día',
+	        allDayText: 'Todo el día',
+	        today: 'Hoy',
+	        now: 'Ahora',
+	        clear: 'Limpiar',
+	        aria: {
+	           close: 'Cerrar',
+	           previous: 'Anterior',
+	           next: 'Siguiente',
+	       }
+	    };
+	    PrimeFaces.locales ['de'] = {
+	        monthNames: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+	        monthNamesShort: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+	        dayNames: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+	        dayNamesShort: ['Son', 'Mon', 'Die', 'Mit', 'Don', 'Fre', 'Sam'],
+	        dayNamesMin: ['S', 'M', 'D', 'M ', 'D', 'F ', 'S'],
+	        weekHeader: 'Woche',
+	        firstDay: 1,
+	        isRTL: false,
+	        showMonthAfterYear: false,
+	        yearSuffix: '',
+	        timeOnlyTitle: 'Nur Zeit',
+	        timeText: 'Zeit',
+	        hourText: 'Stunde',
+	        minuteText: 'Minute',
+	        secondText: 'Sekunde',
+	        today: 'Aktuelles Datum',
+	        now: 'Jetzt',
+	        ampm: false,
+	        month: 'Monat',
+	        week: 'Woche',
+	        day: 'Tag',
+	        allDayText: 'Ganzer Tag',
+	        aria: {
+	           close: 'Schließen',
+	           previous: 'Zurück',
+	           next: 'Weiter',
+	       }
+	    };
+	</script>
+	
+			<script>
+	    //<![CDATA[
+	    function dateTemplateFunc(date) {
+	        return '<span style="background-color:' + ((date.day < 21 && date.day > 10) ? '#81C784' : 'inherit') + ';border-radius:50%;width: 2.5rem;height: 2.5rem;line-height: 2.5rem;display: flex;align-items: center;justify-content: center;">' + date.day + '</span>';
+	    }
+	
+	    //]]>
+	</script>
+	
+	<style>
+	.value {
+		font-weight: bold;
+	}
+	</style>
+	
+	<script type="text/javascript">
+	    function stopDownload() {
+	        stop(); // Detiene la animación de carga
+	        setTimeout(function() {
+	            actualizarComponentes(); // Llama al método remoto para actualizar los componentes
+	        }, 500);
+	    }
+	</script>
+	
+	<style type="text/css">
+        .old {
+            background-color: #0cf0f3 !important;
+            background-image: none !important;
+            color: #000000 !important;
+        }
+        
+        .old2 {
+            background-color: #d5d5d5 !important;
+            background-image: none !important;
+            color: #000000 !important;
+        }
+        
+        .old3 {
+            background-color: #38fc35 !important;
+            background-image: none !important;
+            color: #000000 !important;
+        }
+    </style>
+
+
+</ui:composition>

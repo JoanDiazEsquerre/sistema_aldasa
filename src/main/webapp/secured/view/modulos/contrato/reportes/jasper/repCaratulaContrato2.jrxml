@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="repDocumentoFacturaElectronica" language="groovy" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="511" leftMargin="42" rightMargin="42" topMargin="42" bottomMargin="42" uuid="f7cc8725-31db-46d6-9e69-d3629a2409fe">
+	<property name="ireport.zoom" value="1.50000000000005"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="336"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#E6F3FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#999999"/>
+		</box>
+	</style>
+	<parameter name="RUTAIMAGEN" class="java.lang.Object"/>
+	<parameter name="PATTERN" class="java.lang.Object"/>
+	<parameter name="TIPOVENTA" class="java.lang.String">
+		<defaultValueExpression><![CDATA[new Integer(1)]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CUOTAS" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="LOTEPROYECTO" class="java.lang.String"/>
+	<parameter name="CLIENTE" class="java.lang.String"/>
+	<parameter name="SALDO_PENDIENTE" class="java.lang.String"/>
+	<parameter name="DNI" class="java.lang.String"/>
+	<parameter name="FECHAVENTA" class="java.lang.String"/>
+	<parameter name="ESTADOCIVIL" class="java.lang.String"/>
+	<parameter name="ASESOR" class="java.lang.String"/>
+	<parameter name="SUPERVISOR" class="java.lang.String"/>
+	<parameter name="AREA" class="java.lang.String"/>
+	<parameter name="PRECIO" class="java.lang.String"/>
+	<parameter name="CLIENTE2" class="java.lang.String"/>
+	<parameter name="DNI2" class="java.lang.String"/>
+	<parameter name="ESTADOCIVIL2" class="java.lang.String"/>
+	<field name="INTERES" class="java.lang.String"/>
+	<field name="NRO_CUOTA" class="java.lang.String"/>
+	<field name="PERIODO" class="java.lang.String"/>
+	<field name="CUOTASI" class="java.lang.String"/>
+	<field name="CUOTATOTAL" class="java.lang.String"/>
+	<field name="ESTADOPAGO" class="java.lang.String"/>
+	<field name="ADELANTO" class="java.lang.String"/>
+	<title>
+		<band height="758">
+			<rectangle>
+				<reportElement uuid="48e33e2c-c8f8-4c28-a7de-ce0ba2b51bba" x="28" y="115" width="455" height="20" backcolor="#000000"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="66bfe73c-59c2-4062-9039-fc93dcb2555c" x="28" y="135" width="455" height="85"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="b8084a9d-5634-461c-bc60-37d500f512bd" x="28" y="115" width="455" height="20" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="13" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LOTE / PROYECTO]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="42ba051f-f8fb-4a14-b7f9-cd1f5dd427cf" x="28" y="135" width="455" height="85"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+					<font size="15" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{LOTEPROYECTO}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="d1f67f30-fc3f-4340-9829-345716e1cbee" x="126" y="231" width="262" height="20" forecolor="#FFFFFF" backcolor="#CCFF99"/>
+			</rectangle>
+			<textField>
+				<reportElement uuid="dfcf61ef-87f6-4aca-9934-6db8034a90ac" x="126" y="231" width="262" height="20" backcolor="#CCFF99"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["FECHA DE VENTA "+$P{FECHAVENTA}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="d6be74fe-836f-40e4-96f2-59283bab72d5" x="21" y="268" width="465" height="80" forecolor="#FFFFFF" backcolor="#CCFF99"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="a8daa9b0-70d5-4376-a42c-62f8771dbbf6" x="31" y="278" width="80" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[CLIENTE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f8b94ac9-19ac-4727-b524-27fba4647b09" x="31" y="299" width="80" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[DNI:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="fba891c9-2296-492d-bdbe-be240a561336" x="31" y="320" width="107" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[ESTADO CIVIL:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="de7bed1a-ec83-4299-a13b-fe42c30ecc3c" x="111" y="278" width="400" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{CLIENTE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c0725703-acc8-424a-b709-b99a14fd409b" x="111" y="299" width="375" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{DNI}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="41d25458-b94c-4b2f-822b-90fcffb426a1" x="138" y="320" width="348" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ESTADOCIVIL}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="c915757f-c7b3-450e-bdc8-b6396a34e574" x="21" y="458" width="465" height="46" forecolor="#FFFFFF" backcolor="#CCFF99"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="44d03e82-dfaa-482e-b9e2-9698fa879645" x="31" y="464" width="80" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[ASESOR:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="09393043-5630-4a75-aeb4-d6ae7aeb8c57" x="31" y="483" width="95" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[SUPERVISOR:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="e85bfb59-e5b1-417e-a02d-e3758b20c1d4" x="111" y="464" width="375" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ASESOR}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7a2791bf-408a-40ba-92b2-d4401dcd3c7e" x="126" y="483" width="360" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{SUPERVISOR}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="65e15937-6f22-4c83-bc18-b9ac03aa1150" x="21" y="519" width="465" height="46" forecolor="#FFFFFF" backcolor="#CCFF99"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="a6ea6a3f-1ae9-4d47-a86e-c7c4ad811be1" x="31" y="525" width="107" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[TIPO DE VENTA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="7973a813-1606-4933-bc23-d29235955dd2" x="31" y="545" width="121" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[NRO. DE CUOTAS:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3eede563-df7d-4b88-88ec-ffb0c249cefd" x="268" y="525" width="64" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[ÁREA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="c1fe81c8-6be6-460b-a8bb-35e9f799f5a7" x="268" y="545" width="64" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[PRECIO:]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="4fd8af10-1fb5-4cb1-9eae-1843112e1865" x="21" y="580" width="465" height="83" forecolor="#FFFFFF" backcolor="#CCFF99"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="17b7442c-20dd-4e27-b546-9a385772ef3f" x="31" y="589" width="132" height="20"/>
+				<textElement>
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[CONTRATO FIRMADO:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3719f212-451c-4082-b71a-59621e7ad3c5" x="31" y="613" width="132" height="20"/>
+				<textElement>
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[REGISTRADO EXCEL:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4bb4ea57-f7ca-4663-8a68-7b365fa23344" x="268" y="589" width="54" height="20"/>
+				<textElement>
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[MINUTA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ff7dbb55-76b0-4978-b6c9-e7e9bdf5b446" x="31" y="635" width="143" height="20"/>
+				<textElement>
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[REGISTRADO SISTEMA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="02e87d4c-4b95-44c6-86e6-b6b712f5bb24" x="268" y="613" width="91" height="20"/>
+				<textElement>
+					<font size="12" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ESCRITURA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="235f9dd9-3f08-476c-be30-6f8d300e2e2e" x="268" y="635" width="120" height="20"/>
+				<textElement>
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[INDEPENDIZACIÓN:]]></text>
+			</staticText>
+			<rectangle radius="10">
+				<reportElement uuid="c5315f86-cbe0-446b-83bd-4909b2236c91" x="170" y="589" width="69" height="20"/>
+			</rectangle>
+			<rectangle radius="10">
+				<reportElement uuid="755bea33-33b9-483c-afc3-eb69b428151a" x="170" y="611" width="69" height="20"/>
+			</rectangle>
+			<rectangle radius="10">
+				<reportElement uuid="5bb66edd-1beb-41aa-b81e-e9ba989a4086" x="383" y="589" width="69" height="20"/>
+			</rectangle>
+			<rectangle radius="10">
+				<reportElement uuid="1d493d83-7f40-424b-920f-3df2f6ff9306" x="170" y="633" width="69" height="20"/>
+			</rectangle>
+			<rectangle radius="10">
+				<reportElement uuid="afb0dbce-3723-4ac2-ab65-401c81f5ad05" x="383" y="611" width="69" height="20"/>
+			</rectangle>
+			<rectangle radius="10">
+				<reportElement uuid="68dddca8-3e20-4438-9502-5f551ab50f44" x="383" y="633" width="69" height="20"/>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="2303fcb6-25b3-4eb3-b316-f654eef9a2aa" x="21" y="672" width="465" height="79" forecolor="#FFFFFF" backcolor="#CCFF99"/>
+			</rectangle>
+			<image>
+				<reportElement uuid="68332e11-6609-4079-ba6b-afbdaeb2dbc6" mode="Opaque" x="156" y="15" width="215" height="80"/>
+				<imageExpression><![CDATA[$P{RUTAIMAGEN}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement uuid="dcce8180-0ac5-452d-adf1-f28546d6a0a1" x="149" y="525" width="119" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{TIPOVENTA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c1b7edcf-1f72-4b66-8db2-c223f69c46d4" x="149" y="545" width="119" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{CUOTAS}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6405324a-a009-46a6-9e1a-9cebaa2aa4c5" x="332" y="525" width="132" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{AREA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="30664ee8-b66e-4704-8a0f-8b53026bf513" x="332" y="545" width="132" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PRECIO}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="219d6e5b-8823-4f1e-b852-ff7f2e890a12" x="21" y="364" width="465" height="80" forecolor="#FFFFFF" backcolor="#CCFF99"/>
+			</rectangle>
+			<staticText>
+				<reportElement uuid="c369f977-528f-4223-be5a-c4e7836fe574" x="28" y="373" width="80" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[CLIENTE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3cfdfed9-9212-47f6-98ff-92aac95cee10" x="28" y="394" width="80" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[DNI:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="19dc6c34-072c-4ef0-bbdd-c3a446498b7c" x="28" y="415" width="80" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<text><![CDATA[ESTADO CIVIL:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="224290a4-5511-4a54-b657-45b9cff2228e" x="109" y="373" width="402" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{CLIENTE2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c7019949-fccd-4993-942b-8a9ad8beca71" x="109" y="394" width="377" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{DNI2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="5442578e-ba1b-4553-b799-dc54b5933b0f" x="108" y="415" width="378" height="20"/>
+				<textElement>
+					<font size="13"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{ESTADOCIVIL2}]]></textFieldExpression>
+			</textField>
+			<rectangle radius="10">
+				<reportElement uuid="7b8b70dc-0c07-4b8b-8630-4e44c6d7ee71" mode="Transparent" x="0" y="0" width="511" height="758"/>
+				<graphicElement>
+					<pen lineWidth="1.75"/>
+				</graphicElement>
+			</rectangle>
+		</band>
+	</title>
+</jasperReport>

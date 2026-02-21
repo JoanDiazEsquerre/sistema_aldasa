@@ -1,0 +1,281 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+
+	<h:form id="form">
+		<h2 style="color: #007d4c;">VENTAS > RANKIG DE VENTAS</h2>
+		
+		<p:tabView id="tabView">
+			<p:tab title="Lista General">
+		
+				<h:panelGrid id="grid" columns="7" >
+				
+					<p:selectOneButton value="#{rankingVentasBean.estadoEmpleado}" unselectable="false">
+						<f:selectItem itemLabel="Activos" itemValue="#{true}" />
+						<f:selectItem itemLabel="Inactivos" itemValue="#{false}" />
+						<p:ajax update=":form:tabView:idTableEmpleado :form:tabView:idTableEmpleado2" listener="#{rankingVentasBean.listarEmpleados}" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();"/>
+					</p:selectOneButton>
+			
+					<h:outputLabel for="años" value="Año:" style="margin-left: 40px"/>
+					<p:selectOneMenu id="años" value="#{rankingVentasBean.anio}" style="margin:10px">
+						<f:selectItem itemLabel="2021" itemValue="#{2021}" />
+						<f:selectItem itemLabel="2022" itemValue="#{2022}" />
+						<f:selectItem itemLabel="2023" itemValue="#{2023}" />
+						<f:selectItem itemLabel="2024" itemValue="#{2024}" />
+						<f:selectItem itemLabel="2025" itemValue="#{2025}" />
+						<f:selectItem itemLabel="2026" itemValue="#{2026}" />
+						<f:selectItem itemLabel="2027" itemValue="#{2027}" />
+						<f:selectItem itemLabel="2028" itemValue="#{2028}" />
+						<f:selectItem itemLabel="2029" itemValue="#{2029}" />
+						<f:selectItem itemLabel="2030" itemValue="#{2030}" />
+						<p:ajax  update=":form:tabView:idTableEmpleado :form:tabView:idTableEmpleado2" listener="#{rankingVentasBean.listarEmpleados}" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Área:" style="margin-left: 40px" />
+					<p:selectOneMenu value="#{rankingVentasBean.areaSelected}" converter="#{rankingVentasBean.conversorArea}" style="margin:5px;width:100%" >
+						<f:selectItem itemLabel="TODOS" value="#{null}"/>
+						<f:selectItems value="#{rankingVentasBean.lstAreas}" var="area" itemLabel="#{area.nombre}" itemValue="#{area}"/>
+						<p:ajax update=":form:tabView:idTableEmpleado :form:tabView:idTableEmpleado2" listener="#{rankingVentasBean.listarEmpleados}" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();" />
+					</p:selectOneMenu>
+					
+					<p:selectBooleanCheckbox value="#{rankingVentasBean.verTablaPromedio}" itemLabel="Ver promedio 3 últimos meses" style="margin-left: 40px">
+			            <p:ajax update=":form:tabView:idTableEmpleado :form:tabView:idTableEmpleado2 :form:tabView:outLeyenda :form:tabView:pnlLeyenda"/>
+			        </p:selectBooleanCheckbox>
+			        
+			        <p:commandButton value="Promedio" icon="pi pi-file-pdf" action="#{rankingVentasBean.generarPdf()}" ajax="false" styleClass="ui-button-raised ui-button-help" /> 
+			        
+		            
+		<!--             <p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{reporteAsistenciaBean.procesarExcel}" -->
+		<!--                          icon="pi pi-arrow-down" styleClass="mr-2"> -->
+		<!--             <p:fileDownload value="#{reporteAsistenciaBean.fileDes}"/>  -->
+		<!--       		</p:commandButton> -->
+					
+				</h:panelGrid>  
+				
+				<p:dataTable var="e" id="idTableEmpleado" value="#{rankingVentasBean.lstEmpleados}" widgetVar="empleadoTable" rowIndexVar="row" paginator="true" size="small" style="display:#{rankingVentasBean.verTablaPromedio ? 'none' : 'block'}"
+				emptyMessage="No se encontraron empleados."	paginatorPosition="bottom" rowKey="#{e.id}" selection="#{rankingVentasBean.empleadoSelected}" selectionMode="single" showGridlines="true">
+				
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Empleados</span>
+						</div>
+					</f:facet>
+				
+					<p:column style="width:15px;text-align: left" >
+						<f:facet name="header" >
+						N°
+						</f:facet>
+						
+						#{row +1}
+					</p:column>
+			
+			   		
+			        
+					<p:column headerText="Asesor" width="300px" sortBy="#{e.person.surnames}" filterBy="#{e.person.surnames}, #{e.person.names}" filterMatchMode="contains">
+						<h:outputText value="#{e.person.surnames} #{e.person.names}" />
+					</p:column>
+					
+					<p:column headerText="Supervisor" width="300px" sortBy="#{e.team.personSupervisor.surnames}" filterBy="#{e.team.personSupervisor.surnames}, #{e.team.personSupervisor.names}" filterMatchMode="contains">
+						<h:outputText value="#{e.team.personSupervisor eq null ? e.team.name : e.team.personSupervisor.surnames.concat(' ').concat(e.team.personSupervisor.names)}" />
+					</p:column>
+					
+					<p:column headerText="ENE"  filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verEne}" >
+						<h:outputText value="#{e.ene}"/>
+					</p:column>
+					
+					<p:column headerText="FEB"  filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verFeb}">
+						<h:outputText value="#{e.feb}"/>
+					</p:column>
+					
+					<p:column headerText="MAR"  filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verMar}">
+						<h:outputText value="#{e.mar}"/>
+					</p:column>
+					
+					<p:column headerText="ABR"  filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verAbr}">
+						<h:outputText value="#{e.abr}"/>
+					</p:column>
+					
+					<p:column headerText="MAY"  filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verMay}">
+						<h:outputText value="#{e.may}"/>
+					</p:column>
+					
+					<p:column headerText="JUN"	filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verJun}">
+						<h:outputText value="#{e.jun}"/>
+					</p:column>
+					
+					<p:column headerText="JUL" filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verJul}">
+						<h:outputText value="#{e.jul}"/>
+					</p:column>
+					
+					<p:column headerText="AGO" filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verAgo}">
+						<h:outputText value="#{e.ago}"/>
+					</p:column>
+					
+					<p:column headerText="SEP" filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verSep}">
+						<h:outputText value="#{e.sep}"/>
+					</p:column>
+					
+					<p:column headerText="OCT"  filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verOct}">
+						<h:outputText value="#{e.oct}"/>
+					</p:column>
+					
+					<p:column headerText="NOV" filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verNov}">
+						<h:outputText value="#{e.nov}"/>
+					</p:column>
+					
+					<p:column headerText="DIC" filterMatchMode="contains" style="text-align:center" rendered="#{rankingVentasBean.verDic}">
+						<h:outputText value="#{e.dic}"/>
+					</p:column>
+					
+					<p:column headerText="Total Lotes Vendidos" filterMatchMode="contains" style="text-align:center;color:blue">
+						<h:outputText value="#{e.totalLotesVendidos}" style="color:blue"/>
+					</p:column>
+					
+					<p:column headerText="Meses que Vendió" filterMatchMode="contains" style="text-align:center;color:green">
+						<h:outputText value="#{e.mesesVenta}" style="color:green"/>
+					</p:column>
+					
+				</p:dataTable>
+				
+				
+				<p:outputLabel value="Leyenda: " style="width: 60%;display:#{rankingVentasBean.verTablaPromedio ? 'block' : 'none'}" id="outLeyenda"/>
+				<p:panelGrid  columns="4" layout="grid" styleClass="ui-panelgrid-blank ui-fluid" style="width: 60%;display:#{rankingVentasBean.verTablaPromedio ? 'block' : 'none'}" id="pnlLeyenda"> 
+					<p:commandButton value="BAJO: DE 0 A 1.59" style="background: #F4320B; color: white;" />
+					<p:commandButton value="MEDIO: DE 1.60 A 4.49 " style="background: #2754F5; color: white;" />
+					<p:commandButton value="ALTO: MAYOR A 4.50" style="background: #09C820; color: white;" />
+				</p:panelGrid>
+				
+				<p:dataTable var="e" id="idTableEmpleado2" value="#{rankingVentasBean.lstEmpleados2}" widgetVar="empleadoTable" rowIndexVar="row" paginator="true" size="small" style="width: 60%;display:#{rankingVentasBean.verTablaPromedio ? 'block' : 'none'}"
+				emptyMessage="No se encontraron empleados."	paginatorPosition="bottom" rowKey="#{e.id}" showGridlines="true">
+				
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Empleados</span>
+						</div>
+					</f:facet>
+				
+					<p:column style="width:15px;text-align: left" >
+						<f:facet name="header" >
+						N°
+						</f:facet>
+						
+						#{row +1}
+					</p:column>
+			
+			   		
+			        
+					<p:column headerText="Asesor" width="290px" sortBy="#{e.person.surnames}" filterBy="#{e.person.surnames}, #{e.person.names}" filterMatchMode="contains">
+						<h:outputText value="#{e.person.surnames} #{e.person.names} #{e.externo eq true ?'(EXTERNO)':''}" />
+					</p:column>
+					
+					<p:column headerText="Supervisor" width="290px" sortBy="#{e.team.personSupervisor.surnames}" filterBy="#{e.team.personSupervisor.surnames}, #{e.team.personSupervisor.names}" filterMatchMode="contains">
+						<h:outputText value="#{e.team.personSupervisor eq null ? e.team.name : e.team.personSupervisor.surnames.concat(' ').concat(e.team.personSupervisor.names)}" />
+					</p:column>
+					
+					<p:column headerText="#{rankingVentasBean.titMes1}" style="text-align:center">
+						<h:outputText value="#{e.mes1}"/>
+					</p:column>
+					
+					<p:column headerText="#{rankingVentasBean.titMes2}" style="text-align:center">
+						<h:outputText value="#{e.mes2}"/>
+					</p:column>
+					
+					<p:column headerText="#{rankingVentasBean.titMes3}" style="text-align:center">
+						<h:outputText value="#{e.mes3}"/>
+					</p:column>
+					
+					<p:column headerText="PROMEDIO" filterMatchMode="contains" style="text-align:center;color:black" sortBy="#{e.promedio}">
+						<h:outputText value="#{e.promedio}"/>
+					</p:column>
+					
+					<p:column headerText="CALIFICACIÓN" sortBy="#{e.calificacion}" filterMatchMode="contains" style="text-align:center;color:black" styleClass="#{e.calificacion eq 'BAJO' ? 'rojo' : e.calificacion eq 'MEDIO' ? 'azul' : e.calificacion eq 'ALTO' ? 'verde' : null}">
+						<h:outputText value="#{e.calificacion}" style="color: white"/>
+					</p:column>
+					
+				</p:dataTable>	
+				
+				
+				
+				
+				<p:panel header="RESUMEN BÁSICO DE LOTES VENDIDOS" style="margin: 20px; width: 40%">
+			        <h:panelGrid columns="5">
+			        	
+						<p:outputLabel value="Año:" style="margin-left: 20px;"/>
+						<p:selectOneMenu value="#{rankingVentasBean.year}">
+							<f:selectItem itemLabel="[-Seleccionar-]" itemValue="#{0}" />
+							<f:selectItem itemLabel="2019" itemValue="#{2019}" />
+							<f:selectItem itemLabel="2020" itemValue="#{2020}" />
+							<f:selectItem itemLabel="2021" itemValue="#{2021}" />
+							<f:selectItem itemLabel="2022" itemValue="#{2022}" />
+							<f:selectItem itemLabel="2023" itemValue="#{2023}" />
+							<f:selectItem itemLabel="2024" itemValue="#{2024}" />
+							<f:selectItem itemLabel="2025" itemValue="#{2025}" />
+							<f:selectItem itemLabel="2026" itemValue="#{2026}" />
+							<f:selectItem itemLabel="2027" itemValue="#{2027}" />
+							<f:selectItem itemLabel="2028" itemValue="#{2028}" />
+							<f:selectItem itemLabel="2029" itemValue="#{2029}" />
+							<f:selectItem itemLabel="2030" itemValue="#{2030}" />
+						</p:selectOneMenu>
+						
+						<p:outputLabel value="Mes:" style="margin-left: 20px;"/>
+						<p:selectOneMenu value="#{rankingVentasBean.month}">
+							<f:selectItem itemLabel="[-Seleccionar-]" itemValue="#{0}" />
+							<f:selectItem itemLabel="Enero" itemValue="#{1}" />
+							<f:selectItem itemLabel="Febrero" itemValue="#{2}" />
+							<f:selectItem itemLabel="Marzo" itemValue="#{3}" />
+							<f:selectItem itemLabel="Abril" itemValue="#{4}" />
+							<f:selectItem itemLabel="Mayo" itemValue="#{5}" />
+							<f:selectItem itemLabel="Junio" itemValue="#{6}" />
+							<f:selectItem itemLabel="Julio" itemValue="#{7}" />
+							<f:selectItem itemLabel="Agosto" itemValue="#{8}" />
+							<f:selectItem itemLabel="Setiembre" itemValue="#{9}" />
+							<f:selectItem itemLabel="Octubre" itemValue="#{10}" />
+							<f:selectItem itemLabel="Noviembre" itemValue="#{11}" />
+							<f:selectItem itemLabel="Diciembre" itemValue="#{12}" />
+						</p:selectOneMenu>
+						
+						<p:commandButton value="Descargar" icon="pi pi-file-pdf" action="#{rankingVentasBean.generarPdfPuestos()}" ajax="false" styleClass="ui-button-raised ui-button-help" /> 
+
+			        
+			        </h:panelGrid>	
+		       	</p:panel>	
+			</p:tab>
+			
+		
+		</p:tabView>
+			
+	</h:form>
+	
+	
+	<pe:blockUI widgetVar="blockUIWidgetGeneral">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    
+    <style type="text/css">
+        .rojo {
+            background-color: #F4320B !important;
+            background-image: none !important;
+            color: #000000 !important;
+        }
+        
+        .azul {
+            background-color: #2754F5 !important;
+            background-image: none !important;
+            color: #000000 !important;
+        }
+        
+        .verde {
+            background-color: #09C820 !important;
+            background-image: none !important;
+            color: #000000 !important;
+        }
+    </style>
+	
+</ui:composition>

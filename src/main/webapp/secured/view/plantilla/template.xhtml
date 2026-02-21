@@ -1,0 +1,200 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+
+
+<f:view contentType="text/html">
+	<h:head>
+		<script language="javascript" type="text/javascript"
+			src="./recursos/js/j18n.js"></script>
+		<link rel="shortcut icon" href="/recursos/images/favicon-aldasape.png" />
+		<!-- 		<link rel="shortcut icon" type="image/x-icon" href="./recursos/images/favicon-aldasape.png" /> -->
+
+		<title>..:: SISTEMA ALDASA :..</title>
+		<p:growl autoUpdate="true" id="growl1" showDetail="true" />
+		<h:outputStylesheet library="primefaces-overcast" name="theme.css" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		
+		<link rel="stylesheet" type="text/css" href="#{request.contextPath}/recursos/css/table-responsive.css" />
+		
+		
+
+	</h:head>
+	<h:body style="font-size: 11px;">
+
+		<pe:layout id="fullPage" stateCookie="true" widgetVar="fpLayoutWidget" resizerTip="Resize Default" togglerTipClosed="Close Default" togglerTipOpen="Open Default" sliderTip="Slide Default">
+
+			<pe:layoutPane position="north" size="75" closable="false" resizable="false" id="layoutNorth" style="background:red !important;">				
+				<h:form id="formff">
+					<h:panelGroup layout="block" style="width:100%;">
+						<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+							<!-- IZQUIERDA -->
+							<div class="menu-logo-container">
+								<p:commandButton id="dynaButton" type="button" icon="pi pi-home" style="margin: 15px" />
+								<p:tieredMenu overlay="true" trigger="dynaButton" toggleEvent="click" my="left top" at="left bottom">
+									<p:submenu label="Contabilidad" rendered="#{navegacionBean.menuContabilidad}">
+										<p:menuitem value="Movimientos Bancarios" icon="pi pi-dollar" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProcesoMovBancarioPage()}" rendered="#{navegacionBean.subMenuMovimientosBanc}" />
+									</p:submenu>
+
+									<p:submenu label="Prospección" rendered="#{navegacionBean.menuProspeccion}">
+										<p:menuitem value="Prospectos" icon="pi pi-users" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProspectosPage()}" rendered="#{navegacionBean.subMenuProspectos}" />
+										<p:menuitem value="Prospecciones" icon="pi pi-book" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProcesoProspeccionPage()}" rendered="#{navegacionBean.subMenuProspeccion}" />
+										<p:menuitem value="Agenda" icon="pi pi-calendar" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProcesoAgendaPage()}" rendered="#{navegacionBean.subMenuAgenda}" />
+										<p:menuitem value="Simulador de cuotas" icon="pi pi-dollar" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProcesoSimuladorPage()}" rendered="#{navegacionBean.subMenuSimulador}" />
+										<p:menuitem value="Requerimiento Separación" icon="pi pi-thumbs-up" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProcesoRequerimientoSeparacionPage()}" rendered="#{navegacionBean.subMenuRequerimientoSeparacion}" />
+									</p:submenu>
+
+									<p:submenu label="Proyectos" rendered="#{navegacionBean.menuProyecto}">
+										<p:menuitem value="Proyectos" ajax="false" icon="pi pi-home" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoProjectPage()}" rendered="#{navegacionBean.subMenuProyectos}" />
+										<p:menuitem value="Manzanas" icon="pi pi-table" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProyectoManzanasPage()}" rendered="#{navegacionBean.subMenuManzanas}" />
+										<p:menuitem value="Lotes" icon="pi pi-th-large" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProyectoLotesPage()}" rendered="#{navegacionBean.subMenuLotes}" />
+										<p:menuitem value="Mapeo de Lotes" icon="pi pi-th-large" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProyectoMapeoLotesPage()}" rendered="#{navegacionBean.subMenuMapeoLote}" />
+									</p:submenu>
+
+									<p:submenu label="Contratos" rendered="#{navegacionBean.menuContrato}">
+										<p:menuitem value="Contratos" icon="pi pi-book" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getContratosPage()}" rendered="#{navegacionBean.subMenuContrato}" />
+										<p:menuitem value="Doc. Notariales Generados" icon="pi pi-book" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getDocumentosGeneradosPage()}" rendered="#{navegacionBean.subMenuDocumentoGenerado}" />
+										<p:menuitem value="Comisiones" icon="pi pi-dollar" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProyectoComisionesPage()}" rendered="#{navegacionBean.subMenuComisiones}" />
+
+									</p:submenu>
+
+									<p:submenu label="Ventas" rendered="#{navegacionBean.menuVentas}">
+										<p:menuitem value="Ranking de Ventas" ajax="false" icon="pi pi-chart-line" update=":contenedor" actionListener="#{navegacionBean.getVentasRankingVentasPage()}" rendered="#{navegacionBean.subMenuRankingVentas}" />
+										<p:menuitem value="Documento de Ventas" ajax="false" icon="pi pi-file" update=":contenedor" actionListener="#{navegacionBean.getVentasDocumentoVentasPage()}" rendered="#{navegacionBean.subMenuDocumentoVentas}"/>
+										<p:menuitem value="Plantilla de Ventas" ajax="false" icon="pi pi-file" update=":contenedor" actionListener="#{navegacionBean.getVentasPlantillaVentaPage()}" rendered="#{navegacionBean.subMenuPlantillaVenta}" />
+
+										<p:submenu label="Reportes" rendered="#{navegacionBean.menuVentasReporte}">
+											<p:menuitem value="Reporte Documento de Venta" ajax="false" icon="pi pi-upload" update=":contenedor" actionListener="#{navegacionBean.getVentasReporteDocumentoVentaPage()}" rendered="#{navegacionBean.subMenuReporteDocumentoVenta}" />
+										</p:submenu>
+									</p:submenu>
+
+									<p:submenu label="Compras" rendered="#{navegacionBean.menuCompra}">
+										<p:menuitem value="Req. Compras y Gastos" ajax="false" icon="pi pi-chart-line" update=":contenedor" actionListener="#{navegacionBean.getProcesoRequerimientoComprasPage()}" rendered="#{navegacionBean.subMenuRequerimientoCompra}" />
+										<p:menuitem value="Documento de Compras" ajax="false" icon="pi pi-file" update=":contenedor" actionListener="#{navegacionBean.getProcesoDocumentoCompraPage()}" rendered="#{navegacionBean.subMenuDocumentoCompra}" />
+									</p:submenu>
+
+									<p:submenu label="Caja" rendered="#{navegacionBean.menucaja}">
+										<p:menuitem value="Caja Chica" ajax="false" icon="pi pi-chart-line" update=":contenedor" actionListener="#{navegacionBean.getProcesoCajaPage}" rendered="#{navegacionBean.subMenuCaja}" />
+									</p:submenu>
+
+									<p:submenu label="Asistencia" rendered="#{navegacionBean.menuAsistencia}">
+										<p:menuitem value="Asistencia" icon="pi pi-check-circle" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getAsistenciaAsistenciaPage()}" rendered="#{navegacionBean.subMenuAsistencia}" />
+									</p:submenu>
+
+									<p:submenu label="Recursos Humanos" rendered="#{navegacionBean.menuRRHH}">
+										<p:menuitem value="Empleados" ajax="false" icon="pi pi-sitemap" update=":contenedor" actionListener="#{navegacionBean.getRRHHEmpleadoPage()}" rendered="#{navegacionBean.subMenuEmpleado}" />
+										<p:menuitem value="Planillas" ajax="false" icon="pi pi-sitemap" update=":contenedor" actionListener="#{navegacionBean.getRRHHPlanillaPage()}" rendered="#{navegacionBean.subMenuPlanilla}" />
+									</p:submenu>
+
+									<p:submenu label="Almacén" rendered="#{navegacionBean.menuAlmacen}">
+										<p:menuitem value="Inventario" icon="pi pi-wallet" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getAlmacenInventarioPage()}" rendered="#{navegacionBean.subMenuInventario}" />
+									</p:submenu>
+
+									<p:submenu label="Reportes" rendered="#{navegacionBean.menuReporte}">
+										<!-- 							<p:menuitem value="Reporte Acciones"  icon="pi pi-upload" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProcesoReporteProspeccionPage()}" rendered="#{navegacionBean.subMenuReporteAcciones}"/> -->
+										<!-- 							<p:menuitem value="Reporte Lotes"  icon="pi pi-upload" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProcesoReporteLotesPage()}" rendered="#{navegacionBean.subMenuReporteLotes}"/> -->
+										<p:menuitem value="Reporte Acciones" icon="pi pi-upload" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getProcesoReporteProspeccionPage()}" rendered="false" />
+										<p:menuitem value="Reporte Asistencia" icon="pi pi-upload" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getAsistenciaReporteAsistenciaPage()}" rendered="#{navegacionBean.subMenuReporteAsistencia}" />
+										<p:menuitem value="Reporte de Deudas" ajax="false" icon="pi pi-dollar" update=":contenedor" actionListener="#{navegacionBean.getVentasReporteDeudaPage()}" rendered="#{navegacionBean.subMenuReporteDeuda}" />
+									</p:submenu>
+
+									<p:submenu label="Mantenimientos" rendered="#{navegacionBean.menuMantenimiento}">
+										<p:menuitem value="Personas" ajax="false" icon="pi pi-user-plus" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoPersonasPage()}" rendered="#{navegacionBean.subMenuPersonas}" />
+										<p:menuitem value="Usuarios" ajax="false" icon="pi pi-users" actionListener="#{navegacionBean.getMantenimientoUsersPage()}" rendered="#{navegacionBean.subMenuUsuarios}" />
+										<p:menuitem value="Perfiles" ajax="false" icon="pi pi-unlock" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoProfilePage()}" rendered="#{navegacionBean.subMenuPerfiles}" />
+										<p:menuitem value="Equipos" ajax="false" icon="pi pi-sitemap" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoTeamPage()}" rendered="#{navegacionBean.subMenuEquipos}" />
+										<p:menuitem value="Clientes" ajax="false" icon="pi pi-sitemap" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoClientePage()}" rendered="#{navegacionBean.subMenuCliente}" />
+										<p:menuitem value="Config. Comisión" icon="pi pi-dollar" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoComisionPage()}" rendered="#{navegacionBean.subMenuComision}" />
+										<p:menuitem value="Voucher" icon="pi pi-file" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoVoucherPage()}" rendered="#{navegacionBean.subMenuVoucher}" />
+										<p:menuitem value="Cambiar Contraseña" ajax="false" icon="pi pi-lock" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoPasswordchangePage()}" rendered="#{navegacionBean.subMenuCambiarContrasenia}" />
+										<!--<p:menuitem value="Cuenta Bancaria" ajax="false" icon="pi pi-wallet" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoCuentaBancariaPage()}" rendered="#{navegacionBean.subMenuCuentaBancaria}" /> -->
+									</p:submenu>
+
+								</p:tieredMenu>
+								
+								<!-- CENTRO (LOGO) -->
+							
+								<p:graphicImage value="#{navegacionBean.rutaLogo2}" library="demo" />
+							
+								
+							</div>
+
+
+							
+							<!-- DERECHA (SplitButton + Cerrar sesión) -->
+							<div style="display: flex; align-items: center; gap: 15px;">
+
+								<p:splitButton styleClass="hide-on-mobile" value="#{navegacionBean.usuarioLogin.person.surnames} #{navegacionBean.usuarioLogin.person.names}" icon="pi pi-user">
+									<p:menuitem value="#{navegacionBean.usuarioLogin.profile.name}" />
+									<p:separator />
+									<p:menuitem value="Cambiar Contraseña" icon="pi pi-key" />
+								</p:splitButton>
+
+								<a href="#{request.contextPath}/logout" title="CERRAR SESIÓN"
+									style="margin: 15px"> <i class="pi pi-power-off"
+									style="font-size: 2em; color: #008532;"> </i>
+								</a>
+							</div>
+
+						</div>
+					</h:panelGroup>
+				</h:form>
+
+
+			</pe:layoutPane>
+
+			<pe:layoutPane position="center">
+
+
+				<pe:layoutPane position="center">
+					<div class="card" style="background: #008532;">
+						<p:scrollPanel id="contenedor" mode="native"
+							style="overflow: auto;height: 90vh; width: 100%">
+							<ui:insert name="contenido"></ui:insert>
+						</p:scrollPanel>
+					</div>
+				</pe:layoutPane>
+
+
+			</pe:layoutPane>
+
+		</pe:layout>
+		
+		
+		<style>
+			/* Ocultar splitButton en pantallas menores a 768px */
+			@media ( max-width : 768px) {
+				.hide-on-mobile {
+					display: none !important;
+				}
+			}
+			
+			.menu-logo-container {
+			    display: flex;
+			    align-items: center; /* Alineación vertical */
+			    gap: 1px; /* Espacio entre botón y logo */
+			}
+			
+			.menu-button {
+			    margin: 0 !important; /* Quita el margen extra */
+			}
+			
+			.logo-img {
+			    height: 50px; /* Ajusta según tu logo */
+			}
+		
+		</style>
+
+	</h:body>
+
+	
+
+
+</f:view>
+</html>

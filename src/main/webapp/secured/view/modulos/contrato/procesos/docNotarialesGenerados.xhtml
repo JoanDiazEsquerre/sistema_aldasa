@@ -1,0 +1,466 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+	<h:form id="form">
+        <h2 style="color: #007d4c;">CONTRATOS > DOCUMENTOS NOTARIALES GENERADOS</h2>
+		<p:tabView id="tabView">
+			<p:tab title="Lista de Documentos"> 
+				
+				<p:selectOneButton value="#{generarCartaBean.tipoFilter}" unselectable="false">
+					<f:selectItem itemLabel="Resolución" itemValue="R" />
+					<f:selectItem itemLabel="No Adeudo" itemValue="A" />
+					<f:selectItem itemLabel="Minuta" itemValue="M" />
+					<p:ajax update="panelCartas"/>
+				</p:selectOneButton>
+				
+				<h:panelGroup id="panelCartas" layout="block">
+				    <p:panel header="CARTAS DE RESOLUCIONES" id="pnlResolucion" rendered="#{generarCartaBean.tipoFilter eq 'R'}">
+				        <p:selectOneButton value="#{generarCartaBean.estadoResolucion}" unselectable="false">
+							<f:selectItem itemLabel="Pendiente" itemValue="Pendiente" />
+							<f:selectItem itemLabel="Gestionado" itemValue="Gestionado" />
+							<f:selectItem itemLabel="Anulado" itemValue="Anulado" />
+							<p:ajax update="idTableResolucion"/>
+						</p:selectOneButton>
+						
+						
+						<p:dataTable var="doc" id="idTableResolucion" value="#{generarCartaBean.lstDocGeneradoResolucionLazy}" widgetVar="contratoTable" rowIndexVar="row" paginator="true" rows="15" size="small"
+							emptyMessage="No se encontraron contratos." paginatorPosition="bottom" rowKey="#{doc.id}"  selectionMode="single" selection="#{generarCartaBean.documentoGeneradoSelected}"> 
+							
+							<p:ajax event="rowSelect" listener="#{generarCartaBean.listarDetalleDocumentoGenerado}" update="detalleDialog" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();PF('detalleDialog').show();" />
+							
+						
+							<p:column width="25px">
+			                      #{row +1}
+			        		</p:column>
+			        		
+			        		<p:column headerText="Número" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.numero}" filterBy="#{doc.numero}">
+								<h:outputText value="#{doc.numero}"/>
+							</p:column>
+							
+							<p:column headerText="Tipo" filterMatchMode="contains" style="text-align:center">
+								<h:outputText value="Carta Resolución"/>
+							</p:column>
+							
+							<p:column headerText="Cliente" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.personVenta.surnames}" filterBy="#{doc.personVenta.surnames}">
+								<h:outputText value="#{doc.personVenta.surnames} #{doc.personVenta.names}"/>
+							</p:column>
+							
+							<p:column headerText="DNI" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.personVenta.dni}" filterBy="#{doc.personVenta.dni}">
+								<h:outputText value="#{doc.personVenta.dni}"/>
+							</p:column>
+						
+							<p:column headerText="Usuario Registro" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.usuario.username}" filterBy="#{doc.usuario.username}">
+								<h:outputText value="#{doc.usuario.username}"/>
+							</p:column>
+						
+							<p:column headerText="Fecha Registro" filterMatchMode="contains" sortBy="#{doc.fechaRegistro}" style="text-align: center;">
+								<h:outputText value="#{generarCartaBean.convertirHoraFull(doc.fechaRegistro)}"/>
+							</p:column>
+							
+							<p:column headerText="Usuario Gestión" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.usuarioGestion.username}">
+								<h:outputText value="#{doc.usuarioGestion.username}"/>
+							</p:column>
+						
+							<p:column headerText="Fecha Gestión" filterMatchMode="contains" sortBy="#{doc.fechaGestion}" style="text-align: center;">
+								<h:outputText value="#{generarCartaBean.convertirHoraFull(doc.fechaGestion)}"/>
+							</p:column>
+							
+							<p:column headerText="Usuario Anulación" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.usuarioAnula.username}" rendered="#{generarCartaBean.estadoResolucion eq 'Anulado'}">
+								<h:outputText value="#{doc.usuarioAnula.username}"/>
+							</p:column>
+						
+							<p:column headerText="Fecha Anulación" filterMatchMode="contains" sortBy="#{doc.fechaAnula}" style="text-align: center;" rendered="#{generarCartaBean.estadoResolucion eq 'Anulado'}">
+								<h:outputText value="#{generarCartaBean.convertirHoraFull(doc.fechaAnula)}"/>
+							</p:column>
+							
+							<p:column headerText="Sucursal" filterMatchMode="contains" style="text-align:center">
+								<h:outputText value="#{doc.sucursal.razonSocial}"/>
+							</p:column>
+							
+						</p:dataTable>
+						
+						<p:contextMenu for="idTableResolucion" >
+				       		<p:menuitem value="Anular" icon="pi pi-trash" oncomplete="PF('anulaDocGen').show()"  />		        
+				        </p:contextMenu>
+				    </p:panel>
+				
+				    <p:panel header="CARTAS DE NO ADEUDOS" id="pnlAdeudo" rendered="#{generarCartaBean.tipoFilter eq 'A'}">
+				        <p:selectOneButton value="#{generarCartaBean.estadoNoAdeudo}" unselectable="false">
+							<f:selectItem itemLabel="Activo" itemValue="Activo" />
+							<f:selectItem itemLabel="Anulado" itemValue="Anulado" />
+							<p:ajax update="idTableAdeudo"/>
+						</p:selectOneButton>
+						
+						<p:dataTable var="doc" id="idTableAdeudo" value="#{generarCartaBean.lstDocGeneradoAdeudoLazy}" widgetVar="contratoTable" rowIndexVar="row" paginator="true" rows="15" size="small"
+							emptyMessage="No se encontraron contratos." paginatorPosition="bottom" rowKey="#{doc.id}"  selectionMode="single" selection="#{generarCartaBean.documentoGeneradoSelected}"> 
+						
+							<p:ajax event="rowSelect" listener="#{generarCartaBean.listarDetalleDocumentoGenerado}" update="detalleDialog" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();PF('detalleDialog').show();" />
+							
+						
+							<p:column width="25px">
+			                      #{row +1}
+			        		</p:column>
+			        		
+			        		<p:column headerText="Número" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.numero}" filterBy="#{doc.numero}">
+								<h:outputText value="#{doc.numero}"/>
+							</p:column>
+							
+							<p:column headerText="Tipo" filterMatchMode="contains" style="text-align:center">
+								<h:outputText value="Carta Resolución"/>
+							</p:column>
+							
+							<p:column headerText="Cliente" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.personVenta.surnames}" filterBy="#{doc.personVenta.surnames}">
+								<h:outputText value="#{doc.personVenta.surnames} #{doc.personVenta.names}"/>
+							</p:column>
+							
+							<p:column headerText="DNI" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.personVenta.dni}" filterBy="#{doc.personVenta.dni}">
+								<h:outputText value="#{doc.personVenta.dni}"/>
+							</p:column>
+						
+							<p:column headerText="Usuario" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.usuario.username}" filterBy="#{doc.usuario.username}">
+								<h:outputText value="#{doc.usuario.username}"/>
+							</p:column>
+						
+							<p:column headerText="Fecha Registro" filterMatchMode="contains" sortBy="#{doc.fechaRegistro}" style="text-align: center;">
+								<h:outputText value="#{generarCartaBean.convertirHoraFull(doc.fechaRegistro)}"/>
+							</p:column>
+							
+							<p:column headerText="Usuario Anulación" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.usuarioAnula.username}" rendered="#{generarCartaBean.estadoNoAdeudo eq 'Anulado'}">
+								<h:outputText value="#{doc.usuarioAnula.username}"/>
+							</p:column>
+						
+							<p:column headerText="Fecha Anulación" filterMatchMode="contains" sortBy="#{doc.fechaAnula}" style="text-align: center;" rendered="#{generarCartaBean.estadoNoAdeudo eq 'Anulado'}">
+								<h:outputText value="#{generarCartaBean.convertirHoraFull(doc.fechaAnula)}"/>
+							</p:column>
+							
+							<p:column headerText="Sucursal" filterMatchMode="contains" style="text-align:center">
+								<h:outputText value="#{doc.sucursal.razonSocial}"/>
+							</p:column>
+							
+						</p:dataTable>
+						
+						<p:contextMenu for="idTableAdeudo" >
+				       		<p:menuitem value="Anular" icon="pi pi-trash" oncomplete="PF('anulaDocGen').show()"  />		        
+				        </p:contextMenu>
+				    </p:panel>
+				
+				    <p:panel header="MINUTAS" id="pnlMinuta" rendered="#{generarCartaBean.tipoFilter eq 'M'}">
+				        <p:selectOneButton value="#{generarCartaBean.estadoMinuta}" unselectable="false">
+							<f:selectItem itemLabel="Activo" itemValue="Activo" />
+							<f:selectItem itemLabel="Anulado" itemValue="Anulado" />
+							<p:ajax update="idTableMinuta"/>
+						</p:selectOneButton>
+						
+						<p:dataTable var="doc" id="idTableMinuta" value="#{generarCartaBean.lstDocGeneradoMinutaLazy}" widgetVar="contratoTable" rowIndexVar="row" paginator="true" rows="15" size="small"
+							emptyMessage="No se encontraron contratos." paginatorPosition="bottom" rowKey="#{doc.id}"  selectionMode="single" selection="#{generarCartaBean.documentoGeneradoSelected}"> 
+						
+							<p:ajax event="rowSelect" listener="#{generarCartaBean.listarDetalleDocumentoGenerado}" update="detalleDialog" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();PF('detalleDialog').show();" />
+							
+						
+							<p:column width="25px">
+			                      #{row +1}
+			        		</p:column>
+			        		
+			        		<p:column headerText="Número" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.numero}" filterBy="#{doc.numero}">
+								<h:outputText value="#{doc.numero}"/>
+							</p:column>
+							
+							<p:column headerText="Tipo" filterMatchMode="contains" style="text-align:center">
+								<h:outputText value="Carta Resolución"/>
+							</p:column>
+							
+							<p:column headerText="Cliente" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.personVenta.surnames}" filterBy="#{doc.personVenta.surnames}">
+								<h:outputText value="#{doc.personVenta.surnames} #{doc.personVenta.names}"/>
+							</p:column>
+							
+							<p:column headerText="DNI" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.personVenta.dni}" filterBy="#{doc.personVenta.dni}">
+								<h:outputText value="#{doc.personVenta.dni}"/>
+							</p:column>
+						
+							<p:column headerText="Usuario" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.usuario.username}" filterBy="#{doc.usuario.username}">
+								<h:outputText value="#{doc.usuario.username}"/>
+							</p:column>
+						
+							<p:column headerText="Fecha Registro" filterMatchMode="contains" sortBy="#{doc.fechaRegistro}" style="text-align: center;">
+								<h:outputText value="#{generarCartaBean.convertirHoraFull(doc.fechaRegistro)}"/>
+							</p:column>
+							
+							<p:column headerText="Usuario Anulación" filterMatchMode="contains" style="text-align:center" sortBy="#{doc.usuarioAnula.username}" rendered="#{generarCartaBean.estadoMinuta eq 'Anulado'}">
+								<h:outputText value="#{doc.usuarioAnula.username}"/>
+							</p:column>
+						
+							<p:column headerText="Fecha Anulación" filterMatchMode="contains" sortBy="#{doc.fechaAnula}" style="text-align: center;" rendered="#{generarCartaBean.estadoMinuta eq 'Anulado'}">
+								<h:outputText value="#{generarCartaBean.convertirHoraFull(doc.fechaAnula)}"/>
+							</p:column>
+							
+							<p:column headerText="Sucursal" filterMatchMode="contains" style="text-align:center">
+								<h:outputText value="#{doc.sucursal.razonSocial}"/>
+							</p:column>
+							
+						</p:dataTable>
+						<p:contextMenu for="idTableMinuta" >
+				       		<p:menuitem value="Anular" icon="pi pi-trash" oncomplete="PF('anulaDocGen').show()"  />		        
+				        </p:contextMenu>
+				    </p:panel>
+				</h:panelGroup>
+				
+		      	
+				
+			</p:tab>
+			<p:tab title="Generar Carta ó Minuta" style="font-size: 10px;">
+				<h:panelGrid>
+					<p:selectOneButton value="#{generarCartaBean.tipo}" unselectable="false">
+						<f:selectItem itemLabel="Resolución" itemValue="R" />
+						<f:selectItem itemLabel="No Adeudo" itemValue="A" />
+						<f:selectItem itemLabel="Minuta" itemValue="M" />
+						<p:ajax  update="idTableListContrato :form:tabView:idTableGenSelected :form:tabView:idPersonaCli :form:tabView:panelCorrelativo" listener="#{generarCartaBean.cambiarTipo}"/>
+					</p:selectOneButton>
+				</h:panelGrid>
+				
+				<h:outputLabel value="Buscar Cliente: " />
+				<p:autoComplete id="idPersonaCli"  scrollHeight="500" styleClass="ui-autocompV" value="#{generarCartaBean.busquedaPersona}" converter="#{generarCartaBean.conversorPerson}" completeMethod="#{generarCartaBean.completePersonSurnames}"  
+				     var="pros" itemLabel="#{pros.surnames.concat(' ')}#{pros.names}" itemValue="#{pros}" forceSelection="true" >
+					<p:column width="400px">
+				   		<h:outputLabel value="#{pros.surnames} #{pros.names}" /> 
+				   	</p:column>
+				   	<p:column width="400px">
+				   		<h:outputLabel value="#{pros.dni}" /> 
+				   	</p:column> 	
+				   	
+					<p:ajax update="idTableListContrato" listener="#{generarCartaBean.listarContratosPorCliente}"/>				   	
+				</p:autoComplete>
+				
+				<h:panelGrid columns="4" id="panelCorrelativo">
+					<p:outputLabel value="Correlativo: " id="text_1" rendered="#{generarCartaBean.tipo eq 'R' or generarCartaBean.tipo eq 'A'}"  style="margin-top: 20px"/>
+					<p:inputNumber value="#{generarCartaBean.numeroCorrelativo}" id="text_2" rendered="#{generarCartaBean.tipo eq 'R' or generarCartaBean.tipo eq 'A'}"/>
+					<p:outputLabel value="#{generarCartaBean.textoCorrelativo}" id="text_3" rendered="#{generarCartaBean.tipo eq 'R' or generarCartaBean.tipo eq 'A'}" style="font-weight: bold;"/>
+								
+					<p:commandButton title="ACTUALIZAR CORRELATIVO" icon="pi pi-refresh" actionListener="#{generarCartaBean.obtenerCorrelativo}" update=":form:tabView:panelCorrelativo" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();"/>
+					
+				</h:panelGrid>
+				
+				<p:dataTable var="contrato" id="idTableListContrato" value="#{generarCartaBean.lstContratoLazy}" rowIndexVar="row" paginator="true" rows="15" size="small" 
+					emptyMessage="No se encontraron contratos" style="width: 120%;" paginatorPosition="bottom" rowKey="#{contrato.id}" selection="#{generarCartaBean.contratoSelected}" selectionMode="single">
+
+					<p:ajax event="rowSelect" listener="#{generarCartaBean.seleccionarContrato}" update=":form:tabView:idTableGenSelected" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();" />
+					
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Contratos #{generarCartaBean.tipo eq 'R'? 'ACTIVOS' : 'TERMINADOS'}</span>
+						</div>
+					</f:facet>
+		
+					<p:column width="25px">
+			                      #{row +1}
+			        </p:column>
+			        
+					<p:column headerText="Proyecto" style="text-align:center; width:150px">		
+						<h:outputText value="#{contrato.lote.project.name}"/>
+					</p:column>
+					
+					<p:column headerText="Manzana" filterMatchMode="contains" width="70px" style="text-align:center" sortBy="#{contrato.lote.manzana.name}" filterBy="#{contrato.lote.manzana.name}">
+						<h:outputText value="#{contrato.lote.manzana.name}"/>
+					</p:column>
+					
+					<p:column headerText="Num. Lote" filterMatchMode="contains" width="70px" style="text-align:center" sortBy="#{contrato.lote.numberLote}" filterBy="#{contrato.lote.numberLote}">
+						<h:outputText value="#{contrato.lote.numberLote}"/>
+					</p:column>
+			        
+			        <p:column headerText="Fecha Venta" filterMatchMode="contains" sortBy="#{contrato.fechaVenta}" width="100px">
+						<h:outputText value="#{contrato.fechaVenta}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+			        
+					<p:column headerText="Monto Venta" filterMatchMode="contains" width="90px">
+						<h:outputText value="#{contrato.montoVenta}"> 
+							<f:convertNumber type="currency" currencySymbol="S/"/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Tipo Pago" sortBy="#{contrato.tipoPago}" filterMatchMode="contains" width="70px">
+						<h:outputText value="#{contrato.tipoPago}"/>
+					</p:column>
+					
+					<p:column headerText="Monto Inicial" filterMatchMode="contains" width="90px" sortBy="#{contrato.montoInicial}">
+						<h:outputText value="#{contrato.montoInicial}"> 
+							<f:convertNumber type="currency" currencySymbol="S/"/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Número Cuotas" filterMatchMode="contains" width="70px" sortBy="#{contrato.numeroCuota}">
+						<h:outputText value="#{contrato.numeroCuota}"/>
+					</p:column>
+					
+					<p:column headerText="Cuotas Atrasadas" filterMatchMode="contains" width="70px" sortBy="#{contrato.cuotasAtrasadas}">
+						<h:outputText value="#{contrato.cuotasAtrasadas}"/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 1" filterMatchMode="contains" width="200px" sortBy="#{contrato.personVenta.surnames}" filterBy="#{contrato.personVenta.surnames}">
+						<h:outputText value="#{contrato.personVenta.surnames} #{contrato.personVenta.names}"/>
+					</p:column>
+					
+					<p:column headerText="DNI Persona 1" filterMatchMode="contains" width="100px" sortBy="#{contrato.personVenta.dni}" filterBy="#{contrato.personVenta.dni}">
+						<h:outputText value="#{contrato.personVenta.dni}"/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 2" filterMatchMode="contains" width="200px" sortBy="#{contrato.personVenta2.surnames}" filterBy="#{contrato.personVenta2.surnames}">
+						<h:outputText  value="#{contrato.personVenta2.surnames} #{contrato.personVenta2.names}"/>
+					</p:column>
+					
+					<p:column headerText="DNI Persona 2" filterMatchMode="contains" width="100px" sortBy="#{contrato.personVenta2.dni}" filterBy="#{contrato.personVenta2.dni}">
+						<h:outputText value="#{contrato.personVenta2.dni}"/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 3" filterMatchMode="contains" width="200px">
+						<h:outputText  value="#{contrato.personVenta3.surnames} #{contrato.personVenta3.names}"/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 4" filterMatchMode="contains" width="200px" rendered="false">
+						<h:outputText  value="#{contrato.personVenta4.surnames} #{contrato.personVenta4.names}"/>
+					</p:column>
+					
+					<p:column headerText="Persona Venta 5" filterMatchMode="contains" width="200px" rendered="false">
+						<h:outputText  value="#{contrato.personVenta5.surnames} #{contrato.personVenta5.names}"/>
+					</p:column>
+				
+				</p:dataTable>
+				
+				<p:commandButton value="GENERAR DOCUMENTO" id="btnGenerar" actionListener="#{generarCartaBean.validarGeneracion}"  icon="pi pi-file-word" styleClass="ui-button-success"/>
+			    
+		        <p:commandButton value="LIMPIAR" style="margin: 10px" actionListener="#{generarCartaBean.limpiarListaSeleccionada}" update="idTableGenSelected"/>
+		        
+		
+				<p:dataTable var="contrato" id="idTableGenSelected" value="#{generarCartaBean.lstContratoGenerar}" style="width: 50%" widgetVar="contratoTable2" rowIndexVar="row" paginator="true"
+						rows="15" size="small" emptyMessage="No se encontraron contratos." paginatorPosition="bottom" rowKey="#{contrato.id}" selectionMode="single">
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Contratos Seleccionados</span>
+						</div>
+					</f:facet>
+
+					<p:column width="25px">
+			        	#{row +1}
+			        </p:column>
+
+					<p:column headerText="Proyecto"
+						style="text-align:center; width:150px">
+						<h:outputText value="#{contrato.lote.project.name}" />
+					</p:column>
+
+					<p:column headerText="Manzana" filterMatchMode="contains"
+						width="70px" style="text-align:center"
+						sortBy="#{contrato.lote.manzana.name}"
+						filterBy="#{contrato.lote.manzana.name}">
+						<h:outputText value="#{contrato.lote.manzana.name}" />
+					</p:column>
+
+					<p:column headerText="Num. Lote" filterMatchMode="contains"
+						width="70px" style="text-align:center"
+						sortBy="#{contrato.lote.numberLote}"
+						filterBy="#{contrato.lote.numberLote}">
+						<h:outputText value="#{contrato.lote.numberLote}" />
+					</p:column>
+					
+					<p:column width="20px" filterMatchMode="contains">
+						<p:commandButton icon="pi pi-trash" styleClass="rounded-button ui-button-danger" action="#{generarCartaBean.eliminarContratoSeleccionado(contrato)}" update="idTableGenSelected" />
+					</p:column>
+				</p:dataTable>
+			
+			</p:tab>
+		</p:tabView>
+	</h:form>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="detalleDialog" header="Detalles del Documento" widgetVar="detalleDialog" resizable="false" closable="true"
+		appendTo="@(body)"  width="50%">
+		<h:form id="formDetalles">
+		
+			<p:commandButton value="GESTIONAR" actionListener="#{generarCartaBean.gestionarCartaResolucion}" rendered="#{generarCartaBean.tipoFilter eq 'R' and generarCartaBean.estadoResolucion eq 'Pendiente'}" process="@this" update=":form:tabView:idTableResolucion" style="margin:10px" styleClass="ui-button-success"/>
+					
+
+	      	<p:dataTable var="det" value="#{generarCartaBean.lstDetalleDocGenSelected}" paginator="true" selectionMode="single" rowIndexVar="row" paginatorPosition="bottom" 
+				 emptyMessage="No se encontraron resultados" size="small" rowKey="#{det.id}">
+
+				<p:column headerText="Proyecto" style="text-align:center">
+					<h:outputText value="#{det.contrato.lote.project.name}"/>
+				</p:column>
+
+				<p:column headerText="Manzana" style="text-align:center">
+					<h:outputText value="#{det.contrato.lote.manzana.name}" style="font-size: 14px;"/>
+				</p:column>
+				
+				<p:column headerText="Lote" style="text-align:center">
+					<h:outputText value="#{det.contrato.lote.numberLote}"/>
+				</p:column>
+				
+				<p:column headerText="Cliente" style="text-align:center">
+					 <p:outputLabel value="#{det.contrato.lote.personVenta.surnames} #{det.contrato.lote.personVenta.names}"/>
+				</p:column>									
+			</p:dataTable>
+		</h:form>
+	</p:dialog> 
+
+
+	<pe:blockUI target="generarDoc" widgetVar="blockUIWidgetGenerarDoc">
+		<h:form style="background: white">
+			<h:outputText value="Cargando, espere..."
+				style="white-space: nowrap; font-weight:bold; color: #036fab; background: white" />
+		</h:form>
+	</pe:blockUI>
+
+	<p:confirmDialog id="generarDoc"
+		message="¿Está seguro de generar el documento?" header="Confirmación"
+		severity="alert" widgetVar="generarDoc" appendTo="@(body)">
+		<h:form id="formGenerarDoc">
+			<h:outputScript>
+			    function start() {
+			        PF('blockUIWidgetGenerarDoc').block();
+			    }
+			
+			    function stop() {
+			        PF('blockUIWidgetGenerarDoc').unblock();
+			        PF('generarDoc').hide();
+			        actualizarComponentes(); // ← Esto actualiza tus componentes
+			    }
+			</h:outputScript>
+		
+			<p:remoteCommand name="actualizarComponentes" update=":form:tabView:panelCartas :form:tabView:panelCorrelativo" />
+			<p:commandButton value="SI" ajax="false" id="btnGenerar" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{generarCartaBean.saveDocumentoGenerado}" icon="pi pi-file-word" styleClass="ui-button-success">
+			    <p:fileDownload value="#{generarCartaBean.fileDes}" />
+			</p:commandButton>
+
+			<p:commandButton value="NO" type="button"
+				onclick="PF('generarDoc').hide();" />
+		</h:form>
+	</p:confirmDialog>
+
+
+	<pe:blockUI widgetVar="blockUIWidgetGeneral">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    
+    
+    
+    <pe:blockUI target="anulaDocGen" widgetVar="blockUIWidgetAnular">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:confirmDialog id="anulaDocGen" message="¿Está seguro de anular el documento?" header="Confirmación"
+                      severity="alert" widgetVar="anulaDocGen" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetAnular').block();" oncomplete="PF('blockUIWidgetAnular').unblock();PF('anulaDocGen').hide()"  action="#{generarCartaBean.anularDocumentoGenerado}" update=":form:tabView:idTableResolucion :form:tabView:idTableAdeudo :form:tabView:idTableMinuta"/>
+            <p:commandButton value="NO" oncomplete="PF('anulaDocGen').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+	
+    
+
+</ui:composition>

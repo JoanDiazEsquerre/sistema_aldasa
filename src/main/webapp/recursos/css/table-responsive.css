@@ -1,0 +1,100 @@
+/* ----- ESCRITORIO (normal) ----- */
+.table-responsive .ui-datatable-tablewrapper {
+    overflow-x: visible !important;
+}
+
+.table-responsive table {
+    width: 100% !important;
+}
+
+/* ----- CELULAR (responsive) ----- */
+@media (max-width: 768px) {
+
+    .table-responsive .ui-datatable-tablewrapper {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .table-responsive table {
+        width: 1800px !important; /* ancho amplio para scroll */
+    }
+}
+
+
+
+
+
+/* Inputs al 100% en móvil PARA PANELGRID */
+@media (max-width: 768px) {
+    .grid-responsive .ui-inputfield,
+    .grid-responsive .ui-selectonemenu,
+    .grid-responsive .ui-selectonemenu-label,
+    .grid-responsive .ui-autocomplete,
+    .grid-responsive input,
+    .grid-responsive textarea {
+        width: 100% !important;
+    }
+}
+
+
+@media (max-width: 768px) {
+    .ui-dialog {
+        width: 100% !important;
+        left: 0 !important;
+        margin: 0 !important;
+    }
+
+    .ui-dialog .ui-dialog-content {
+        max-height: 85vh !important;
+        overflow-y: auto !important;
+    }
+}
+	
+
+	
+	
+	
+	
+	
+	
+/* Desktop */
+.panel-responsive {
+    width: 70%;
+    
+}
+
+/* Celular */
+@media (max-width: 768px) {
+
+    /* Panel ocupa el 100% */
+    .panel-responsive {
+        width: 100% !important;
+        margin: 0 auto;
+    }
+
+    /* Cada componente dentro de la grid se centra */
+    .panel-responsive > * {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+
+    /* Los inputs ocupan el 100% */
+    .panel-responsive input,
+    .panel-responsive textarea,
+    .panel-responsive .ui-inputfield,
+    .panel-responsive .ui-selectonemenu,
+    .panel-responsive .ui-autocomplete,
+    .panel-responsive .ui-selectonemenu-label,
+    .panel-responsive .ui-inputnumber,
+    .panel-responsive .ui-autocomplete-input {
+        width: 100% !important;
+    }
+
+    /* Las listas del autocomplete y menú también 100% */
+    .ui-autocomplete-panel, 
+    .ui-selectonemenu-panel {
+        width: 100% !important;
+    }
+}

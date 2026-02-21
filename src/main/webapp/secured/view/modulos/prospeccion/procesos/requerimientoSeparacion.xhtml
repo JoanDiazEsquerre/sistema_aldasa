@@ -1,0 +1,1035 @@
+<ui:composition  xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}" 
+	xmlns:f="http://java.sun.com/jsf/core">
+	<!-- 				<p:growl autoUpdate="true" id="growl1" showDetail="true" sticky="true" /> -->
+
+	<h:form id="form" enctype="multipart/form-data">
+		<h2 style="color: #007d4c;">PROSPECCIÓN > REQUERIMIENTO SEPARACIÓN</h2>	
+				  
+		<p:tabView id="tabView" swipeable="false">
+			<p:tab title="Lista de Req. de Separación">
+				<p:selectOneButton value="#{requerimientoSeparacionBean.estado}" unselectable="false">
+					<f:selectItem itemLabel="Pendientes" itemValue="Pendiente"/>
+					<f:selectItem itemLabel="En Proceso" itemValue="En Proceso"/>
+					<f:selectItem itemLabel="Vencidos" itemValue="Vencido"/>
+					<f:selectItem itemLabel="Terminados" itemValue="Terminado"/>
+					<f:selectItem itemLabel="Sin Asignar" itemValue="Sin Asignar"/>
+					<f:selectItem itemLabel="Rechazados" itemValue="Rechazado"/>
+					<f:selectItem itemLabel="Anulados" itemValue="Anulado"/>
+					
+					<p:ajax update=":form:tabView:idTableReqsep :form:tabView:menuTablaPrinc" />
+				</p:selectOneButton>
+				
+				<p:dataTable var="req" id="idTableReqsep" value="#{requerimientoSeparacionBean.lstReqSepLazy}" rowIndexVar="row" paginator="true" rows="20" size="small" style="width: 100%; "
+				emptyMessage="No se encontraron requerimientos de separación." paginatorPosition="bottom" rowKey="#{req.id}" selection="#{requerimientoSeparacionBean.requerimientoSeparacionSelected}" 
+				selectionMode="single" styleClass="table-responsive"> 
+					
+					<p:ajax event="rowSelect" listener="#{requerimientoSeparacionBean.verVoucher()}"  update=":formPlantillaDialog :formRechaza" oncomplete="PF('plantillaNewDialog').show();" />
+					
+				
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Requerimientos de Separación</span>
+						</div>
+					</f:facet>
+		
+					
+		
+					<p:column width="25px" headerText="N°">
+		                   		#{row +1}
+		     		</p:column>
+		     		
+		     		<p:column headerText="Cliente" sortBy="#{req.person.surnames}" filterBy="#{req.person.surnames}" filterMatchMode="contains">
+						<h:outputText value="#{req.person.surnames} #{req.person.names}" />
+					</p:column>
+					
+					
+					 
+					<p:column headerText="Proyecto" style="text-align:center;">
+						<f:facet name="header">
+							Proyecto
+				        	<p:selectOneMenu value="#{requerimientoSeparacionBean.projectFilter}" converter="#{requerimientoSeparacionBean.conversorProject}" style="margin:5px; width:130px" >
+								<f:selectItem itemLabel="[-TODOS-]" value="#{null}"/>
+								<f:selectItems value="#{requerimientoSeparacionBean.lstProject}" var="project" itemLabel="#{project.name}" itemValue="#{project}"/>
+								<p:ajax update=":form:tabView:idTableReqsep" />
+							</p:selectOneMenu>
+						</f:facet>
+						
+						<h:outputText value="#{req.lote.project.name}" style="font-size: 14px;"/>
+					</p:column>
+					
+					<p:column headerText="Manzana" sortBy="#{req.lote.manzana.name}" filterBy="#{req.lote.manzana.name}" filterMatchMode="contains" style="text-align: center">
+						<h:outputText value="#{req.lote.manzana.name}" />
+					</p:column>
+					
+					<p:column headerText="Lote" sortBy="#{req.lote.numberLote}" filterBy="#{req.lote.numberLote}" filterMatchMode="contains" style="text-align: center">
+						<h:outputText value="#{req.lote.numberLote}" />
+					</p:column>
+					
+					<p:column headerText="Monto" filterMatchMode="contains" sortBy="#{req.monto}" style="text-align: center">
+						<h:outputText value="#{req.monto}" />
+					</p:column>
+					
+					<p:column headerText="Boleteo total?" sortBy="#{req.boleteoTotal}" filterMatchMode="contains" style="text-align: center">
+						<h:outputText value="#{req.boleteoTotal eq 'N' ? 'NO' : 'SI'}" style="font-weight:bold;color:#{req.boleteoTotal eq 'N' ? 'red':'blue'}" />
+					</p:column>
+					
+					<p:column headerText="Asesor" sortBy="#{req.personAsesor.surnames}" filterBy="#{req.personAsesor.surnames}" filterMatchMode="contains">
+						<h:outputText value="#{req.personAsesor.surnames} #{req.personAsesor.names}" />
+					</p:column>
+					
+					<p:column headerText="Supervisor" sortBy="#{req.personSupervisor.surnames}"	filterBy="#{req.personSupervisor.surnames}" filterMatchMode="contains">
+						<h:outputText value="#{req.personSupervisor.surnames} #{req.personSupervisor.names}" />
+					</p:column>
+					<p:column headerText="Fecha Separación" sortBy="#{req.fecha}" filterMatchMode="contains">
+						<h:outputText value="#{req.fecha}" > 
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					<p:column headerText="Fecha Vencimiento" sortBy="#{req.fechaVencimiento}" style="font-weight:bold;" filterMatchMode="contains">
+						<h:outputText value="#{req.fechaVencimiento}" style="color: #{requerimientoSeparacionBean.detectarVencido(req.fechaVencimiento) ? 'red': 'black'}"> 
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Usuario Aprobación" sortBy="#{req.usuarioAprueba.username}" rendered="#{requerimientoSeparacionBean.estado eq 'En Proceso'}" filterMatchMode="contains">
+						<h:outputText value="#{req.usuarioAprueba.username}" />
+					</p:column>
+					
+					<p:column headerText="Fecha Aprobación" sortBy="#{req.fechaAprueba}" rendered="#{requerimientoSeparacionBean.estado eq 'En Proceso'}" filterMatchMode="contains">
+						<h:outputText value="#{requerimientoSeparacionBean.convertirHoraFull(req.fechaAprueba)}" />
+					</p:column>
+					
+					<p:column headerText="Usuario Rechaza" sortBy="#{req.usuarioRechaza.username}" rendered="#{requerimientoSeparacionBean.estado eq 'Rechazado'}" filterMatchMode="contains">
+						<h:outputText value="#{req.usuarioRechaza.username}" />
+					</p:column>
+					
+					<p:column headerText="Fecha Rechazado" sortBy="#{req.fechaRechaza}" rendered="#{requerimientoSeparacionBean.estado eq 'Rechazado'}" filterMatchMode="contains">
+						<h:outputText value="#{requerimientoSeparacionBean.convertirHoraFull(req.fechaRechaza)}" />
+					</p:column>
+					
+					<p:column headerText="¿Realizó boleta?" rendered="false" sortBy="#{req.generaDocumento} " filterMatchMode="contains">
+						<h:outputText value="#{req.generaDocumento ? 'SI':'NO'}" style="font-weight:bold;color:#{req.generaDocumento ? 'blue':'black'}" />
+					</p:column>
+					<p:column headerText="Boleta/Factura" rendered="false" filterMatchMode="contains">
+						<h:outputText value="#{req.documentoVenta.serie}-#{req.documentoVenta.numero}" />
+					</p:column>
+					
+					<p:column headerText="Observación" filterMatchMode="contains" rendered="#{requerimientoSeparacionBean.estado eq 'Rechazado'}">
+						<h:outputText value="#{req.observacion} " />
+					</p:column>
+					
+					<p:column headerText="Usu. Registro">
+						<h:outputText value="#{req.usuario.username} " />
+					</p:column>
+										
+				</p:dataTable> 
+				
+				<p:contextMenu for="idTableReqsep" id="menuTablaPrinc">			
+					<p:menuitem value="Combinar" update="formCombinarLote" rendered="#{requerimientoSeparacionBean.estado eq 'En Proceso'}" action="#{requerimientoSeparacionBean.iniciarLazyCombinar}" icon="pi pi-calendar-plus" onclick="PF('combinarLoteDialog').show();"/>
+							
+					<p:menuitem value="Cambiar Lote" update="formCambioLote" action="#{requerimientoSeparacionBean.iniciarVariablesCambioLote}" icon="pi pi-pencil" onclick="PF('cambiarLoteDialog').show();"/>
+					<p:menuitem value="Cambiar Fecha Vencimiento" update="formCambiarFechaVenc" actionListener="#{requerimientoSeparacionBean.opcionCambiarFechaVencimiento()}" rendered="#{requerimientoSeparacionBean.estado eq 'Vencido'}" icon="pi pi-pencil" onclick="PF('cambiarFechaVencDialog').show();"/>
+					<p:menuitem value="Pasar a Sin Asignar" icon="pi pi-pencil" update="menuTablaPrinc" onclick="PF('sinAsignarRequerimiento').show();" rendered="#{requerimientoSeparacionBean.estado eq 'En Proceso' or requerimientoSeparacionBean.estado eq 'Vencido'}"/> 
+		            <p:menuitem value="Anular" update="idTableReqsep" icon="pi pi-times" action="#{requerimientoSeparacionBean.validarAnulacion}"/>
+		        </p:contextMenu>
+				
+			</p:tab>
+			
+			<p:tab title="Nuevo Req. Separación" >
+				<p:commandButton value="Mant. Cliente" icon="pi pi-cog" styleClass="rounded-button ui-button-secondary" oncomplete="PF('personNewDialog').show();"  action="#{requerimientoSeparacionBean.newPerson()}" update=":formDialog :dialogPerson"/>
+			
+            	<p:panelGrid columns="4" id="idPanelPlantilla" layout="grid" styleClass="form-grid panel-responsive" columnClasses="col-12 md:col-6 lg:col-3">
+
+				
+					<h:outputLabel value="Cliente:"/>
+					<p:autoComplete scrollHeight="500" style="width: 100%" id="idClienteComplete" styleClass="ui-autocompV" value="#{requerimientoSeparacionBean.requerimientoSeparacionNew.person}" converter="#{requerimientoSeparacionBean.conversorPerson}" completeMethod="#{requerimientoSeparacionBean.completePerson}"  
+					     var="pros" itemLabel="#{pros.surnames.concat(' ')}#{pros.names}" itemValue="#{pros}" forceSelection="true">
+					<p:column width="400px">
+					   	<h:outputLabel value="#{pros.surnames} #{pros.names}" /> 
+					   </p:column>
+					   <p:column width="400px">
+					   	<h:outputLabel value="#{pros.dni}" /> 
+					   </p:column> 
+					</p:autoComplete>
+					
+					<h:outputLabel value="Equipo:" />
+	                <p:selectOneMenu id="optionTeam" value="#{requerimientoSeparacionBean.team}" converter="#{requerimientoSeparacionBean.conversorTeam}" style="width: 100%">
+	             	   <f:selectItem itemLabel="[-- Ninguno --]" itemValue="#{null}"/>
+	                   <f:selectItems value="#{requerimientoSeparacionBean.lstTeam}" var="prof" itemLabel="#{prof.name} / #{prof.personSupervisor.surnames} #{prof.personSupervisor.names}" itemValue="#{prof}"/>
+	                	<p:ajax listener="#{requerimientoSeparacionBean.listarAsesores}" update="acAsesor"/>
+	                </p:selectOneMenu> 
+	                
+	                <h:outputLabel value="Asesor:" />
+	                <p:autoComplete id="acAsesor"  scrollHeight="500" styleClass="ui-autocompV" value="#{requerimientoSeparacionBean.requerimientoSeparacionNew.personAsesor}" converter="#{requerimientoSeparacionBean.conversorPersonAsesor}" completeMethod="#{requerimientoSeparacionBean.completePersonAsesor}"  
+					     var="pros" itemLabel="#{pros.surnames.concat(' ')}#{pros.names}" itemValue="#{pros}" forceSelection="true" >
+					<p:column width="400px">
+					   	<h:outputLabel value="#{pros.surnames} #{pros.names}" />  
+					   </p:column>
+					   <p:column width="400px">
+					   	<h:outputLabel value="#{pros.dni}" />  
+					   </p:column> 
+					</p:autoComplete>
+					
+					<h:outputLabel value="Monto:" />
+					<p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{requerimientoSeparacionBean.requerimientoSeparacionNew.monto}"/>
+					 
+					 <h:outputLabel value="Proyecto:" />
+					 <p:selectOneMenu value="#{requerimientoSeparacionBean.proyectoReq}" converter="#{requerimientoSeparacionBean.conversorProject}" > 
+						<f:selectItem itemLabel="[-Seleccionar-]" itemValue="#{null}"/> 
+						<f:selectItems value="#{requerimientoSeparacionBean.lstProject}" var="pro" itemLabel="#{pro.name}" itemValue="#{pro}"/> 
+						<p:ajax update="form:tabView:manzana form:tabView:lote" listener="#{requerimientoSeparacionBean.listarManzanaPlantilla}"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel id="idManzanaPlantilla" for="manzana" value="Manzana: " />
+					<p:selectOneMenu id="manzana" value="#{requerimientoSeparacionBean.manzanaReq}" converter="#{requerimientoSeparacionBean.conversorManzanaPlantilla}" > 
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{requerimientoSeparacionBean.lstManzanaReq}" var="manz" itemLabel="#{manz.name}" itemValue="#{manz}"/>
+						<p:ajax update="form:tabView:lote" listener="#{requerimientoSeparacionBean.listarLotesPlantilla}"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel id="idLotePlantilla" for="lote" value="Lote: " />
+					<p:selectOneMenu style="margin:5px; width:220px" id="lote" value="#{requerimientoSeparacionBean.requerimientoSeparacionNew.lote}" converter="#{requerimientoSeparacionBean.conversorLote}" > 
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{requerimientoSeparacionBean.lstLoteReq}" var="manz" itemLabel="#{manz.numberLote}" itemValue="#{manz}"/>
+					</p:selectOneMenu>
+					
+					
+					<h:outputLabel value="Observación:" style="margin-left: 30px"/>
+					<p:inputTextarea value="#{requerimientoSeparacionBean.requerimientoSeparacionNew.observacion}" rows="3" cols="30" maxlength="200" autoResize="false"/>
+	        		
+					
+				</p:panelGrid>
+				
+				<p:commandButton value="Guardar" action="#{requerimientoSeparacionBean.validaDatosRequerimiento()}" />
+				
+				<h:panelGrid columns="1" width="100%" id="pnlCond">
+					<p:fileUpload value="#{requerimientoSeparacionBean.file1}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>
+					<p:fileUpload value="#{requerimientoSeparacionBean.file2}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>
+					<p:fileUpload value="#{requerimientoSeparacionBean.file3}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>							
+					<p:fileUpload value="#{requerimientoSeparacionBean.file4}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>	
+					<p:fileUpload value="#{requerimientoSeparacionBean.file5}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>	
+					<p:fileUpload value="#{requerimientoSeparacionBean.file6}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>	
+					<p:fileUpload value="#{requerimientoSeparacionBean.file7}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>	
+					<p:fileUpload value="#{requerimientoSeparacionBean.file8}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>	
+					<p:fileUpload value="#{requerimientoSeparacionBean.file9}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>	
+					<p:fileUpload value="#{requerimientoSeparacionBean.file10}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>	
+				</h:panelGrid> 
+			</p:tab>
+		</p:tabView>
+
+
+				
+	</h:form>
+	
+	<pe:blockUI target="dialogPerson" widgetVar="blockUIWidgetDialogPerson">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogPerson" header="MANTENIMIENTO DE PERSONAS" widgetVar="personNewDialog" resizable="false" closable="true"  width="50%"
+		appendTo="@(body)">
+		<h:form id="formDialog">
+			<h:outputLabel value="Buscar Persona:" />
+			<p:autoComplete scrollHeight="500" styleClass="ui-autocompV" disabled="#{requerimientoSeparacionBean.busquedaPersona ne null}" value="#{requerimientoSeparacionBean.busquedaPersona}" converter="#{requerimientoSeparacionBean.conversorPerson}" completeMethod="#{requerimientoSeparacionBean.completePerson}"
+				var="pros" itemLabel="#{pros.surnames.concat(' ')}#{pros.names}" itemValue="#{pros}" forceSelection="true" style="margin:5px; width:220px">
+				<p:column width="400px">
+					<h:outputLabel value="#{pros.surnames} #{pros.names}" />
+				</p:column>
+				<p:column width="400px">
+					<h:outputLabel value="#{pros.dni}" />
+				</p:column>
+				<p:ajax update="formDialog" listener="#{requerimientoSeparacionBean.updatePerson}"/>
+			</p:autoComplete>
+			
+			<p:commandLink actionListener="#{requerimientoSeparacionBean.newPerson}" id="btnDelete" update="formDialog" title="ELIMINAR" style="margin-left: 40px" >
+                <p:graphicImage value="/recursos/images/eliminar.gif" rendered="#{requerimientoSeparacionBean.busquedaPersona ne null}"/>
+            </p:commandLink>
+
+			<p:panelGrid id="grid" layout="grid" columns="4" styleClass="grid-responsive" columnClasses="col-12 md:col-6 lg:col-3">
+				<h:outputLabel for="dni" value="DNI:" />
+				<p:inputText id="dni" value="#{requerimientoSeparacionBean.personNew.dni}" style="margin:10px" maxlength="11" > 
+					<p:ajax event="blur" listener="#{requerimientoSeparacionBean.buscar}" update="surname, name, address"/>
+				</p:inputText>
+
+				<h:outputLabel for="surname" value="Apellidos:" />
+				<p:inputText id="surname" value="#{requerimientoSeparacionBean.personNew.surnames}" style="margin:10px" maxlength="45" />
+
+				<h:outputLabel for="name" value="Nombres:" />
+				<p:inputText id="name" value="#{requerimientoSeparacionBean.personNew.names}" style="margin:10px" maxlength="45" />
+
+				<h:outputLabel for="sexo" value="Sexo:" />
+				<p:selectOneMenu id="sexo" value="#{requerimientoSeparacionBean.personNew.gender}" style="margin:10px">
+					<f:selectItem itemLabel="Masculino" itemValue="M" />
+					<f:selectItem itemLabel="Femenino" itemValue="F" />
+				</p:selectOneMenu>
+
+				<h:outputLabel for="phone" value="Teléfono:" />
+				<p:inputText id="phone" value="#{requerimientoSeparacionBean.personNew.phone}" style="margin:10px" maxlength="20" />
+
+				<h:outputLabel for="cellphone" value="Celular:" />
+				<p:inputText id="cellphone" value="#{requerimientoSeparacionBean.personNew.cellphone}" style="margin:10px" maxlength="20" />
+
+				<h:outputLabel for="email" value="Correo electrónico:" />
+				<p:inputText id="email" value="#{requerimientoSeparacionBean.personNew.email}" style="margin:10px" maxlength="45" />
+
+				<h:outputLabel for="option" value="Estado civil:" />
+				<p:selectOneMenu id="option" value="#{requerimientoSeparacionBean.personNew.civilStatus}" style="margin:10px">
+					<f:selectItem itemLabel="Soltero(a)" itemValue="Soltero" />
+					<f:selectItem itemLabel="Casado(a)" itemValue="Casado" />
+					<f:selectItem itemLabel="Viudo(a)" itemValue="Viudo" />
+					<f:selectItem itemLabel="Divorciado(a)" itemValue="Divorciado" />
+				</p:selectOneMenu>
+
+				<h:outputLabel for="occupation" value="Ocupación:" />
+				<p:inputText id="occupation" value="#{requerimientoSeparacionBean.personNew.occupation}" style="margin:10px" maxlength="45" />
+
+				<h:outputLabel for="monthEntry" value="Entrada mensual soles:" rendered="false" />
+				<p:selectOneMenu id="monthEntry" value="#{requerimientoSeparacionBean.personNew.monthEntry}" style="margin:10px" rendered="false">
+					<f:selectItem itemLabel="0-500" itemValue="0-500" />
+					<f:selectItem itemLabel="500-1000" itemValue="500-1000" />
+					<f:selectItem itemLabel="1000-1500" itemValue="1000-1500" />
+					<f:selectItem itemLabel="1500-2000" itemValue="1500-2000" />
+					<f:selectItem itemLabel="2000-2500" itemValue="2000-2500" />
+					<f:selectItem itemLabel="2500-3000" itemValue="2500-3000" />
+					<f:selectItem itemLabel="3000-3500" itemValue="3000-3500" />
+					<f:selectItem itemLabel="3500-4000" itemValue="3500-4000" />
+					<f:selectItem itemLabel="4000-4500" itemValue="4000-4500" />
+					<f:selectItem itemLabel="4500-5000" itemValue="4500-5000" />
+					<f:selectItem itemLabel="5000 a más" itemValue="5000 a más" />
+				</p:selectOneMenu>
+
+				<h:outputLabel for="address" value="Dirección:" />
+				<p:inputText id="address" value="#{requerimientoSeparacionBean.personNew.address}" style="margin:10px" maxlength="200" />
+
+				<h:outputLabel for="pais" value="País: " />
+				<p:selectOneMenu style="margin:5px; width:220px" id="pais" value="#{requerimientoSeparacionBean.countrySelected}" converter="#{requerimientoSeparacionBean.conversorCountry}">
+					<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}" />
+					<f:selectItems value="#{requerimientoSeparacionBean.lstCountry}" var="country"
+						itemLabel="#{country.name}" itemValue="#{country}" />
+					<p:ajax listener="#{requerimientoSeparacionBean.listarDepartamentos}" update="dep,prov,dist" />
+				</p:selectOneMenu>
+
+				<h:outputLabel for="dep" value="Departamento: " />
+				<p:selectOneMenu style="margin:5px; width:220px" id="dep" value="#{requerimientoSeparacionBean.departmentSelected}" converter="#{requerimientoSeparacionBean.conversorDepartment}">
+					<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}" />
+					<f:selectItems value="#{requerimientoSeparacionBean.lstDepartment}" var="dep"
+						itemLabel="#{dep.name}" itemValue="#{dep}" />
+					<p:ajax listener="#{requerimientoSeparacionBean.listarProvincias}"
+						update="prov,dist" />
+				</p:selectOneMenu>
+
+				<h:outputLabel for="prov" value="Provincia: " />
+				<p:selectOneMenu style="margin:5px; width:220px" id="prov" value="#{requerimientoSeparacionBean.provinceSelected}" converter="#{requerimientoSeparacionBean.conversorProvince}">
+					<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}" />
+					<f:selectItems value="#{requerimientoSeparacionBean.lstProvince}" var="pro"
+						itemLabel="#{pro.name}" itemValue="#{pro}" />
+					<p:ajax listener="#{requerimientoSeparacionBean.listarDistritos}" update="dist" />
+				</p:selectOneMenu>
+
+				<h:outputLabel for="dist" value="Distrito: " />
+				<p:selectOneMenu style="margin:5px; width:220px" id="dist" value="#{requerimientoSeparacionBean.districtSelected}" converter="#{requerimientoSeparacionBean.conversorDistrict}">
+					<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}" />
+					<f:selectItems value="#{requerimientoSeparacionBean.lstDistrict}" var="pro"
+						itemLabel="#{pro.name}" itemValue="#{pro}" />
+				</p:selectOneMenu>
+
+			</p:panelGrid>
+			<p:commandButton value="Guardar"  onstart="PF('blockUIWidgetDialogPerson').block();" oncomplete="PF('blockUIWidgetDialogPerson').unblock();" actionListener="#{requerimientoSeparacionBean.savePerson()}" update=":form:tabView:idClienteComplete" />
+
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogPlantilla" header="REQUERIMIENTO SEPARACIÓN" widgetVar="plantillaNewDialog" resizable="false" closable="true"
+		appendTo="@(body)"  width="50%" height="500px">
+		<h:form id="formPlantillaDialog" enctype="multipart/form-data">
+			<p:tabView id="tabPlantilla">
+				<p:tab title="Aprobación"> 
+					<p:commandButton value="APROBAR" actionListener="#{requerimientoSeparacionBean.aprobarRequerimiento}" rendered="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.estado eq 'Pendiente' and navegacionBean.usuarioLogin.aprobarRequerimientoSeparacion}" process="@this" update=":form:tabView:idTableReqsep" style="margin:10px" styleClass="ui-button-success"/>
+					<p:commandButton value="RECHAZAR" onclick="PF('rechazaPlantillaVenta').show();" rendered="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.estado eq 'Pendiente' and navegacionBean.usuarioLogin.aprobarRequerimientoSeparacion}" process="@this" update=":form:tabView:idTableReqsep" styleClass="ui-button-warning"/>
+					
+					<h:panelGrid id="idDatosPlantilla" columns="2" >  
+					
+						<h:outputLabel value="Cliente: " style="font-weight:bold"/>
+						<h:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.person.surnames} #{requerimientoSeparacionBean.requerimientoSeparacionSelected.person.names} / DNI: #{requerimientoSeparacionBean.requerimientoSeparacionSelected.person.dni}"/> 
+						
+						<h:outputLabel value="Proyecto: " style="font-weight:bold"/>
+						<h:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.project.name}"/> 
+						
+						<h:outputLabel value="Manzana: " style="font-weight:bold"/>
+						<h:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.manzana.name}"/> 
+						
+						<h:outputLabel value="Lote: " style="font-weight:bold"/>
+						<h:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.numberLote}"/> 
+					
+						<h:outputLabel value="Monto: " style="font-weight:bold"/>
+						<h:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.monto}"> 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputLabel>
+						
+						<p:outputLabel value="Fecha Separación: "/>
+		        		<h:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.fecha}"> 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputLabel>
+		        		<p:outputLabel value="Fecha Vencimiento: "/>
+		        		<h:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.fechaVencimiento}"> 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputLabel>
+		        		
+		        		<h:outputLabel value="Observación: " style="font-weight:bold"/>
+						<h:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.observacion}" style="font-weight:bold; color: green"/> 
+					</h:panelGrid>
+					
+					
+					
+					<p:dataTable id="idTableDetalleSep" var="req" value="#{requerimientoSeparacionBean.lstDetalleRequerimientoSeparacionSelected}"
+                     selection="#{requerimientoSeparacionBean.detalleRequerimientoSeparacionSelected}" rowKey="#{req.id}" cellNavigation="true" styleClass="table-responsive">
+            
+            			<p:column selectionMode="single" style="width:16px;text-align:center" />
+					
+								     	
+						<p:column headerText="Monto" style="text-align: center">
+							<h:outputText value="#{req.monto}" />
+						</p:column>
+						
+						<p:column headerText="Fecha" style="text-align: center">
+							<h:outputText value="#{req.fecha}" > 
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+							
+						</p:column>
+						
+						<p:column headerText="Realizó Boleta?" style="text-align: center">
+							<h:outputText value="#{req.boleteoTotal eq 'S' ? 'SI' : 'NO'}" /> 
+						</p:column>
+						
+						<p:column headerText="Numero Documento" style="text-align: center">
+							<h:outputText value="#{req.detalleDocumentoVenta.documentoVenta.serie}-#{req.detalleDocumentoVenta.documentoVenta.numero}" /> 
+						</p:column>
+						
+						<p:column>
+							<p:commandButton icon="pi pi-trash" styleClass="rounded-button ui-button-danger" action="#{requerimientoSeparacionBean.eliminarDetalleRequerimiento(req)}" 
+							update=":formPlantillaDialog:tabPlantilla:idDatosPlantilla :form:tabView:idTableReqsep :formPlantillaDialog:tabPlantilla:imagenLoad formPlantillaDialog:tabPlantilla:gridBotonesImagen :formPlantillaDialog:tabPlantilla:idTableDetalleSep" 
+							rendered="#{req.boleteoTotal eq 'N' or req.principal}"/>
+						</p:column>		
+					</p:dataTable> 
+					
+					
+					<h:panelGrid columns="5" id="gridBotonesImagen"> 
+					
+						<p:commandButton value="IMAGEN 1" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen1 ne ''}" >
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen1}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+					
+						<p:commandButton value="IMAGEN 2" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen2 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen2}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+					
+						<p:commandButton value="IMAGEN 3" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen3 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen3}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+					
+						<p:commandButton value="IMAGEN 4" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen4 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen4}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+						
+						<p:commandButton value="IMAGEN 5" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen5 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen5}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+						
+						<p:commandButton value="IMAGEN 6" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen6 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen6}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+						
+						<p:commandButton value="IMAGEN 7" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen7 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen7}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+						
+						<p:commandButton value="IMAGEN 8" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen8 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen8}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+						
+						<p:commandButton value="IMAGEN 9" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen9 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen9}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+						
+						<p:commandButton value="IMAGEN 10" update=":formPlantillaDialog:tabPlantilla:imagenLoad" process="@this" rendered="#{requerimientoSeparacionBean.imagen10 ne ''}">
+							<f:setPropertyActionListener value="#{requerimientoSeparacionBean.imagen10}" target="#{loadImageBean.nombreArchivo}"  />
+						</p:commandButton>
+			
+					</h:panelGrid>
+					
+					<p:graphicImage width="400"  value="#{loadImageBean.image}" id="imagenLoad" cache="false"/>
+					
+					<h:panelGrid columns="4" id="op" rendered="#{navegacionBean.usuarioLogin.aprobarRequerimientoSeparacion eq true}">
+						<h:outputLabel  value="Cuenta Bancaria:" />
+						<p:selectOneMenu value="#{requerimientoSeparacionBean.cuentaBancariaSelected}" converter="#{requerimientoSeparacionBean.conversorCuentaBancaria}" >
+		                    <f:selectItem itemLabel="[-- Ninguno --]" itemValue="#{null}"/>
+		                    <f:selectItems value="#{requerimientoSeparacionBean.lstCuentaBancaria}" var="cb" itemLabel="#{cb.banco.abreviatura} : #{cb.numero}  (#{cb.moneda eq 'D'?'Dól':'Sol'}) #{cb.sucursal.prenombre}" itemValue="#{cb}"/>
+		                </p:selectOneMenu>
+						
+						<h:outputLabel value="Monto:" />
+						<p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{requerimientoSeparacionBean.monto}" modifyValueOnWheel="false"/>
+						
+						<h:outputLabel value="Tipo de transacción: " />
+						<p:selectOneMenu id="tipo" value="#{requerimientoSeparacionBean.tipoTransaccion}" >
+							<f:selectItem itemLabel="[- Seleccionar -]" itemValue=""/>
+							<f:selectItem itemLabel="DEPOSITO EN EFECTIVO" itemValue="DEPOSITO EN EFECTIVO"/>
+							<f:selectItem itemLabel="TRANSFERENCIA BANCARIA" itemValue="TRANSFERENCIA BANCARIA"/>
+							<f:selectItem itemLabel="TRANSFERENCIA INTERBANCARIA" itemValue="TRANSFERENCIA INTERBANCARIA"/>
+							<f:selectItem itemLabel="POS" itemValue="POS"/>
+						</p:selectOneMenu>
+						
+						<h:outputLabel value="Nro. transacción:" />
+						<p:inputText value="#{requerimientoSeparacionBean.numeroTransaccion}"/>
+						
+						<h:outputLabel value="Fecha Operación:" />
+						<p:datePicker value="#{requerimientoSeparacionBean.fechaOperacion}" timeInput="true" showTime="true" style="margin:5px" pattern="dd/MM/yyyy hh:mm:ss a" readonlyInput="true"/> 
+					
+						<p:commandButton value="Validar" actionListener="#{requerimientoSeparacionBean.validaVoucher}" update=":formPlantillaDialog:tabPlantilla:op"/>
+						<p:commandButton value="Agregar a Temporal" id="valida" update=":formPlantillaDialog:tabPlantilla:tableTemp" rendered="#{requerimientoSeparacionBean.valida}" actionListener="#{requerimientoSeparacionBean.saveVoucherTemp}" />
+						
+						
+					</h:panelGrid>
+				</p:tab>
+				
+				<p:tab title="Datos Temporales" rendered="#{navegacionBean.usuarioLogin.aprobarRequerimientoSeparacion}"> 
+					<p:dataTable var="temp" value="#{requerimientoSeparacionBean.lstVoucherTemporal}"  selectionMode="single" rowIndexVar="row"  
+						 rowKey="#{temp.id}" id="tableTemp" emptyMessage="No se encontraron resultados." size="small">
+	
+						<f:facet name="header">
+							<div class="p-d-flex p-ai-center p-jc-between">
+								<span>LISTA DE DATOS TEMPORALES</span>
+							</div>
+						</f:facet>   
+		
+						<p:column headerText="Cuenta Banc." filterMatchMode="contains" >
+							<h:outputText value="#{temp.cuentaBancaria.banco.abreviatura} : #{temp.cuentaBancaria.numero}  (#{temp.cuentaBancaria.moneda eq 'D'?'Dól':'Sol'}) #{temp.cuentaBancaria.sucursal.prenombre}"/>
+						</p:column>
+						
+						<p:column headerText="Monto" filterMatchMode="contains" >
+							<h:outputText  value="#{temp.monto}"> 
+								<f:convertNumber type="currency" currencySymbol=""/>
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="Tipo Transacción" filterMatchMode="contains" >
+							<h:outputText  value="#{temp.tipoTransaccion}" />
+						</p:column>
+						
+						<p:column headerText="Nro. Operación" filterMatchMode="contains" >
+							<h:outputText  value="#{temp.numeroOperacion}" />
+						</p:column>
+						
+						<p:column headerText="Fecha Operación" filterMatchMode="contains" >
+							<h:outputText  value="#{requerimientoSeparacionBean.convertirHoraFull(temp.fechaOperacion)}" />
+						</p:column>
+						
+						<p:column width="10%" filterMatchMode="contains">
+							<p:commandButton   icon="pi pi-trash" styleClass="rounded-button ui-button-danger" action="#{requerimientoSeparacionBean.eliminarDatoTemporal(temp)}" 
+							update=":formPlantillaDialog:tabPlantilla:tableTemp"/>
+						</p:column>
+					</p:dataTable>
+				
+				</p:tab>
+				
+				<p:tab title="Agregar más Efectivo"> 
+					<p:panelGrid columns="4" styleClass="panel-responsive" layout="grid" columnClasses="col-12 md:col-6 lg:col-3">
+						<h:outputLabel value="Monto:" />
+						<p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{requerimientoSeparacionBean.montoAgregar}" id="montoAdicional"/>
+						<p:commandButton value="Guardar" action="#{requerimientoSeparacionBean.saveDetalleRequerimientoSeparacion}" update=":formPlantillaDialog:tabPlantilla:idDatosPlantilla :form:tabView:idTableReqsep :formPlantillaDialog:tabPlantilla:idTableDetalleSep :formPlantillaDialog:tabPlantilla:gridBotonesImagen :formPlantillaDialog:tabPlantilla:montoAdicional" />
+						
+						<p:fileUpload value="#{requerimientoSeparacionBean.file1Add}" mode="simple" skinSimple="true" accept=".jpg,.jpeg,.png"/>
+					</p:panelGrid>
+					 
+						
+				
+				</p:tab>
+			</p:tabView>
+			
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogCambiarLote" header="CAMBIAR LOTE" widgetVar="cambiarLoteDialog" resizable="false" closable="true"
+		appendTo="@(body)">
+		<h:form id="formCambioLote">
+			<p:panel header="LOTE ACTUAL" style="margin: 20px;">
+		        <h:panelGrid columns="2">
+		        	<p:outputLabel value="Proyecto: "/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.project.name}"/>
+					
+					<p:outputLabel value="Manzana: "/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.manzana.name}"/>
+					
+					<p:outputLabel value="Número del lote: "/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.numberLote}"/>
+			
+		        </h:panelGrid>
+		    </p:panel>
+		    
+		    <p:panel header="CAMBIAR DE LOTE A:" style="margin: 20px;">
+		        <h:panelGrid columns="2">
+		        	
+					<h:outputLabel value="Proyecto:" />
+					 <p:selectOneMenu value="#{requerimientoSeparacionBean.proyectoCambio}" converter="#{requerimientoSeparacionBean.conversorProyectoCambio}" > 
+						<f:selectItem itemLabel="[-Seleccionar-]" itemValue="#{null}"/> 
+						<f:selectItems value="#{requerimientoSeparacionBean.lstProyectosCambio}" var="pro" itemLabel="#{pro.name}" itemValue="#{pro}"/> 
+						<p:ajax update=":formCambioLote:manzana :formCambioLote:lote" listener="#{requerimientoSeparacionBean.listarManzanas}"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Manzana: " />
+					<p:selectOneMenu id="manzana" value="#{requerimientoSeparacionBean.manzanaCambio}" converter="#{requerimientoSeparacionBean.conversorManzanaCambio}" > 
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{requerimientoSeparacionBean.lstManzanasCambio}" var="manz" itemLabel="#{manz.name}" itemValue="#{manz}"/>
+						<p:ajax update=":formCambioLote:lote" listener="#{requerimientoSeparacionBean.listarLotes}"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Lote: " />
+					<p:selectOneMenu id="lote" value="#{requerimientoSeparacionBean.loteCambio}" converter="#{requerimientoSeparacionBean.conversorLoteCambio}" > 
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{requerimientoSeparacionBean.lstLotesCambio}" var="manz" itemLabel="#{manz.numberLote}" itemValue="#{manz}"/>
+					</p:selectOneMenu>
+					
+					<p:commandButton value="Guardar" action="#{requerimientoSeparacionBean.saveCambioLote}" update=":form:tabView:idTableReqsep"/>
+		        
+		        </h:panelGrid>
+		    </p:panel>
+		
+		</h:form>
+	</p:dialog>
+	
+	<pe:blockUI target="combinarLoteDialog" widgetVar="blockUIWidgetCombinar">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="combinarLoteDialog" header="COMBINAR SEPARACIONES" widgetVar="combinarLoteDialog" width="70%" resizable="false" closable="true" height="750px"
+		appendTo="@(body)">
+		<h:form id="formCombinarLote">
+			<p:panel header="LOTE SELECCIONADO" style="margin: 20px;">
+		        <h:panelGrid columns="6">
+		        	<p:outputLabel value="Proyecto: " style="font-weight:bold"/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.project.name}" style="font-weight:bold; color:red"/>
+					
+					<p:outputLabel value="Manzana: " style="margin-left: 30px; font-weight:bold"/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.manzana.name}" style="font-weight:bold; color:red"/>
+					
+					<p:outputLabel value="Número del lote: " style="margin-left: 30px; font-weight:bold"/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.numberLote}" style="font-weight:bold; color:red"/>
+			
+		        </h:panelGrid>
+		    </p:panel>
+		    
+		    <p:panel header="COMBINAR LOTES:" style="margin: 20px;">
+		        <p:selectOneButton value="#{requerimientoSeparacionBean.estadoCombinar}" unselectable="false">
+					<f:selectItem itemLabel="En Proceso" itemValue="En Proceso"/>
+					<f:selectItem itemLabel="Vencidos" itemValue="Vencido"/>
+					<f:selectItem itemLabel="Sin Asignar" itemValue="Sin Asignar"/>
+					
+					<p:ajax update=":formCombinarLote:idTableReqsepCom" />
+				</p:selectOneButton>
+				
+				<p:dataTable var="req" id="idTableReqsepCom" value="#{requerimientoSeparacionBean.lstReqSepCombinarLazy}" rowIndexVar="row" paginator="true" rows="8" size="small" style="width: 100%"
+				emptyMessage="No se encontraron requerimientos de separación." paginatorPosition="bottom" rowKey="#{req.id}" selection="#{requerimientoSeparacionBean.reqSepCombinarSelected}" 
+				selectionMode="single"> 
+					
+					<p:ajax event="rowSelect" listener="#{requerimientoSeparacionBean.agregarSeparacionCombinar}"  update="formCombinarLote:idTableComSelected" />
+					
+				
+					<p:column style="width:42px;text-align: left">
+						<f:facet name="header">
+						N°
+						</f:facet>
+						#{row +1}
+					</p:column>
+		
+				
+		     		<p:column headerText="Cliente" sortBy="#{req.person.surnames}" filterBy="#{req.person.surnames}" filterMatchMode="contains">
+						<h:outputText value="#{req.person.surnames} #{req.person.names}" />
+					</p:column>
+					
+					
+					 
+					<p:column headerText="Proyecto" style="text-align:center;">
+						<f:facet name="header">
+							Proyecto
+				        	<p:selectOneMenu value="#{requerimientoSeparacionBean.projectCombinaFilter}" converter="#{requerimientoSeparacionBean.conversorProject}" style="margin:5px; width:130px" >
+								<f:selectItem itemLabel="[-TODOS-]" value="#{null}"/>
+								<f:selectItems value="#{requerimientoSeparacionBean.lstProject}" var="project" itemLabel="#{project.name}" itemValue="#{project}"/>
+								<p:ajax update=":formCombinarLote:idTableReqsepCom" listener="#{requerimientoSeparacionBean.iniciarLazyCombinar}"/>
+							</p:selectOneMenu>
+						</f:facet>
+						
+						<h:outputText value="#{req.lote.project.name}" style="font-size: 14px;"/>
+					</p:column>
+					
+					<p:column headerText="Manzana" sortBy="#{req.lote.manzana.name}" filterBy="#{req.lote.manzana.name}" filterMatchMode="contains" style="text-align: center">
+						<h:outputText value="#{req.lote.manzana.name}" />
+					</p:column>
+					
+					<p:column headerText="Lote" sortBy="#{req.lote.numberLote}" filterBy="#{req.lote.numberLote}" filterMatchMode="contains" style="text-align: center">
+						<h:outputText value="#{req.lote.numberLote}" />
+					</p:column>
+					
+					<p:column headerText="Monto" filterMatchMode="contains" sortBy="#{req.monto}" style="text-align: center">
+						<h:outputText value="#{req.monto}" />
+					</p:column>
+					
+					<p:column headerText="Boleteo total?" sortBy="#{req.boleteoTotal}" filterMatchMode="contains" style="text-align: center">
+						<h:outputText value="#{req.boleteoTotal eq 'N' ? 'NO' : 'SI'}" style="font-weight:bold;color:#{req.boleteoTotal eq 'N' ? 'red':'blue'}" />
+					</p:column>
+					
+					<p:column headerText="Asesor" sortBy="#{req.personAsesor.surnames}" filterBy="#{req.personAsesor.surnames}" filterMatchMode="contains">
+						<h:outputText value="#{req.personAsesor.surnames} #{req.personAsesor.names}" />
+					</p:column>
+					
+					<p:column headerText="Supervisor" sortBy="#{req.personSupervisor.surnames}"	filterBy="#{req.personSupervisor.surnames}" filterMatchMode="contains">
+						<h:outputText value="#{req.personSupervisor.surnames} #{req.personSupervisor.names}" />
+					</p:column>		
+				</p:dataTable> 
+				
+				<p:commandButton value="COMBINAR SEPARACIONES" style="margin: 10px" onstart="PF('blockUIWidgetCombinar').block();" oncomplete="PF('blockUIWidgetCombinar').unblock();" actionListener="#{requerimientoSeparacionBean.saveCombinacionSeparacion}" styleClass="ui-button-success" icon="pi pi-save" update=":form:tabView:idTableReqsep"/>
+		        
+		
+				<p:dataTable var="req" id="idTableComSelected" value="#{requerimientoSeparacionBean.lstReqSepCombinar}" style="width: 100%" widgetVar="contratoTable2" rowIndexVar="row" paginator="true"
+						rows="15" size="small" emptyMessage="No se han seleccionado ningún requerimiento." paginatorPosition="bottom" rowKey="#{req.id}" selectionMode="single">
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Seleccionados</span>
+						</div>
+					</f:facet>
+
+					<p:column width="25px">
+			        	#{row +1}
+			        </p:column>
+
+					<p:column headerText="Cliente">
+						<h:outputText value="#{req.person.surnames} #{req.person.names}" />
+					</p:column>
+					
+					<p:column headerText="Proyecto" style="text-align:center;">
+						<h:outputText value="#{req.lote.project.name}" style="font-size: 14px;"/>
+					</p:column>
+					
+					<p:column headerText="Manzana"  style="text-align: center">
+						<h:outputText value="#{req.lote.manzana.name}" />
+					</p:column>
+					
+					<p:column headerText="Lote" style="text-align: center">
+						<h:outputText value="#{req.lote.numberLote}" />
+					</p:column>
+					
+					<p:column headerText="Monto" style="text-align: center">
+						<h:outputText value="#{req.monto}" />
+					</p:column>
+					
+					<p:column headerText="Boleteo total?" style="text-align: center">
+						<h:outputText value="#{req.boleteoTotal eq 'N' ? 'NO' : 'SI'}" style="font-weight:bold;color:#{req.boleteoTotal eq 'N' ? 'red':'blue'}" />
+					</p:column>
+					
+					<p:column headerText="Asesor" >
+						<h:outputText value="#{req.personAsesor.surnames} #{req.personAsesor.names}" />
+					</p:column>
+					
+					<p:column headerText="Supervisor" >
+						<h:outputText value="#{req.personSupervisor.surnames} #{req.personSupervisor.names}" />
+					</p:column>		
+					
+					<p:column width="40px" filterMatchMode="contains">
+						<p:commandButton icon="pi pi-trash" styleClass="rounded-button ui-button-danger" action="#{requerimientoSeparacionBean.eliminarReqSeleccionado(req)}" update="idTableComSelected" />
+					</p:column>
+				</p:dataTable>
+		    </p:panel>
+		
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="cambiarFechaVencDialog" header="CAMBIAR FECHA DE VENCIMIENTO" widgetVar="cambiarFechaVencDialog" resizable="false" closable="true"
+		appendTo="@(body)">
+		<h:form id="formCambiarFechaVenc">
+			<p:panel header="INF. DE LOTE" style="margin: 20px;">
+		        <h:panelGrid columns="2">
+		        	<p:outputLabel value="Proyecto: "/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.project.name}"/>
+					
+					<p:outputLabel value="Manzana: "/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.manzana.name}"/>
+					
+					<p:outputLabel value="Número del lote: "/>
+					<p:outputLabel value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.lote.numberLote}"/>
+			
+		        </h:panelGrid>
+		    </p:panel>
+		    
+		    <p:panel header="NUEVA FECHA VENCIMIENTO:" style="margin: 20px;">
+		        <h:panelGrid columns="2">
+					<h:outputLabel value="Fecha de Vencimiento: " />
+					<p:datePicker value="#{requerimientoSeparacionBean.fechaCambio}" />
+
+					<p:commandButton value="Guardar" action="#{requerimientoSeparacionBean.cambiarFechaVencimiento}" update=":form:tabView:idTableReqsep"/>
+		        
+		        </h:panelGrid>
+		    </p:panel>
+		
+		</h:form>
+	</p:dialog>
+    
+    <p:confirmDialog id="rechazaConta" message="¿Está seguro de rechazar el requerimiento de separación?" header="Confirmación"
+                      severity="alert" widgetVar="rechazaConta" appendTo="@(body)">
+        <h:form >
+            <p:commandButton onstart="PF('blockUIWidget').block();" oncomplete="PF('blockUIWidget').unblock();PF('rechazaConta').hide()" value="SI" update=":form:tabView:idTableReqsep" action="#{requerimientoSeparacionBean.rechazarRequerimiento}"/>
+            <p:commandButton value="NO" oncomplete="PF('rechazaConta').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI widgetVar="blockUIWidget">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    
+    
+    <pe:blockUI target="saveRequerimiento" widgetVar="blockUIWidgetSaveReq">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveRequerimiento" message="¿Está seguro de guardar el requerimiento de Separación?" header="Confirmación" severity="alert" widgetVar="saveRequerimiento" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetSaveReq').block();" oncomplete="PF('blockUIWidgetSaveReq').unblock();PF('saveRequerimiento').hide()"  action="#{requerimientoSeparacionBean.saveRequerimientoSeparacion()}" 
+            update=":form:tabView:idTableReqsep :form:tabView:idPanelPlantilla  :form:tabView:pnlCond"/>
+            <p:commandButton value="NO" oncomplete="PF('saveRequerimiento').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI target="anularRequerimiento" widgetVar="blockUIWidgetAnular">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="anularRequerimiento" message="¿Está seguro de Anular el Requerimiento de Separación?" header="Confirmación" severity="alert" widgetVar="anularRequerimiento" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetAnular').block();" oncomplete="PF('blockUIWidgetAnular').unblock();PF('anularRequerimiento').hide()"  action="#{requerimientoSeparacionBean.anularRequerimiento()}" 
+            update=":form:tabView:idTableReqsep :form:tabView:idPanelPlantilla  :form:tabView:pnlCond"/>
+            <p:commandButton value="NO" oncomplete="PF('anularRequerimiento').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI target="rechazaPlantillaVenta" widgetVar="blockUIWidgetRechazaPlantilla">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="rechazaPlantillaVenta" message="¿Está seguro de rechazar?" header="Confirmación" severity="alert" widgetVar="rechazaPlantillaVenta" appendTo="@(body)">
+        <h:form id="formRechaza">
+        	<h:panelGrid columns="2">
+        		<p:outputLabel value="Motivo:" />
+        		<p:inputText value="#{requerimientoSeparacionBean.requerimientoSeparacionSelected.observacion}" maxlength="200"></p:inputText>
+        		
+        		<p:commandButton value="SI" 
+        			onstart="PF('blockUIWidgetRechazaPlantilla').block();" 
+        			oncomplete="PF('blockUIWidgetRechazaPlantilla').unblock(); PF('rechazaPlantillaVenta').hide(); PF('plantillaNewDialog').hide()"  
+        			action="#{requerimientoSeparacionBean.rechazarRequerimiento}" 
+            		update=":form:tabView:idTableReqsep"/>
+            	
+            	<p:commandButton value="NO" oncomplete="PF('rechazaPlantillaVenta').hide()"/>
+        	</h:panelGrid>
+            
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    <pe:blockUI target="sinAsignarRequerimiento" widgetVar="blockUIWidgetSinAsignar">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="sinAsignarRequerimiento" message="¿Está seguro de pasar a Sin Asignar la separación?" header="Confirmación" severity="alert" widgetVar="sinAsignarRequerimiento" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetSinAsignar').block();" oncomplete="PF('blockUIWidgetSinAsignar').unblock();PF('sinAsignarRequerimiento').hide()"  action="#{requerimientoSeparacionBean.pasarSinAsignarRequerimiento()}" 
+            update=":form:tabView:idTableReqsep :form:tabView:idPanelPlantilla  :form:tabView:pnlCond"/>
+            <p:commandButton value="NO" oncomplete="PF('sinAsignarRequerimiento').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    
+    
+    
+    <script>
+	    PrimeFaces.locales['es'] = {
+	        monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+	        monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+	        dayNames: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+	        dayNamesShort: ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'],
+	        dayNamesMin: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
+	        weekHeader: 'Semana',
+	        firstDay: 1,
+	        isRTL: false,
+	        showMonthAfterYear: false,
+	        yearSuffix: '',
+	        timeOnlyTitle: 'Sólo hora',
+	        timeText: 'Tiempo',
+	        hourText: 'Hora',
+	        minuteText: 'Minuto',
+	        secondText: 'Segundo',
+	        millisecondText: 'Milisegundo',
+	        ampm: false,
+	        month: 'Mes',
+	        week: 'Semana',
+	        day: 'Día',
+	        allDayText: 'Todo el día',
+	        today: 'Hoy',
+	        now: 'Ahora',
+	        clear: 'Limpiar',
+	        aria: {
+	           close: 'Cerrar',
+	           previous: 'Anterior',
+	           next: 'Siguiente',
+	       }
+	    };
+	    PrimeFaces.locales ['de'] = {
+	        monthNames: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+	        monthNamesShort: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+	        dayNames: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+	        dayNamesShort: ['Son', 'Mon', 'Die', 'Mit', 'Don', 'Fre', 'Sam'],
+	        dayNamesMin: ['S', 'M', 'D', 'M ', 'D', 'F ', 'S'],
+	        weekHeader: 'Woche',
+	        firstDay: 1,
+	        isRTL: false,
+	        showMonthAfterYear: false,
+	        yearSuffix: '',
+	        timeOnlyTitle: 'Nur Zeit',
+	        timeText: 'Zeit',
+	        hourText: 'Stunde',
+	        minuteText: 'Minute',
+	        secondText: 'Sekunde',
+	        today: 'Aktuelles Datum',
+	        now: 'Jetzt',
+	        ampm: false,
+	        month: 'Monat',
+	        week: 'Woche',
+	        day: 'Tag',
+	        allDayText: 'Ganzer Tag',
+	        aria: {
+	           close: 'Schließen',
+	           previous: 'Zurück',
+	           next: 'Weiter',
+	       }
+	    };
+	</script>
+
+	<script>
+	    //<![CDATA[
+	    function dateTemplateFunc(date) {
+	        return '<span style="background-color:' + ((date.day < 21 && date.day > 10) ? '#81C784' : 'inherit') + ';border-radius:50%;width: 2.5rem;height: 2.5rem;line-height: 2.5rem;display: flex;align-items: center;justify-content: center;">' + date.day + '</span>';
+	    }
+	
+	    //]]>
+	</script>
+	
+	<style>
+		/* Desktop */
+		.panel-responsive {
+		    width: 70%;
+		    
+		}
+		
+		/* Celular */
+		@media (max-width: 768px) {
+		
+		    /* Panel ocupa el 100% */
+		    .panel-responsive {
+		        width: 100% !important;
+		        margin: 0 auto;
+		    }
+		
+		    /* Cada componente dentro de la grid se centra */
+		    .panel-responsive > * {
+		        display: flex !important;
+		        flex-direction: column !important;
+		        align-items: center !important;
+		        width: 100% !important;
+		    }
+		
+		    /* Los inputs ocupan el 100% */
+		    .panel-responsive input,
+		    .panel-responsive textarea,
+		    .panel-responsive .ui-inputfield,
+		    .panel-responsive .ui-selectonemenu,
+		    .panel-responsive .ui-autocomplete,
+		    .panel-responsive .ui-selectonemenu-label,
+		    .panel-responsive .ui-inputnumber,
+		    .panel-responsive .ui-autocomplete-input {
+		        width: 100% !important;
+		    }
+		
+		    /* Las listas del autocomplete y menú también 100% */
+		    .ui-autocomplete-panel, 
+		    .ui-selectonemenu-panel {
+		        width: 100% !important;
+		    }
+		}
+	</style>
+	
+	<style>
+	/* Inputs al 100% en móvil */
+	@media (max-width: 768px) {
+	    .grid-responsive .ui-inputfield,
+	    .grid-responsive .ui-selectonemenu,
+	    .grid-responsive .ui-selectonemenu-label,
+	    .grid-responsive .ui-autocomplete,
+	    .grid-responsive input,
+	    .grid-responsive textarea {
+	        width: 100% !important;
+	    }
+	}
+	
+	
+	@media (max-width: 768px) {
+	    .ui-dialog {
+	        width: 100% !important;
+	        left: 0 !important;
+	        margin: 0 !important;
+	    }
+	
+	    .ui-dialog .ui-dialog-content {
+	        max-height: 85vh !important;
+	        overflow-y: auto !important;
+	    }
+	}
+	
+	</style>
+	
+	<style>
+		/* ----- ESCRITORIO (normal) ----- */
+		.table-responsive .ui-datatable-tablewrapper {
+		    overflow-x: visible !important;
+		}
+		
+		.table-responsive table {
+		    width: 100% !important;      /* ← Lo que necesitabas */
+		}
+		
+		/* ----- CELULAR (responsive) ----- */
+		@media (max-width: 768px) {
+		
+		    .table-responsive .ui-datatable-tablewrapper {
+		        overflow-x: auto !important;
+		        -webkit-overflow-scrolling: touch !important;
+		    }
+		
+		    .table-responsive table {
+		        width: 1800px !important;  /* ancho amplio para scroll */
+		    }
+		}
+		
+	</style>
+	
+
+
+</ui:composition>

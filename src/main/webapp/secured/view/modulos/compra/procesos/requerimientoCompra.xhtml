@@ -1,0 +1,713 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+ 
+	<h:form id="form" enctype="multipart/form-data">
+		<p:growl id="msgs" showDetail="true"/>
+		<h2 style="color: #007d4c;">COMPRAS > REQUERIMIENTOS DE COMPRAS Y GASTOS</h2>
+		
+		<p:tabView id="tabView">  
+			<p:tab title="Lista de Compras y Gastos">
+			
+				<h:panelGrid columns="10" id="gridOpc" > 
+					<p:selectOneButton value="#{requerimientoCompraBean.estado}" unselectable="false">
+						<f:selectItem itemLabel="Pendientes" itemValue="Pendiente" />
+						<f:selectItem itemLabel="Aprobados" itemValue="Aprobado" />
+						<f:selectItem itemLabel="Depositado" itemValue="Depositado" />
+						<f:selectItem itemLabel="Rechazados" itemValue="Rechazado" />
+						<p:ajax update=":form:tabView:idTableCompra"  />
+					</p:selectOneButton> 
+					
+					<p:selectBooleanCheckbox value="#{requerimientoCompraBean.busquedaFecha}" itemLabel="Buscar entre fechas">
+			            <p:ajax update=":form:tabView:idTableCompra :form:tabView:fechaIni :form:tabView:fechaFin"  />
+			        </p:selectBooleanCheckbox>
+					
+					<h:outputLabel value="Fecha inicio: " style="text-align:right"/>
+					<p:datePicker value="#{requerimientoCompraBean.fechaIni}" id="fechaIni" readonlyInput="true" disabled="#{requerimientoCompraBean.busquedaFecha eq false}"> 
+						<p:ajax event="dateSelect" update=":form:tabView:idTableCompra" />
+					</p:datePicker>
+					
+					<h:outputLabel value="Fecha fin: " style="text-align:right"/>
+					<p:datePicker value="#{requerimientoCompraBean.fechaFin}" id="fechaFin" readonlyInput="true" disabled="#{requerimientoCompraBean.busquedaFecha eq false}"> 
+						<p:ajax event="dateSelect" update=":form:tabView:idTableCompra" />
+					</p:datePicker>
+					
+					<p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" rendered="#{navegacionBean.usuarioLogin.aprobarRequerimientoCompra}" actionListener="#{requerimientoCompraBean.procesarExcel}" icon="pi pi-file-excel" styleClass="ui-button-success" style="margin-left:20px">
+			           <p:fileDownload value="#{requerimientoCompraBean.fileDes}"/> 
+			      	</p:commandButton>
+					
+				</h:panelGrid>
+				
+				<h:outputLabel value="Buscar Cliente: " />
+				<p:autoComplete id="idPersonaCli"  scrollHeight="500" styleClass="ui-autocompV" value="#{requerimientoCompraBean.busquedaPersona}" converter="#{requerimientoCompraBean.conversorPerson}" completeMethod="#{requerimientoCompraBean.completePersonSurnames}"  
+				     var="pros" itemLabel="#{pros.surnames.concat(' ')}#{pros.names}" itemValue="#{pros}" forceSelection="true" >
+					<p:column width="400px">
+				   		<h:outputLabel value="#{pros.surnames} #{pros.names}" /> 
+				   	</p:column>
+				   	<p:column width="400px">
+				   		<h:outputLabel value="#{pros.dni}" /> 
+				   	</p:column> 	
+				   	
+					<p:ajax update="idTableCompra"/>				   	
+				</p:autoComplete> 
+			
+				<p:dataTable var="compra" id="idTableCompra" value="#{requerimientoCompraBean.lstRequerimientoCompraLazy}" widgetVar="compraTable" rowIndexVar="row" paginator="true" rows="15" size="small" style="width:auto"
+					emptyMessage="No se encontraron compras." paginatorPosition="bottom" rowKey="#{compra.id}" selection="#{requerimientoCompraBean.requerimientoCompraSelected}" selectionMode="single"
+					lazy="true">
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Compras</span>
+						</div>
+					</f:facet>
+					<p:ajax event="rowSelect" update="dialogOrdenCompra" listener="#{requerimientoCompraBean.listarDetallesRequemientoCompraSelected()}" />
+					
+					<p:column sortBy="#{compra.confirmarIdentificacion}" width="60px">
+						<f:facet name="header">
+							<p:selectOneMenu value="#{requerimientoCompraBean.identificadoFilter}" unselectable="false" style="width: 100%">
+								<f:selectItem itemLabel="TODOS" itemValue="#{null}" />
+								<f:selectItem itemLabel="Iden." itemValue="#{true}" />
+								<f:selectItem itemLabel="No Iden." itemValue="#{false}" />
+								<p:ajax update=":form:tabView:idTableCompra" />
+							</p:selectOneMenu> 
+						</f:facet>
+					
+					
+    		       		<p:commandButton icon="pi pi-check" styleClass="rounded-button ui-button-success" title="#{requerimientoCompraBean.convertirHoraFull(compra.fechaConfirmar)} - #{compra.usuarioConfirmar.username}" rendered="#{compra.confirmarIdentificacion}"  />
+    		           	
+    		           	<p:commandButton icon="pi pi-times" styleClass="rounded-button ui-button-danger"  rendered="#{compra.confirmarIdentificacion eq false}"/>
+		            </p:column>
+		
+					<p:column width="25px">
+		                      #{row +1}
+		        	</p:column>
+		        	
+		        	<p:column headerText="Número" filterBy="#{compra.numero}" filterMatchMode="contains">
+						<h:outputText value="#{compra.numero}" />
+					</p:column>
+					
+					<p:column headerText="Tipo">
+		                <h:outputText value="#{compra.tipo eq 'G' ? 'Gasto' : 'Compra'}" />
+		            </p:column>
+					
+					<p:column headerText="Observación" filterBy="#{compra.observacion}" filterMatchMode="contains">
+		                <h:outputText value="#{compra.observacion}" />
+		            </p:column>
+		            
+		            <p:column headerText="Área"   filterMatchMode="contains">
+						<h:outputText value="#{compra.area.nombre}" />
+					</p:column>
+					
+					<p:column headerText="Usuario registro"  filterMatchMode="contains">
+						<h:outputText value="#{compra.usuario.username}" />
+					</p:column>
+					
+					<p:column headerText="Fecha Registro" filterMatchMode="contains">
+						<h:outputText value="#{requerimientoCompraBean.convertirHoraFull(compra.fechaRegistro)}" />
+					</p:column>
+				
+		            
+		            
+		            <p:column headerText="Usuario Aprueba"  filterMatchMode="contains">
+						<h:outputText value="#{compra.usuarioAprueba.person.surnames} #{compra.usuarioAprueba.person.names}" />
+					</p:column>
+					
+					<p:column headerText="Fecha Aprueba" style="text-align:center">
+						<h:outputText value="#{requerimientoCompraBean.convertirHoraFull(compra.fechaAprueba)}" style="font-size: 14px;"/>
+					</p:column>
+					
+					<p:column headerText="Usuario Rechaza" filterMatchMode="contains" rendered="#{requerimientoCompraBean.estado eq 'Rechazado'}">
+						<h:outputText value="#{compra.usuarioRechaza.person.surnames} #{compra.usuarioRechaza.person.names}" />
+					</p:column>
+					
+					<p:column headerText="Fecha Rechaza" style="text-align:center" rendered="#{requerimientoCompraBean.estado eq 'Rechazado'}">
+						<h:outputText value="#{requerimientoCompraBean.convertirHoraFull(compra.fechaRechaza)}" style="font-size: 14px;"/>
+					</p:column>
+				
+					<p:column headerText="Total" filterMatchMode="contains">
+						<h:outputText value="#{compra.total}" >
+			                <f:convertNumber type="currency" currencySymbol=""/>
+			            </h:outputText>
+					</p:column>
+					
+					<p:column headerText="Asesor"  filterMatchMode="contains">
+						<h:outputText value="#{compra.personaAsesor.surnames} #{compra.personaAsesor.names}" />
+					</p:column>
+					
+					<p:column headerText="Supervisor"  filterMatchMode="contains">
+						<h:outputText value="#{compra.personaSupervisor.surnames} #{compra.personaSupervisor.names}" />
+					</p:column>
+					
+					<p:column headerText="Cliente"  filterMatchMode="contains">
+						<h:outputText value="#{compra.cliente.person.surnames} #{compra.cliente.person.names}" />
+					</p:column>
+					
+					<p:column headerText="Lote Sep."  filterMatchMode="contains">
+						<h:outputText value="#{compra.requerimientoSeparacion eq null ? '' : compra.requerimientoSeparacion.lote eq null ? '' : compra.requerimientoSeparacion.lote.numberLote.concat('-').concat(compra.requerimientoSeparacion.lote.manzana.name).concat(' ').concat(compra.requerimientoSeparacion.lote.project.name)}" />
+					</p:column>
+					
+					<p:column headerText="Sucursal"  filterMatchMode="contains">
+						<f:facet name="header">
+							Sucursal
+							<p:selectOneMenu value="#{requerimientoCompraBean.sucursalFilter}" unselectable="false" converter="#{requerimientoCompraBean.getConversorSucursal()}" style="width: 100%">
+								<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+		               			<f:selectItems value="#{requerimientoCompraBean.lstSucursales}" var="cb" itemLabel="#{cb.razonSocial}" itemValue="#{cb}"/>
+								<p:ajax update=":form:tabView:idTableCompra" />
+							</p:selectOneMenu> 
+						</f:facet>
+					
+						<h:outputText value="#{compra.sucursal.razonSocial}" />
+					</p:column>
+					
+				</p:dataTable>
+				
+				<p:contextMenu id="menuTableReq" for="idTableCompra" > 
+					<p:menuitem value="Identificar" icon="pi pi-lock-open" rendered="#{requerimientoCompraBean.estado eq 'Despositado' and navegacionBean.usuarioLogin.aprobarRequerimientoCompra}"/>	
+		        </p:contextMenu>
+				
+			</p:tab>
+			
+			<p:tab title="Nuevo Requerimiento Compra o Gasto">
+			
+				<h:panelGrid columns="5" id="gridNomLote"> 
+					<p:commandButton id="movieBtn" style="font-size: 14px;" value="Importar Separación" icon="pi pi-search" update=":form:tabView:tableLote" actionListener="#{requerimientoCompraBean.iniciarSeparacionesLazy()}"/>
+					<p:overlayPanel for="movieBtn" dynamic="true" style="width:50%" widgetVar="moviePicker">
+						<p:outputLabel value="LISTA DE SEPARACIONES EN PROCESO"/>
+						<p:dataTable var="req" value="#{requerimientoCompraBean.lstSeparacionesLazy}" rows="10" paginator="true" selectionMode="single" rowIndexVar="row" paginatorPosition="bottom"
+							selection="#{requerimientoCompraBean.requerimientoSeparacionSelected}" rowKey="#{req.id}" id="tableLote" emptyMessage="No se encontraron resultados"
+							size="small">
+							<p:ajax event="rowSelect" listener="#{requerimientoCompraBean.seleccionaSeparacion()}" oncomplete="PF('moviePicker').hide()"
+								update=":form:tabView:gridNomLote :form:tabView:grid" />
+
+							<f:facet name="header">
+								<div class="p-d-flex p-ai-center p-jc-between">
+									<span>SEPARACIONES EN PROCESO</span>
+								</div>
+							</f:facet>
+
+							<p:column style="width:42px;text-align: left">
+								<f:facet name="header">
+								N°
+								</f:facet>
+							</p:column>
+
+							<p:column width="25px">
+				                   		#{row +1}
+				     		</p:column>
+
+							<p:column headerText="Cliente" sortBy="#{req.person.surnames}" filterBy="#{req.person.surnames}" filterMatchMode="contains">
+								<h:outputText value="#{req.person.surnames} #{req.person.names}" />
+							</p:column>
+
+							<p:column headerText="Proyecto" style="text-align:center;">
+								<h:outputText value="#{req.lote.project.name}" style="font-size: 14px;" />
+							</p:column>
+
+							<p:column headerText="Manzana" sortBy="#{req.lote.manzana.name}" filterBy="#{req.lote.manzana.name}" filterMatchMode="contains" style="text-align: center">
+								<h:outputText value="#{req.lote.manzana.name}" />
+							</p:column>
+
+							<p:column headerText="Lote" sortBy="#{req.lote.numberLote}" filterBy="#{req.lote.numberLote}" filterMatchMode="contains" style="text-align: center">
+								<h:outputText value="#{req.lote.numberLote}" />
+							</p:column>
+
+							<p:column headerText="Monto" filterMatchMode="contains" sortBy="#{req.monto}" style="text-align: center">
+								<h:outputText value="#{req.monto}" />
+							</p:column>
+
+							<p:column headerText="Asesor"
+								sortBy="#{req.personAsesor.surnames}"
+								filterBy="#{req.personAsesor.surnames}"
+								filterMatchMode="contains">
+								<h:outputText
+									value="#{req.personAsesor.surnames} #{req.personAsesor.names}" />
+							</p:column>
+
+							<p:column headerText="Supervisor"
+								sortBy="#{req.personSupervisor.surnames}"
+								filterBy="#{req.personSupervisor.surnames}"
+								filterMatchMode="contains">
+								<h:outputText
+									value="#{req.personSupervisor.surnames} #{req.personSupervisor.names}" />
+							</p:column>
+							<p:column headerText="Fecha Separación" sortBy="#{req.fecha}"
+								filterMatchMode="contains">
+								<h:outputText value="#{req.fecha}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+						</p:dataTable>
+					</p:overlayPanel>
+				
+				
+					<h:outputText value="Lote: " style="font-size: 20px;font-weight: bolder;" rendered="#{requerimientoCompraBean.requerimientoSeparacionSelected ne null}"/>
+					<h:outputText value="#{requerimientoCompraBean.nombreLoteSelected}" style="font-size: 20px;color:#007d4c;font-weight: bolder;" rendered="#{requerimientoCompraBean.requerimientoSeparacionSelected ne null}"/>
+					
+					<p:commandLink actionListener="#{requerimientoCompraBean.eliminarSeparacionSeleccionada}" update=":form:tabView:gridNomLote :form:tabView:grid" title="ELIMINAR" >
+                        <p:graphicImage value="/recursos/images/eliminar.gif" rendered="#{requerimientoCompraBean.requerimientoSeparacionSelected ne null}" />
+                    </p:commandLink>
+				</h:panelGrid>
+			
+				<h:outputLabel value="Fecha: " />
+				<p:datePicker id="fecha" value="#{requerimientoCompraBean.requerimientoCompraNew.fechaRegistro}" style="margin:5px;" disabled="true">
+					<p:ajax update="txt_fecha_Formated, fecha" />
+				</p:datePicker>
+
+				<h:outputText style="font-size: 22px; font-weight: bold; color: #547E11;" id="txt_fecha_Formated" value="#{requerimientoCompraBean.requerimientoCompraNew.fechaRegistro}">
+					<f:convertDateTime pattern="EEEEE, dd MMMM yyyy" />
+				</h:outputText>
+			
+				<h:panelGrid columns="2" id="grid" > 
+					<h:outputLabel value="Tipo: " />
+					<p:selectOneMenu value="#{requerimientoCompraBean.requerimientoCompraNew.tipo}" unselectable="false">
+						<f:selectItem itemLabel="[-Seleccionar-]" itemValue="" />
+						<f:selectItem itemLabel="Compra" itemValue="C" />
+						<f:selectItem itemLabel="Gasto" itemValue="G" />
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Área: "/>
+					<p:selectOneMenu id="idArea" value="#{requerimientoCompraBean.requerimientoCompraNew.area}" converter="#{requerimientoCompraBean.getConversorArea()}"  >
+		               	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+		               	<f:selectItems value="#{requerimientoCompraBean.lstArea}" var="cb" itemLabel="#{cb.nombre}" itemValue="#{cb}"/>
+					</p:selectOneMenu>	
+									
+					<h:outputLabel value="Observación:" />
+					<p:inputTextarea id="observacion" value="#{requerimientoCompraBean.requerimientoCompraNew.observacion}" style="margin:10px" rows="4" cols="33"/>
+					
+					<h:outputLabel value="Monto: S/" />
+					<h:outputLabel id="montoReq" value="#{requerimientoCompraBean.requerimientoCompraNew.total}" style="margin:10px"/>
+					
+					<p:commandButton value="Guardar" actionListener="#{requerimientoCompraBean.saveRequerimientoCompra()}" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();" update=":form:tabView:idTableCompra :form:tabView:idTableDetalle :form:tabView:gridNomLote :form:tabView:grid"/>
+				
+				</h:panelGrid>
+				
+				<p:dataTable id="idTableDetalle" var="detalle" value="#{requerimientoCompraBean.lstDetalleRequerimientoCompra}" style="width:auto" rowIndexVar="row" paginator="true" rows="15" size="small" 
+				emptyMessage="No se agregaron detalles." selection="#{requerimientoCompraBean.detalleRequerimientoCompraSelected}" paginatorPosition="bottom">
+					
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Detalles</span>
+						</div>
+					</f:facet>
+					<p:column style="width:42px;text-align: left">
+						<f:facet name="header">
+							<p:commandLink  update=":formDetalleDialog " oncomplete="PF('detalleDialog').show();" action="#{requerimientoCompraBean.iniciarDatosDetalleRequerimiento()}"
+								title="NUEVO DETALLE">
+								<p:graphicImage width="50" value="/recursos/images/anadir.png" />
+			
+							</p:commandLink>
+						</f:facet>
+					</p:column>
+				
+					<p:column headerText="Nro" width="25px">
+                      #{row +1}
+        			</p:column>
+		            
+		            <p:column headerText="Descripcion">
+		                <h:outputText value="#{detalle.descripcion}" />
+		            </p:column>
+		            
+		            <p:column headerText="Catergoría">
+		                <h:outputText value="#{detalle.categoriaCompra.nombre}" />
+		            </p:column>
+		            
+		            <p:column headerText="Monto">
+		                <h:outputText value="#{detalle.monto}" />
+		            </p:column>
+		            
+		            <p:column width="10%" filterMatchMode="contains">
+						<p:commandButton action="#{requerimientoCompraBean.deleteDetalleTemporal(detalle)}" icon="pi pi-trash" styleClass="rounded-button ui-button-danger" process="@this" update=":form:tabView:idTableDetalle :form:tabView:montoReq"/>
+					</p:column>
+		
+		        </p:dataTable>
+			</p:tab>
+			
+		</p:tabView>
+		
+		
+	</h:form>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" id="dialogDetalle" header="DETALLE ORDEN COMPRA" widgetVar="detalleDialog" resizable="false" closable="true"
+		appendTo="@(body)" style="width:auto">
+		<h:form id="formDetalleDialog">
+		    
+			<h:panelGrid columns="2"> 
+					<h:outputLabel value="Monto: " />
+					<p:inputNumber decimalSeparator="." thousandSeparator=","  id="cantidad" value="#{requerimientoCompraBean.detalleRequerimientoNew.monto}" style="margin:10px"/> 
+					
+					<h:outputLabel value="Descripción:" />
+					<p:inputTextarea id="descripProd" value="#{requerimientoCompraBean.detalleRequerimientoNew.descripcion}" rows="4" cols="33" style="margin:10px" maxlength="200"/>
+					
+					<h:outputLabel value="Categoria: "/>
+					<p:selectOneMenu id="idTipoMov" value="#{requerimientoCompraBean.detalleRequerimientoNew.categoriaCompra}" converter="#{requerimientoCompraBean.getConversorCategoriaCompra()}"  >
+		               	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+		               	<f:selectItems value="#{requerimientoCompraBean.lstCatCompra}" var="cb" itemLabel="#{cb.nombre}" itemValue="#{cb}"/>
+					</p:selectOneMenu>	
+					
+					<p:commandButton value="Agregar Item" actionListener="#{requerimientoCompraBean.agregarItem()}" update=":form:tabView:idTableDetalle :form:tabView:montoReq"/>
+				
+				</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	
+	<pe:blockUI target="dialogOrdenCompra" widgetVar="blockUIWidgetOrdenCompra">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:dialog id="dialogOrdenCompra" header="REQUERIMIENTO DE COMPRA" widgetVar="ordenCompraDialog" modal="true" dynamic="true" closeOnEscape="true" resizable="false" closable="true"
+          appendTo="@(body)" width="90%" height="900px">
+		<h:form id="formOrdenCompraDialog">
+		
+			<p:commandButton value="PASAR A DEPOSITADO" actionListener="#{requerimientoCompraBean.depositarRequerimientoCompra()}" onstart="PF('blockUIWidgetOrdenCompra').block();" oncomplete="PF('blockUIWidgetOrdenCompra').unblock(); PF('ordenCompraDialog').hide()" rendered="#{requerimientoCompraBean.requerimientoCompraSelected.estado eq 'Aprobado' and navegacionBean.usuarioLogin.aprobarRequerimientoCompra}" process="@this" update=":form:tabView:idTableCompra " styleClass="ui-button-success" style="margin:10px"/>
+					
+			<p:commandButton value="APROBAR" actionListener="#{requerimientoCompraBean.aprobarRequerimientoCompra()}" onstart="PF('blockUIWidgetOrdenCompra').block();" oncomplete="PF('blockUIWidgetOrdenCompra').unblock(); PF('ordenCompraDialog').hide()" rendered="#{requerimientoCompraBean.requerimientoCompraSelected.estado eq 'Pendiente' and navegacionBean.usuarioLogin.aprobarRequerimientoCompra}" process="@this" update=":form:tabView:idTableCompra " styleClass="ui-button-success" style="margin:10px"/>
+			
+			<p:commandButton value="RECHAZAR" actionListener="#{requerimientoCompraBean.rechazarRequerimientoCompra()}" onstart="PF('blockUIWidgetOrdenCompra').block();" oncomplete="PF('blockUIWidgetOrdenCompra').unblock(); PF('ordenCompraDialog').hide()" rendered="#{requerimientoCompraBean.requerimientoCompraSelected.estado eq 'Pendiente' and navegacionBean.usuarioLogin.aprobarRequerimientoCompra}" process="@this" update=":form:tabView:idTableCompra " styleClass="ui-button-warning"/>
+			
+			<h:panelGrid columns="2"> 
+				 <p:outputLabel style="font-size: 13px;font-weight: bold;color: #036fab;" value="USUARIO REGISTRO :"/>
+	             <p:outputLabel style="font-size: 17px;font-weight: bold;color: black;" value="#{requerimientoCompraBean.requerimientoCompraSelected.usuario.person.surnames}  #{requerimientoCompraBean.requerimientoCompraSelected.usuario.person.names}"/>
+	             <p:outputLabel style="font-size: 13px;font-weight: bold;color: #036fab;" value="FECHA REGISTRO :"/>
+	             <p:outputLabel style="font-size: 17px;font-weight: bold;color: black;" value="#{requerimientoCompraBean.convertirHoraFull(requerimientoCompraBean.requerimientoCompraSelected.fechaRegistro)}" />
+			</h:panelGrid>	
+			
+			<h:panelGrid columns="2" > 
+				<p:dataTable id="idTableDetalle" var="detalle" value="#{requerimientoCompraBean.lstDetReqCompraSelected}" paginatorPosition="bottom" style="width:80%;" rowIndexVar="row" paginator="true" rows="15" size="small"
+				emptyMessage="No se agregaron resultados." >
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Detalles del Requerimiento</span>
+						</div>
+					</f:facet>
+				
+					<p:column headerText="Nro" width="25px">
+	                	#{row +1}
+	       			</p:column>
+		            
+		            <p:column headerText="Descripcion">
+		                <h:outputText value="#{detalle.descripcion}" />
+		            </p:column>
+		            
+		            <p:column headerText="Categoría">
+		                <h:outputText value="#{detalle.categoriaCompra.nombre}" />
+		            </p:column>
+		            
+		            <p:column headerText="Monto">
+		                <h:outputText value="#{detalle.monto}" />
+		            </p:column>
+		            
+		            <p:column width="10%" filterMatchMode="contains" rendered="#{requerimientoCompraBean.estado eq 'Pendiente'}">
+						<p:commandButton action="#{requerimientoCompraBean.deleteDetalleReqCompra(detalle)}" onstart="PF('blockUIWidgetOrdenCompra').block();" oncomplete="PF('blockUIWidgetOrdenCompra').unblock();" 
+							icon="pi pi-trash" styleClass="rounded-button ui-button-danger" process="@this" update=":form:tabView:idTableCompra"/>
+					</p:column>
+		
+		        </p:dataTable>
+		        
+		        <p:dataTable id="idTableIdentificacion" var="i" value="#{requerimientoCompraBean.lstIdentificacionesSelected}" rendered="#{requerimientoCompraBean.estado eq 'Depositado'}" paginatorPosition="bottom" style="width:100%" rowIndexVar="row" paginator="true" rows="15" size="small" 
+				emptyMessage="No se agregaron identificaciones" >
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Identificaciones de Egresos</span>
+							<p:commandButton value="CONFIRMAR IDENTIFICACIÓN" rendered="#{requerimientoCompraBean.requerimientoCompraSelected.confirmarIdentificacion eq false}" actionListener="#{requerimientoCompraBean.confirmarIdentificaciones}" style="margin-left: 20px" styleClass="ui-button-success" update=":form:tabView:idTableCompra"  onstart="PF('blockUIWidgetOrdenCompra').block();" oncomplete="PF('blockUIWidgetOrdenCompra').unblock();"/>
+						</div>
+					</f:facet>
+				
+					<p:column headerText="Nro" width="25px">
+	                     #{row +1}
+	       			</p:column>
+		            
+		            <p:column headerText="Cta banc.">
+		                <h:outputText value="#{i.detalleMovimientoBancario.movimientoBancario.cuentaBancaria.banco.abreviatura} : #{i.detalleMovimientoBancario.movimientoBancario.cuentaBancaria.numero} (#{i.detalleMovimientoBancario.movimientoBancario.cuentaBancaria.moneda eq 'D'?'Dól':'Sol'}) #{i.detalleMovimientoBancario.movimientoBancario.cuentaBancaria.sucursal.prenombre}" />
+		            </p:column>
+		            
+		            <p:column headerText="Fecha Op. Mov. Banc" filterMatchMode="contains" sortBy="#{i.detalleMovimientoBancario.fechaOperacion}" >
+						<h:outputText value="#{i.detalleMovimientoBancario.fechaOperacion}"> 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Nro. Operación">
+		                <h:outputText value="#{i.detalleMovimientoBancario.numeroOperacion}" />
+		            </p:column>
+		            
+		            <p:column headerText="Persona Destino">
+		                <h:outputText value="#{i.detalleMovimientoBancario.personaDestino.surnames} #{i.detalleMovimientoBancario.personaDestino.names}" />
+		            </p:column>
+		            
+		            <p:column headerText="Tipo Mov.">
+		                <h:outputText value="#{i.detalleMovimientoBancario.tipoMovimiento.nombre}" />
+		            </p:column>
+		            
+		            
+		            <p:column headerText="Monto Identificado">
+		                <h:outputText value="#{i.monto}" />
+		            </p:column>
+		            
+		            <p:column width="10%" rendered="#{requerimientoCompraBean.requerimientoCompraSelected.confirmarIdentificacion eq false}">
+						<p:commandButton actionListener="#{requerimientoCompraBean.seleccionarIdentificacionDelete(i)}"  icon="pi pi-trash" styleClass="rounded-button ui-button-danger" update=":formDeleteIdentificarDialog"> 
+							<f:setPropertyActionListener value="#{i}" target="#{requerimientoCompraBean.identificacionEgresoSelected}"  />
+						</p:commandButton>
+					</p:column>
+		
+		        </p:dataTable>
+				
+			</h:panelGrid>			
+			
+		        
+		        
+			<h:panelGrid columns="1" id="gridIdentificacion" rendered="#{requerimientoCompraBean.estado eq 'Depositado'}" > 
+				<h:panelGrid columns="6">
+					<h:outputLabel value="Mes: " />
+					<p:selectOneMenu value="#{requerimientoCompraBean.mesFilter}" style="margin:5px">
+						<f:selectItem itemLabel="ENERO" itemValue="ENERO" />
+						<f:selectItem itemLabel="FEBRERO" itemValue="FEBRERO" />
+						<f:selectItem itemLabel="MARZO" itemValue="MARZO" />
+						<f:selectItem itemLabel="ABRIL" itemValue="ABRIL" />
+						<f:selectItem itemLabel="MAYO" itemValue="MAYO" />
+						<f:selectItem itemLabel="JUNIO" itemValue="JUNIO" />
+						<f:selectItem itemLabel="JULIO" itemValue="JULIO" />
+						<f:selectItem itemLabel="AGOSTO" itemValue="AGOSTO" />
+						<f:selectItem itemLabel="SEPTIEMBRE" itemValue="SEPTIEMBRE" />
+						<f:selectItem itemLabel="OCTUBRE" itemValue="OCTUBRE" />
+						<f:selectItem itemLabel="NOVIEMBRE" itemValue="NOVIEMBRE" />
+						<f:selectItem itemLabel="DICIEMBRE" itemValue="DICIEMBRE" />
+						<p:ajax update="idTableDetalleMov"/>
+					</p:selectOneMenu>	
+					
+					<h:outputLabel value="Año: " /> 
+					<p:selectOneMenu value="#{requerimientoCompraBean.anioFilter}" style="margin:5px">
+						<f:selectItem itemLabel="2021" itemValue="2021" />
+						<f:selectItem itemLabel="2022" itemValue="2022" />
+						<f:selectItem itemLabel="2023" itemValue="2023" />
+						<f:selectItem itemLabel="2024" itemValue="2024" />
+						<f:selectItem itemLabel="2025" itemValue="2025" />
+						<f:selectItem itemLabel="2026" itemValue="2026" />
+						<f:selectItem itemLabel="2027" itemValue="2027" />
+						<f:selectItem itemLabel="2028" itemValue="2028" />
+						<f:selectItem itemLabel="2029" itemValue="2029" />
+						<f:selectItem itemLabel="2030" itemValue="2030" />
+						<f:selectItem itemLabel="2031" itemValue="2031" />
+						<p:ajax update="idTableDetalleMov"/>
+					</p:selectOneMenu>
+					
+					<h:outputLabel value="Cuenta Bancaria: " /> 
+					<p:selectOneMenu value="#{requerimientoCompraBean.cuentaBancariaSelected}" converter="#{requerimientoCompraBean.conversorCuentaBancaria}" >
+	                    <f:selectItems value="#{requerimientoCompraBean.lstCuentaBancaria}" var="cb" itemLabel="#{cb.banco.abreviatura} : #{cb.numero}  (#{cb.moneda eq 'D'?'Dól':'Sol'}) #{cb.sucursal.prenombre}" itemValue="#{cb}"/>
+	                	<p:ajax update="idTableDetalleMov"/>
+	                </p:selectOneMenu>
+					
+				</h:panelGrid>
+				
+				<p:dataTable var="detalle" id="idTableDetalleMov" value="#{requerimientoCompraBean.lstDetalleMovimientoBancLazy}" widgetVar="detalleTable" rowIndexVar="row" paginator="true" rows="25" size="small"
+					emptyMessage="No se encontraron detalles." editable="true" editMode="cell" paginatorPosition="bottom" rowKey="#{detalle.id}" 
+					selection="#{requerimientoCompraBean.detalleMovimientoSelected}" selectionMode="single" style="width: 120%;" rowStyleClass="#{detalle.imagen ne null? 'old' : null}">
+			
+			
+					<p:ajax event="rowSelect" listener="#{requerimientoCompraBean.seleccionarDetalleMovimientoBancario}" update=":formIdentificarDialog" />
+					
+						
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>LISTA DE MOVIMIENTOS BANCARIOS</span>
+						</div>
+					</f:facet>   
+											
+			        <p:column headerText="Nro"  width="25px" filterMatchMode="contains">
+						#{row +1}
+					</p:column>
+					
+					<p:column headerText="Fecha Operación" filterMatchMode="contains" sortBy="#{detalle.fechaOperacion}" >
+						<f:facet name="header">
+							Fecha Operación
+							<p:datePicker value="#{requerimientoCompraBean.fechaDetalleFilter}"> 
+								<p:ajax update="idTableDetalleMov"></p:ajax>
+							</p:datePicker>
+						</f:facet>
+					
+						<h:outputText value="#{detalle.fechaOperacion}"> 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Fecha Proceso" filterMatchMode="contains" >
+						<h:outputText value="#{detalle.fechaProceso}" > 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Hora" filterMatchMode="contains" >
+						<h:outputText value="#{detalle.hora}" />
+					</p:column>
+					
+					<p:column headerText="Nro. Operación" filterMatchMode="contains" >
+						<h:outputText value="#{detalle.numeroOperacion}" />
+					</p:column>
+					
+					<p:column headerText="Descripcion / Referencia" filterMatchMode="contains" width="20%" >
+						<h:outputText value="#{detalle.descripcion}" />
+					</p:column>
+					
+					<p:column headerText="Depositado a:" filterMatchMode="contains" >
+                        <h:outputText value="#{detalle.personaDestino eq null ? '[-Ninguno-]': detalle.personaDestino.surnames.concat(' ').concat(detalle.personaDestino.names)}" />    
+	                </p:column>
+				
+					
+					<p:column headerText="Tipo Movimiento" filterMatchMode="contains" >
+                  		<h:outputText value="#{detalle.tipoMovimiento eq null ? '[-Ninguno-]': detalle.tipoMovimiento.nombre}" />
+					</p:column>
+					
+					<p:column headerText="Cargo" filterMatchMode="contains">
+						<h:outputText value="#{detalle.importe}" rendered="#{detalle.importe lt 0}" />
+					</p:column>
+					
+					<p:column headerText="Abono" filterMatchMode="contains">
+						<h:outputText value="#{detalle.importe}" rendered="#{detalle.importe gt 0}" />
+					</p:column>
+					
+					<p:column headerText="Observacion" filterMatchMode="contains" style="width:500px">
+		            	<h:outputText value="#{detalle.observacion}"/>
+					</p:column>
+					
+					<p:column headerText="MONTO IDENTIDICADO" filterMatchMode="contains">
+						<h:outputText value="#{detalle.montoCargoIdentificado}" />
+					</p:column>
+							
+				</p:dataTable>
+				
+				
+				
+			
+			</h:panelGrid>
+				
+		</h:form>
+	</p:dialog>
+	
+	<pe:blockUI target="dialogOrdenCompra2" widgetVar="blockUIWidgetOrdenCompra2">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:dialog id="dialogOrdenCompra2" header="REQUERIMIENTO DE COMPRA:" widgetVar="ordenCompraDialog2" modal="true" dynamic="true" closeOnEscape="true" resizable="false" closable="true"
+          appendTo="@(body)" width="80%">
+		<h:form id="formOrdenCompraDialog2">
+		
+			<p:commandButton value="PASAR A DEPOSITADO" actionListener="#{requerimientoCompraBean.depositarRequerimientoCompra()}" onstart="PF('blockUIWidgetOrdenCompra2').block();" oncomplete="PF('blockUIWidgetOrdenCompra2').unblock(); PF('ordenCompraDialog2').hide()" rendered="#{requerimientoCompraBean.requerimientoCompraSelected.estado eq 'Aprobado' and navegacionBean.usuarioLogin.aprobarRequerimientoCompra}" process="@this" update=":form:tabView:idTableCompra " styleClass="ui-button-success" style="margin:10px"/>
+					
+			<p:commandButton value="APROBAR" actionListener="#{requerimientoCompraBean.aprobarRequerimientoCompra()}" onstart="PF('blockUIWidgetOrdenCompra2').block();" oncomplete="PF('blockUIWidgetOrdenCompra2').unblock(); PF('ordenCompraDialog2').hide()" rendered="#{requerimientoCompraBean.requerimientoCompraSelected.estado eq 'Pendiente' and navegacionBean.usuarioLogin.aprobarRequerimientoCompra}" process="@this" update=":form:tabView:idTableCompra " styleClass="ui-button-success" style="margin:10px"/>
+			
+			<p:commandButton value="RECHAZAR" actionListener="#{requerimientoCompraBean.rechazarRequerimientoCompra()}" onstart="PF('blockUIWidgetOrdenCompra2').block();" oncomplete="PF('blockUIWidgetOrdenCompra2').unblock(); PF('ordenCompraDialog2').hide()" rendered="#{requerimientoCompraBean.requerimientoCompraSelected.estado eq 'Pendiente' and navegacionBean.usuarioLogin.aprobarRequerimientoCompra}" process="@this" update=":form:tabView:idTableCompra " styleClass="ui-button-warning"/>
+			
+			<h:panelGrid columns="2"> 
+				 <p:outputLabel style="font-size: 13px;font-weight: bold;color: #036fab;" value="USUARIO REGISTRO :"/>
+	             <p:outputLabel style="font-size: 17px;font-weight: bold;color: black;" value="#{requerimientoCompraBean.requerimientoCompraSelected.usuario.person.surnames}  #{requerimientoCompraBean.requerimientoCompraSelected.usuario.person.names}"/>
+	             <p:outputLabel style="font-size: 13px;font-weight: bold;color: #036fab;" value="FECHA REGISTRO :"/>
+	             <p:outputLabel style="font-size: 17px;font-weight: bold;color: black;" value="#{requerimientoCompraBean.convertirHoraFull(requerimientoCompraBean.requerimientoCompraSelected.fechaRegistro)}" />
+			</h:panelGrid>	
+			
+			<p:dataTable id="idTableDetalle2" var="detalle" value="#{requerimientoCompraBean.lstDetReqCompraSelected}" paginatorPosition="bottom" style="width:100%;" rowIndexVar="row" paginator="true" rows="15" size="small"
+			emptyMessage="No se agregaron resultados." >
+				<f:facet name="header">
+					<div class="p-d-flex p-ai-center p-jc-between">
+						<span>Lista de Detalles del Requerimiento</span>
+					</div>
+				</f:facet>
+				<p:column headerText="Nro" width="25px">
+                	#{row +1}
+       			</p:column>
+	            <p:column headerText="Descripcion">
+	                <h:outputText value="#{detalle.descripcion}" />
+	            </p:column>
+	            <p:column headerText="Categoría">
+	                <h:outputText value="#{detalle.categoriaCompra.nombre}" />
+	            </p:column>
+	            <p:column headerText="Monto">
+	                <h:outputText value="#{detalle.monto}" />
+	            </p:column>
+	            <p:column width="10%" filterMatchMode="contains" rendered="#{requerimientoCompraBean.estado eq 'Pendiente'}">
+					<p:commandButton action="#{requerimientoCompraBean.deleteDetalleReqCompra(detalle)}" onstart="PF('blockUIWidgetOrdenCompra2').block();" oncomplete="PF('blockUIWidgetOrdenCompra2').unblock();" 
+						icon="pi pi-trash" styleClass="rounded-button ui-button-danger" process="@this" update=":form:tabView:idTableCompra"/>
+				</p:column>
+	        </p:dataTable>	
+		</h:form>
+	</p:dialog>
+    
+  
+  	<pe:blockUI target="dialogIdentificar" widgetVar="blockUIWidgetSaveIdent">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+  	<p:dialog modal="true" dynamic="true" id="dialogIdentificar" header="IDENTIFICAR EGRESO" widgetVar="dialogIdentificar" resizable="false" closable="true" closeOnEscape="false"
+		appendTo="@(body)">
+		<h:form id="formIdentificarDialog"> 
+			<h:panelGrid columns="2">
+				<p:outputLabel value="Depositado a: del Mov. Bancario: "/>
+				<p:selectOneMenu value="#{requerimientoCompraBean.personaDestino}" filter="true" converter="#{requerimientoCompraBean.conversorPerson}" filterMatchMode="contains">
+                   	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+                   	<f:selectItems value="#{requerimientoCompraBean.lstPerson}" var="cb" itemLabel="#{cb.surnames} #{cb.names}" itemValue="#{cb}"/>
+				</p:selectOneMenu>
+			
+				<p:outputLabel value="Tipo del Mov. Bancario: "/>
+				<p:selectOneMenu filter="true" value="#{requerimientoCompraBean.tipoMovimiento}" converter="#{requerimientoCompraBean.getConversorTipoMovimiento()}" filterMatchMode="contains">
+                   	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+                   	<f:selectItems value="#{requerimientoCompraBean.lstTipoMovimiento}" var="cb" itemLabel="#{cb.nombre}" itemValue="#{cb}"/>
+				</p:selectOneMenu>
+				
+				<p:outputLabel value="Observación del Mov. Bancario: "/>
+				<p:inputTextarea value="#{requerimientoCompraBean.obsDetMovimiento}" maxlength="200" rows="6" cols="33"/> 
+				
+				<p:outputLabel value="Monto a Identificar: "/>
+				<p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{requerimientoCompraBean.montoIdentificar}" label="Price" symbol="" />
+				
+				<p:commandButton value="GUARDAR" actionListener="#{requerimientoCompraBean.saveIdentificacionEgreso}" update=":formOrdenCompraDialog:idTableDetalleMov :formOrdenCompraDialog:idTableIdentificacion" icon="pi pi-save" onstart="PF('blockUIWidgetSaveIdent').block();" />
+			
+			</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	
+	<pe:blockUI target="dialogDeleteIdentificar" widgetVar="blockUIWidgetDeleteIdent">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+  	<p:dialog modal="true" dynamic="true" id="dialogDeleteIdentificar" header="ELIMINAR IDENTIFICACIÓN" widgetVar="dialogDeleteIdentificar" resizable="false" closable="true" closeOnEscape="false"
+		appendTo="@(body)">
+		<h:form id="formDeleteIdentificarDialog">
+			<h:panelGrid columns="2">
+				<p:outputLabel value="Depositado a: del Mov. Bancario: "/>
+				<p:selectOneMenu value="#{requerimientoCompraBean.personaDestino}" filter="true" converter="#{requerimientoCompraBean.conversorPerson}" filterMatchMode="contains">
+                   	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+                   	<f:selectItems value="#{requerimientoCompraBean.lstPerson}" var="cb" itemLabel="#{cb.surnames} #{cb.names}" itemValue="#{cb}"/>
+				</p:selectOneMenu>
+			
+				<p:outputLabel value="Tipo del Mov. Bancario: "/>
+				<p:selectOneMenu filter="true" value="#{requerimientoCompraBean.tipoMovimiento}" converter="#{requerimientoCompraBean.getConversorTipoMovimiento()}" filterMatchMode="contains">
+                   	<f:selectItem itemLabel="[-Ninguno-]" itemValue="#{null}"/>
+                   	<f:selectItems value="#{requerimientoCompraBean.lstTipoMovimiento}" var="cb" itemLabel="#{cb.nombre}" itemValue="#{cb}"/>
+				</p:selectOneMenu>
+				
+				<p:outputLabel value="Observación del Mov. Bancario: "/>
+				<p:inputTextarea value="#{requerimientoCompraBean.obsDetMovimiento}" maxlength="200" rows="6" cols="33"/> 
+				
+				
+				<p:commandButton value="GUARDAR" actionListener="#{requerimientoCompraBean.eliminarIdentificacion}" update=":formOrdenCompraDialog:idTableDetalleMov :formOrdenCompraDialog:idTableIdentificacion" icon="pi pi-save" onstart="PF('blockUIWidgetDeleteIdent').block();" oncomplete="PF('blockUIWidgetDeleteIdent').unblock();" />
+			
+			</h:panelGrid>
+		</h:form>
+	</p:dialog>
+	
+	
+	
+	<pe:blockUI widgetVar="blockUIWidgetGeneral">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+</ui:composition>

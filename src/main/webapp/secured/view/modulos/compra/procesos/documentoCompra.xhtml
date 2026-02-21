@@ -1,0 +1,660 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:pe="http://primefaces.org/ui/extensions"
+	locale="#{localeBean.usedLocale}"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+ 
+	<h:form id="form" enctype="multipart/form-data">
+		<p:growl id="msgs" showDetail="true"/>
+		<h2 style="color: #007d4c;">COMPRAS > DOCUMENTO DE COMPRA</h2>
+		
+		<p:tabView id="tabView"> 
+			<p:tab title="Lista de Documentos de Compra" id="tabListCom">
+				<p:selectOneButton value="#{documentoCompraBean.estado}"
+					unselectable="false">
+					<f:selectItem itemLabel="Activos" itemValue="#{true}" />
+					<f:selectItem itemLabel="Inactivos" itemValue="#{false}" />
+					<p:ajax update=":form:tabView:idTableListDoc" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();"/>
+				</p:selectOneButton>
+				
+				<p:dataTable var="documento" id="idTableListDoc" value="#{documentoCompraBean.lstDocumentoCompraLazy}" rowIndexVar="row" paginator="true" rows="15" size="small" 
+					emptyMessage="No se encontraron documentos de venta." style="width: 120%;" paginatorPosition="bottom" rowKey="#{documento.id}" selection="#{documentoCompraBean.documentoCompraSelected}" selectionMode="single">
+
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Documentos de Compras</span>
+						</div>
+					</f:facet>
+					
+					<p:ajax event="rowSelect" listener="#{documentoCompraBean.listarDetalleDocumentoCompra()}" update=":formDocumentoCompraDialog" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock(); PF('dialogDocumentoCompra').show();" />
+
+					<p:column width="25px">
+			                      #{row +1}
+			        </p:column>
+			        
+			        <p:column headerText="Tipo Comprobante" filterMatchMode="contains" style="margin:5px; width:100px">
+						<f:facet name="header">
+							Tipo Documento
+				        	<p:selectOneMenu value="#{documentoCompraBean.tipoDocumentoFilter}" converter="#{documentoCompraBean.conversorTipoDocumento}" style="margin:5px;width:100%" >
+								<f:selectItem itemLabel="TODOS" value="#{null}"/>
+								<f:selectItems value="#{documentoCompraBean.lstTipoDocumento}" var="tipoDocumento" itemLabel="#{tipoDocumento.descripcion}" itemValue="#{tipoDocumento}"/>
+								<p:ajax update=":form:tabView:idTableListDoc"  onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();" />
+							</p:selectOneMenu>
+						</f:facet>
+						<h:outputText value="#{documento.tipoDocumento.descripcion}" />
+					</p:column>
+
+					<p:column headerText="Proveedor (Razón social)" sortBy="#{documento.razonSocial}" filterBy="#{documento.razonSocial}" style="width: 200px" filterMatchMode="contains">
+						<h:outputText value="#{documento.razonSocial}" />
+					</p:column>
+					
+					<p:column headerText="RUC/DNI" sortBy="#{documento.ruc}" style="text-align:center; width: 150px;" filterBy="#{documento.ruc}" filterMatchMode="contains">
+						<h:outputText value="#{documento.ruc}" />
+					</p:column>
+
+					
+
+					<p:column headerText="Número" sortBy="#{documento.numero}" filterBy="#{documento.numero}" style="width: 150px;" filterMatchMode="contains">
+						<h:outputText value="#{documento.serie}-#{documento.numero}" />
+					</p:column>
+
+					<p:column headerText="Fecha Emision" sortBy="#{documento.fechaEmision}" style="text-align:center;width: 100px;" filterMatchMode="contains">
+						<h:outputText value="#{documento.fechaEmision}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+
+					<p:column headerText=" Monto No Gravado" filterMatchMode="contains" style="text-align:center;width: 100px;">
+						<h:outputText value="#{documento.montoNoGravado}" > 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+
+					<p:column headerText="SubTotal" filterMatchMode="contains" style="text-align:center;width: 100px">
+						<h:outputText value="#{documento.subTotal}" > 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+
+					<p:column headerText="IGV" filterMatchMode="contains" style="text-align:center;width: 100px">
+						<h:outputText value="#{documento.igv}" > 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+
+					<p:column headerText="Total" filterMatchMode="contains" style="text-align:center;width: 100px;">
+						<h:outputText value="#{documento.total}" > 
+							<f:convertNumber type="currency" currencySymbol=""/>
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Doc. Ref." sortBy="#{documento.documentoCompraRef.numero}" filterMatchMode="contains" style="width: 150px;">
+						<h:outputText value="#{documento.documentoCompraRef.serie}-#{documento.documentoCompraRef.numero}" />
+					</p:column>
+
+					<p:column headerText="Fecha Registro" filterMatchMode="contains" style="text-align:center;width: 100px;">
+						<h:outputText value="#{documento.fechaRegistro}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+
+					<p:column headerText="Usuario Registro"	sortBy="#{documento.usuarioRegistro.username}" filterMatchMode="contains" style="text-align:center;width: 100px;">
+						<h:outputText value="#{documento.usuarioRegistro.username}" />
+					</p:column>
+				
+				</p:dataTable>
+				
+				<p:contextMenu id="menuTableDoc" for="idTableListDoc" >
+					<p:menuitem value="Identificar" icon="pi pi-check-circle" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();PF('identificarDialog').show()" 
+						actionListener="#{documentoCompraBean.verDetallesMovimientoBancario}"  />
+		            <p:menuitem value="Anular" icon="pi pi-trash" oncomplete="PF('anulaDocumento').show()"  />
+		            
+		        </p:contextMenu>
+		        
+		        
+		        <p:panel header="Descarga Sunat" style="margin: 20px; width: 40%">
+			        <h:panelGrid columns="5">
+			        	
+						<h:outputLabel value="Fecha Inicio:" />
+						<p:datePicker value="#{documentoCompraBean.fechaIni}" />
+						
+						<h:outputLabel value="Fecha Fin:" />
+						<p:datePicker value="#{documentoCompraBean.fechaFin}" />
+						
+						<p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop); PF('blockUIWidgetGeneral').block();" actionListener="#{documentoCompraBean.procesarExcelSunat}" oncomplete="PF('blockUIWidgetGeneral').unblock();" icon="pi pi-file-excel" styleClass="mr-2">
+				           <p:fileDownload value="#{documentoCompraBean.fileDes}"/> 
+				      	</p:commandButton>			        
+			        </h:panelGrid>
+			    </p:panel>
+		
+				
+			</p:tab>
+
+			<p:tab title="Nuevo Documento de Compra"> 
+				<h:panelGrid columns="9" id="gridNuevoDoc">
+
+					<h:outputLabel value="Fecha: " />
+					<p:datePicker id="fecha" value="#{documentoCompraBean.documentoCompraNew.fechaEmision}" style="margin:5px;" readonlyInput="true">
+						<p:ajax update="txt_fecha_Formated, fecha"/>
+					</p:datePicker>
+
+					<h:outputText style="font-size: 22px; font-weight: bold; color: #547E11;" id="txt_fecha_Formated" value="#{documentoCompraBean.documentoCompraNew.fechaEmision}">
+						<f:convertDateTime pattern="EEEEE, dd MMMM yyyy" />
+					</h:outputText>
+
+					<h:outputLabel value="Documento:" style="font-weight: bolder;margin-left: 20px"/>
+					<p:selectOneMenu id="idTipoComprobante" filter="true" filterMatchMode="contains" value="#{documentoCompraBean.documentoCompraNew.tipoDocumento}" converter="#{documentoCompraBean.conversorTipoDocumento}" style="margin:5px;" >
+						<f:selectItems value="#{documentoCompraBean.lstTipoDocumento}" var="tipoDocumento" itemLabel="#{tipoDocumento.codigo} - #{tipoDocumento.descripcion}" itemValue="#{tipoDocumento}"/>
+					</p:selectOneMenu>
+					
+					
+					<h:outputLabel value="Serie Doc.:" style="font-weight: bolder;margin-left: 20px; " />
+					<p:inputText value="#{documentoCompraBean.documentoCompraNew.serie}" style="text-transform: uppercase;" />
+					
+					<p:outputLabel value="Número Doc.:" style="font-weight: bolder;margin-left: 20px"/>
+					<p:inputText value="#{documentoCompraBean.documentoCompraNew.numero}"/>
+
+				</h:panelGrid>
+				
+				<h:panelGrid id="gridImpDocRef" columns="10">
+					<p:commandButton id="movieBtnPrepago" style="font-size: 14px;" value="Importar Documento Ref." actionListener="#{documentoCompraBean.abrirPopupDocumentoRef}" icon="pi pi-search" update=":form:tabView:tablePrepago" />
+					<p:overlayPanel dynamic="true" style="width:1200px" widgetVar="moviePickerPrepago">
+						<p:dataTable var="documento" value="#{documentoCompraBean.lstDocumentoCompraRefLazy}" rows="5" paginator="true" selectionMode="single" rowIndexVar="row" paginatorPosition="bottom"
+							selection="#{documentoCompraBean.documentoCompraRefSelected}" rowKey="#{cuota.id}" id="tablePrepago" emptyMessage="No se encontraron resultados" size="small">
+
+							<p:ajax event="rowSelect" listener="#{documentoCompraBean.seleccionarDocumentoRef}" update=":form:tabView:gridImpDocRef" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('moviePickerPrepago').hide();PF('blockUIWidgetGeneral').unblock();" />
+
+							<p:column headerText="Tipo Comprobante" filterMatchMode="contains" style="margin:5px; width:100px">
+								<h:outputText value="#{documento.tipoDocumento.descripcion}" />
+							</p:column>
+
+							<p:column headerText="Proveedor (Razón social)" sortBy="#{documento.razonSocial}" filterBy="#{documento.razonSocial}" style="width: 200px" filterMatchMode="contains">
+								<h:outputText value="#{documento.razonSocial}" />
+							</p:column>
+
+							<p:column headerText="RUC/DNI" sortBy="#{documento.ruc}" style="text-align:center; width: 150px;" filterBy="#{documento.ruc}" filterMatchMode="contains">
+								<h:outputText value="#{documento.ruc}" />
+							</p:column>
+
+
+
+							<p:column headerText="Número" sortBy="#{documento.numero}" filterBy="#{documento.numero}" style="width: 150px;" filterMatchMode="contains">
+								<h:outputText value="#{documento.serie}-#{documento.numero}" />
+							</p:column>
+
+							<p:column headerText="Fecha Emision" sortBy="#{documento.fechaEmision}" style="text-align:center;width: 100px;" filterMatchMode="contains">
+								<h:outputText value="#{documento.fechaEmision}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+							</p:column>
+
+
+							<p:column headerText="SubTotal" filterMatchMode="contains" style="text-align:center;" rendered="false">
+								<h:outputText value="#{documento.subTotal}">
+									<f:convertNumber type="currency" currencySymbol="" />
+								</h:outputText>
+							</p:column>
+
+							<p:column headerText="IGV" filterMatchMode="contains" style="text-align:center;" rendered="false">
+								<h:outputText value="#{documento.igv}">
+									<f:convertNumber type="currency" currencySymbol="" />
+								</h:outputText>
+							</p:column>
+
+							<p:column headerText="Total" filterMatchMode="contains" style="text-align:center;width: 100px;">
+								<h:outputText value="#{documento.total}">
+									<f:convertNumber type="currency" currencySymbol="" />
+								</h:outputText>
+							</p:column>
+
+						</p:dataTable>
+						
+						
+					</p:overlayPanel>
+					
+					<h:outputText value="#{documentoCompraBean.documentoCompraNew.documentoCompraRef.serie}-#{documentoCompraBean.documentoCompraNew.documentoCompraRef.numero}" style="font-size: 20px;color:#007d4c;font-weight: bolder;" rendered="#{documentoCompraBean.documentoCompraNew.documentoCompraRef ne null}"/>
+					
+					<p:commandLink actionListener="#{documentoCompraBean.eliminarDocumentoCompraRef}" update=" :form:tabView:gridImpDocRef" title="ELIMINAR" >
+                        <p:graphicImage value="/recursos/images/eliminar.gif" rendered="#{documentoCompraBean.documentoCompraNew.documentoCompraRef ne null}" />
+                    </p:commandLink>
+				</h:panelGrid>
+				
+				<h:panelGrid style="width:60%;float:left" columns="1" > 
+					<p:panel id="pnl" header="Datos del Documento" toggleable="true" toggleSpeed="500" widgetVar="panelDatos" >
+						<h:panelGrid styleClass="companyHeaderGrid" style="width:100%">
+							<p:row>
+								<p:commandButton actionListener="#{documentoCompraBean.iniciarDatosProveedor}" title="AGREGAR PROVEEDOR" update=":formProveedorDialog" oncomplete="PF('proveedorDialog').show();" icon="pi pi-user-plus" styleClass="rounded-button ui-button-success" style="margin:10px;"/>
+								<p:column>
+									<h:outputText value="RUC: " />
+								</p:column>
+								<p:column>
+									<p:autoComplete  scrollHeight="500" styleClass="ui-autocompV" value="#{documentoCompraBean.documentoCompraNew.proveedor}" converter="#{documentoCompraBean.conversorProveedor}" completeMethod="#{documentoCompraBean.completeProveedor}"  
+						                  var="cli" itemLabel="#{cli.ruc}" itemValue="#{cli}" forceSelection="true" style="margin:5px;" >
+						            	<p:column width="400px">
+						                	<h:outputLabel value="#{cli.ruc}" />
+						                </p:column>
+						                <p:column width="400px">
+						                	<h:outputLabel value="#{cli.razonSocial}" /> 
+						                </p:column> 
+						                <p:ajax event="change" listener="#{documentoCompraBean.onChangeProveedor}" update=":form:tabView:pnl" />						                						              
+						            </p:autoComplete>
+								</p:column>
+								
+								<p:column>
+									<h:outputText style="margin-left:20px" value="Razón Social: " />
+								</p:column>
+								<p:column>
+									<p:inputText id="txt_nombre" style="width:500px;" label="" value="#{documentoCompraBean.documentoCompraNew.razonSocial}"  /> 
+								</p:column>
+
+							</p:row>
+							
+							<p:row> 
+								<p:column>
+									<h:outputText style="margin-left:20px" value="GLOSA: " />
+								</p:column>
+								<p:column>
+									<p:inputText value="#{documentoCompraBean.documentoCompraNew.glosa}" style="text-transform: uppercase; width: 60%" />
+								</p:column>
+								
+								<p:column>
+									<h:outputText style="margin-left:20px" value="Fecha Venc.: " />
+								</p:column>
+								<p:column>
+									<p:datePicker value="#{documentoCompraBean.documentoCompraNew.fechaVencimiento}"  />
+								</p:column>
+							</p:row>
+					
+							
+						</h:panelGrid>
+						<p:commandButton value="Guardar" actionListener="#{documentoCompraBean.validarFormularioDocumentoCompra()}" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();" styleClass="mt-3 ui-button-outlined block"  style="margin-left:10px" icon="pi pi-save"  />
+						<p:commandButton value="Cancelar" oncomplete="PF('cancelarDocumento').show()"   style="margin-left:10px" icon="pi pi-times"  />
+								
+					</p:panel>
+				</h:panelGrid>
+				
+				<h:panelGrid id="gridMontos" style="width:25%;float:right;" columns="1" >	
+					<p:panel  header="Montos" toggleable="true" toggleSpeed="500" widgetVar="panelMontos" >
+						<h:panelGrid id="pnlMontos" columns="3" styleClass="companyHeaderGrid">
+						
+							<h:outputText value="No Gravado:" />
+							<h:outputText value="S/"/>
+            				<h:outputText value="#{documentoCompraBean.documentoCompraNew.montoNoGravado}" />
+						
+							<h:outputText value="Sub-Total:" />
+							<h:outputText value="S/"/>
+            				<h:outputText value="#{documentoCompraBean.documentoCompraNew.subTotal}" />
+
+							<h:outputText value="IGV:" />
+							<h:outputText value="S/"/>
+            				<h:outputText value="#{documentoCompraBean.documentoCompraNew.igv}" />
+
+							
+							<h:outputText value="Importe Total:" style="margin-right:20px;font-weight: bolder" />
+							<h:outputText value="S/" style="font-weight: bolder"/>
+							<h:outputText value="#{documentoCompraBean.documentoCompraNew.total}" style="font-weight: bolder" />
+							
+						</h:panelGrid>
+					</p:panel>
+	
+				</h:panelGrid>
+				
+				<h:panelGrid  style="width:100%;float:left">
+					
+					<p:dataTable var="detalle" id="idTableDetalleDocVenta" value="#{documentoCompraBean.lstDetalleDocumentoCompraNew}" widgetVar="detalleTable" rowIndexVar="row" paginator="true" rows="15" size="small"
+					emptyMessage="No se encontraron detalles de documento de venta." editable="true"  editMode="cell" paginatorPosition="bottom" rowKey="#{detalle.id}"  selectionMode="single" selection="#{documentoCompraBean.detalleDocumentoCompraSelected}"> 
+			
+						
+						<f:facet name="header">
+							<div class="p-d-flex p-ai-center p-jc-between">
+								<span>Lista de Detalles de Compra</span>
+							</div>
+						</f:facet>   
+						
+						<p:column style="width:42px;text-align: left">
+							<f:facet name="header"> 
+								
+								<p:commandButton icon="pi pi-plus" actionListener="#{documentoCompraBean.agregarDetalle}" update=":form:tabView:idTableDetalleDocVenta" styleClass="rounded-button ui-button-success" />
+								
+							</f:facet>
+						</p:column>
+												
+				        <p:column headerText="Nro"  width="25px" filterMatchMode="contains">
+							#{row +1}
+						</p:column>
+						
+						<p:column headerText="Descripción" filterMatchMode="contains" style="width:500px">
+							<p:cellEditor>
+			                    <f:facet name="output">
+			                        <h:outputText value="#{detalle.descripcion}"/>
+			                    </f:facet>
+			                    <f:facet name="input">
+			                        <p:inputText value="#{detalle.descripcion}" style="width:90%" />
+			                    </f:facet>	
+			                </p:cellEditor>
+						</p:column>
+						
+						<p:column headerText="Cantidad" filterMatchMode="contains">
+							
+							<p:cellEditor>
+			                    <f:facet name="output">
+			                        <h:outputText value="#{detalle.cantidad}">
+			                            <f:convertNumber type="currency" currencySymbol=""/>
+			                        </h:outputText>
+			                    </f:facet>
+			                    <f:facet name="input">
+			                        <p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{detalle.cantidad}" style="width:90%" label="Price" symbol="" > 
+			                        	<p:ajax listener="#{documentoCompraBean.calcularTotales()}" update=":form:tabView:idTableDetalleDocVenta :form:tabView:gridMontos"  onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();"/>
+			                    	</p:inputNumber> 
+			                    </f:facet>	
+			                </p:cellEditor>
+						</p:column>
+						
+						<p:column headerText="Valor Unitario" filterMatchMode="contains" style="text-align:center"  >
+							<h:outputText value="#{detalle.valorUnitario}">
+	                            <f:convertNumber type="currency" currencySymbol=""/>
+	                        </h:outputText>
+						</p:column>
+						
+						<p:column headerText="Precio Unitario" filterMatchMode="contains" style="text-align:center"  >
+							<p:cellEditor>
+			                    <f:facet name="output">
+			                    	S/
+			                        <h:outputText value="#{detalle.precioUnitario}">
+			                            <f:convertNumber type="currency" currencySymbol=""/>
+			                        </h:outputText>
+			                    </f:facet>
+			                    <f:facet name="input">
+			                        <p:inputNumber decimalSeparator="." thousandSeparator=","  value="#{detalle.precioUnitario}" style="width:90%" label="Price" symbol="" minValue="0"> 
+			                        	<p:ajax listener="#{documentoCompraBean.calcularTotales()}" update=":form:tabView:idTableDetalleDocVenta :form:tabView:gridMontos"  onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();"/>
+			                    	</p:inputNumber> 
+			                    </f:facet>	
+			                </p:cellEditor>
+						</p:column>
+						
+						<p:column headerText="Total" filterMatchMode="contains">
+							<h:outputText value="#{detalle.total}"/>
+						</p:column>
+						
+						<p:column headerText="Tipo Operación" filterMatchMode="contains" style="width:500px">
+							<p:cellEditor>
+			                    <f:facet name="output">
+			                        <h:outputText value="#{detalle.tipoOperacion}"/>
+			                    </f:facet>
+			                    <f:facet name="input">
+			                        <p:selectOneMenu value="#{detalle.tipoOperacion}">
+										<f:selectItem itemLabel="GRAVADA" itemValue="GRAVADA"/>
+										<f:selectItem itemLabel="NO GRAVADA" itemValue="NO GRAVADA"/>
+										<p:ajax listener="#{documentoCompraBean.calcularTotales()}" update=":form:tabView:idTableListDoc :form:tabView:gridMontos" onstart="PF('blockUIWidgetGeneral').block();" oncomplete="PF('blockUIWidgetGeneral').unblock();" />
+									</p:selectOneMenu>
+			                    </f:facet>	
+			                </p:cellEditor>
+						</p:column>
+						
+						<p:column width="10%" filterMatchMode="contains">
+							<p:commandButton   icon="pi pi-trash" styleClass="rounded-button ui-button-danger" action="#{documentoCompraBean.eliminarDetalleVenta(row)}" 
+							update=":form:tabView:idTableDetalleDocVenta :form:tabView:gridMontos :form:tabView:pnl"/>
+						</p:column>
+				
+					</p:dataTable>
+				</h:panelGrid>
+				
+			</p:tab>
+		</p:tabView>
+		
+	</h:form>
+	
+	<p:dialog height="670px" modal="true" dynamic="true" closeOnEscape="true" id="dialogDocumentoCompra" header="DOCUMENTO DE VENTA" widgetVar="dialogDocumentoCompra" resizable="false" closable="true"
+		appendTo="@(body)" style="background-color:green;" width="80%" >
+		<h:form id="formDocumentoCompraDialog">
+
+			<h:panelGrid width="100%" columns="2" styleClass="companyHeaderGrid"> 
+			
+				<p:graphicImage  value="#{navegacionBean.rutaLogo}"  library="demo" style="width:150px"/>	
+
+	        	<h:panelGrid columns="1" style="float:right" >	
+	        		<h:panelGrid columns="1" >	
+	        			<h:outputText value="#{documentoCompraBean.documentoCompraSelected.tipoDocumento.abreviatura eq 'B'?'BOLETA': documentoCompraBean.documentoCompraSelected.tipoDocumento.abreviatura eq 'F'?'FACTURA': documentoCompraBean.documentoCompraSelected.tipoDocumento.abreviatura eq 'C'?'NOTA DE CRÉDITO': 'NOTA DE DÉBITO'} N° #{documentoCompraBean.documentoCompraSelected.serie}-#{documentoCompraBean.documentoCompraSelected.numero}" style="width : 100px;color:#337CFF;font-size: 20px;"/>				
+					</h:panelGrid>
+					<h:panelGrid columns="2" >	
+						<h:outputText value="Fecha Emisión:" style="float:right"/>
+		        		<h:outputText value="#{documentoCompraBean.documentoCompraSelected.fechaEmision}" style="float:right" > 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputText>
+					</h:panelGrid>
+					
+				</h:panelGrid>
+			</h:panelGrid>
+			
+			<h:panelGrid columns="2" styleClass="companyHeaderGrid">
+	
+				<h:outputText value="Ruc:" />
+	        	<h:outputText value="#{documentoCompraBean.documentoCompraSelected.ruc}" />
+				
+				<h:outputText value="Cliente:" />
+	        	<h:outputText value="#{documentoCompraBean.documentoCompraSelected.razonSocial}" />
+	
+	        	<h:outputText value="GLOSA: " />
+	        	<h:outputText value="#{documentoCompraBean.documentoCompraSelected.glosa}"  />
+	        	
+	        	
+		        
+		        <h:outputText value="Documento Referencia:" rendered="#{documentoCompraBean.documentoCompraSelected.documentoCompraRef ne null}"/>
+		        <p:outputLabel value="#{documentoCompraBean.documentoCompraSelected.documentoCompraRef.serie}-#{documentoCompraBean.documentoCompraSelected.documentoCompraRef.numero}" rendered="#{documentoCompraBean.documentoCompraSelected.documentoCompraRef ne null}"/>
+	
+			</h:panelGrid>   
+				
+			<h:panelGrid>
+		
+				<p:dataTable var="detalle" id="idTableDetalleDocumento" value="#{documentoCompraBean.lstDetalleDocumentoCompraSelected}"  rowIndexVar="row" paginator="true" rows="15" size="small"
+				emptyMessage="No se encontraron detalles de documento de venta." style="width:100%" paginatorPosition="bottom" rowKey="#{detalle.id}"  selectionMode="single" selection="#{documentoCompraBean.detalleDocumentoCompraSelected}">
+	
+					<p:column headerText="Descripción" filterMatchMode="contains" style="width:500px">
+                        <h:outputText value="#{detalle.descripcion}"/>
+					</p:column>
+					
+					<p:column headerText="Cantidad" filterMatchMode="contains">
+                        <h:outputText value="#{detalle.cantidad}"/>
+					</p:column>
+					
+					<p:column headerText="Valor Unitario" filterMatchMode="contains" style="text-align:center"  >
+						<h:outputText value="#{detalle.valorUnitario}">
+                            <f:convertNumber type="currency" currencySymbol=""/>
+                        </h:outputText>
+					</p:column>
+					
+					<p:column headerText="Precio Unitario" filterMatchMode="contains" style="text-align:center"  >
+						<h:outputText value="#{detalle.precioUnitario}">
+		                	<f:convertNumber type="currency" currencySymbol=""/>
+		                </h:outputText>
+					</p:column>
+					
+					<p:column headerText="Total" filterMatchMode="contains">
+						<h:outputText value="#{detalle.total}"/>
+					</p:column>
+					
+					<p:column headerText="Tipo Operación" filterMatchMode="contains" style="width:500px">
+						<h:outputText value="#{detalle.tipoOperacion}"/>
+					</p:column>
+				</p:dataTable>
+	
+			</h:panelGrid>
+			
+			<h:panelGrid style="width:50%;float:left;" columns="1" >	
+				<h:panelGrid  columns="2" styleClass="companyHeaderGrid">
+				
+					<h:outputText value="Son:" />
+	         		<h:outputText value="#{documentoCompraBean.montoLetra}" />
+	
+				</h:panelGrid>
+	
+			</h:panelGrid>
+				
+			<h:panelGrid style="width:50%;float:right;" columns="1" >	
+				<h:panelGrid style="float:right"  columns="3" styleClass="companyHeaderGrid">
+				
+					<h:outputText value="Sub-Total:" />
+					<h:outputText value="S/" />	         		
+	         		<h:outputText value="#{documentoCompraBean.documentoCompraSelected.subTotal}"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+				
+					<h:outputText value="Igv:" />
+					<h:outputText value="S/" />		
+	         		<h:outputText value="#{documentoCompraBean.documentoCompraSelected.igv}"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+	
+					<h:outputText value="Total:" style="color:blue"/>
+					<h:outputText value="S/" style="color:blue"/>	         		
+	         		<h:outputText value="#{documentoCompraBean.documentoCompraSelected.total}" style="color:blue"> 
+						<f:convertNumber type="currency" currencySymbol=""/>
+					</h:outputText>
+	
+				</h:panelGrid>
+			</h:panelGrid>	
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" height="670px"	 dynamic="true" id="identificarDialog" closeOnEscape="true" header="IDENTIFICAR COMPRA" widgetVar="identificarDialog" resizable="false" closable="true"
+		appendTo="@(body)">
+		<h:form id="formIdentificarDialog">	
+			<h:panelGrid columns="2">
+				<h:outputText value="Fecha Operación:"/>
+                <p:datePicker value="#{documentoCompraBean.fechaFilterMov}" style="margin:5px;" readonlyInput="true">
+					<p:ajax update="idTableDetalleMov"/>
+				</p:datePicker>
+			
+                <h:outputText value="Cuenta Bancaria:" />
+                <p:selectOneMenu value="#{documentoCompraBean.cuentaBancariaFilter}" converter="#{movimientoBancarioBean.conversorCuentaBancaria}"  style="width:100%">
+                   	<f:selectItems value="#{movimientoBancarioBean.lstCuentaBancariaAll}" var="cb" itemLabel="#{cb.banco.abreviatura} : #{cb.numero}  (#{cb.moneda eq 'D'?'Dól':'Sol'}) #{cb.sucursal.prenombre}" itemValue="#{cb}"/>
+  						<p:ajax update="idTableDetalleMov" />
+               		</p:selectOneMenu>
+                 
+                 
+                 
+                 <p:commandButton value="GUARDAR" icon="pi pi-save" actionListener="#{documentoCompraBean.saveProveedor}" update=":form:tabView:pnl" />
+			</h:panelGrid>
+			 
+			
+			<p:dataTable var="detalle" id="idTableDetalleMov" value="#{documentoCompraBean.lstDetalleMovimientoBancLazy}" widgetVar="detalleTable" rowIndexVar="row" paginator="true" rows="25" size="small"
+					emptyMessage="No se encontraron detalles." editable="true" editMode="cell" paginatorPosition="bottom" rowKey="#{detalle.id}" 
+					selection="#{documentoCompraBean.detalleMovimientoSelected}" selectionMode="single" style="width: 120%;" rowStyleClass="#{detalle.imagen ne null? 'old' : null}">
+			
+						
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>LISTA DE MOVIMIENTOS BANCARIOS</span>
+						</div>
+					</f:facet>   
+											
+			        <p:column headerText="Nro"  width="25px" filterMatchMode="contains">
+						#{row +1}
+					</p:column>
+					
+					<p:column headerText="Fecha Operación" filterMatchMode="contains" sortBy="#{detalle.fechaOperacion}" >
+						<h:outputText value="#{detalle.fechaOperacion}"> 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Fecha Proceso" filterMatchMode="contains" >
+						<h:outputText value="#{detalle.fechaProceso}" > 
+		        			<f:convertDateTime pattern="dd/MM/yyyy" />
+		        		</h:outputText>
+					</p:column>
+					
+					<p:column headerText="Hora" filterMatchMode="contains" >
+						<h:outputText value="#{detalle.hora}" />
+					</p:column>
+					
+					<p:column headerText="Nro. Operación" filterMatchMode="contains" >
+						<h:outputText value="#{detalle.numeroOperacion}" />
+					</p:column>
+					
+					<p:column headerText="Descripcion / Referencia" filterMatchMode="contains" width="20%" >
+						<h:outputText value="#{detalle.descripcion}" />
+					</p:column>
+					
+					<p:column headerText="Tipo Movimiento" filterMatchMode="contains" >
+                  		<h:outputText value="#{detalle.tipoMovimiento eq null ? '[-Ninguno-]': detalle.tipoMovimiento.nombre}" />
+					</p:column>
+					
+					<p:column headerText="Cargo" filterMatchMode="contains">
+						<h:outputText value="#{detalle.importe}" rendered="#{detalle.importe lt 0}" />
+					</p:column>
+					
+					<p:column headerText="Abono" filterMatchMode="contains">
+						<h:outputText value="#{detalle.importe}" rendered="#{detalle.importe gt 0}" />
+					</p:column>
+					
+					<p:column headerText="Observacion" filterMatchMode="contains" style="width:500px">
+		            	<h:outputText value="#{detalle.observacion}"/>
+					</p:column>
+					
+					<p:column headerText="PROY-MZ-LT" filterMatchMode="contains">
+						<h:outputText value="#{detalle.lote.project.name} - #{detalle.lote.manzana.name} - #{detalle.lote.numberLote}" />
+					</p:column>
+							
+				</p:dataTable>
+			
+		</h:form>
+	</p:dialog>
+	
+	<p:dialog modal="true" dynamic="true" closeOnEscape="true" header="NUEVO PROVEEDOR" widgetVar="proveedorDialog" resizable="false" closable="true"
+		appendTo="@(body)">
+		<h:form id="formProveedorDialog">	
+			<h:panelGrid columns="2">
+                 <h:outputText value="Razon social:" />
+                 <p:inputText value="#{documentoCompraBean.proveedorMant.razonSocial}" />
+                 
+                 <h:outputText value="RUC:"/>
+                 <p:inputText value="#{documentoCompraBean.proveedorMant.ruc}" />
+                 
+                 <p:commandButton value="GUARDAR" icon="pi pi-save" actionListener="#{documentoCompraBean.saveProveedor}" update=":form:tabView:pnl" />
+			</h:panelGrid>
+			
+		</h:form>
+	</p:dialog>
+	
+	
+	<pe:blockUI widgetVar="blockUIWidgetGeneral">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    
+    
+    <pe:blockUI target="saveDocumento" widgetVar="blockUIWidgetDocumento">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+	<p:confirmDialog id="saveDocumento" message="¿Está seguro de guardar el documento de Compra?" header="Confirmación" severity="alert" widgetVar="saveDocumento" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetDocumento').block();" oncomplete="PF('blockUIWidgetDocumento').unblock();PF('saveDocumento').hide()"  action="#{documentoCompraBean.saveDocumentoCompra()}" 
+            	update=":form:tabView:idTableListDoc :form:tabView:idTableDetalleDocVenta :form:tabView:gridMontos :form:tabView:pnl :form:tabView:idTipoComprobante :form:tabView:gridNuevoDoc"/>
+            <p:commandButton value="NO" oncomplete="PF('saveDocumento').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    
+    
+    
+    <pe:blockUI target="anulaDocumento" widgetVar="blockUIWidgetAnularDoc">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="anulaDocumento" message="¿Está seguro de anular el documento de Compra?" header="Confirmación" severity="alert" widgetVar="anulaDocumento" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetAnularDoc').block();" oncomplete="PF('blockUIWidgetAnularDoc').unblock();PF('anulaDocumento').hide()"  action="#{documentoCompraBean.anularDocumentoCompra}" update=":form:tabView:idTableListDoc"/>
+            <p:commandButton value="NO" oncomplete="PF('anulaDocumento').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+	
+</ui:composition>
