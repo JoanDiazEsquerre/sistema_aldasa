@@ -57,7 +57,7 @@
 				<p:dataTable var="com" id="idTableComisiones" value="#{comisionesBean.lstMetaSupervisorLazy}" widgetVar="loteTable" rowIndexVar="row" paginator="true" rows="15" style="width:100%"
 					size="small" emptyMessage="No se encontraron comisiones." paginatorPosition="bottom" rowKey="#{com.id}" selection="#{comisionesBean.metaSupervisorSelected}" selectionMode="single">
 					
-					<p:ajax event="rowSelect" update="dialogSupervisorComision" listener="#{comisionesBean.listarComisiones}" onstart="PF('blockUIWidget').block();" oncomplete="PF('comisionSupervisorDialog').show();PF('blockUIWidget').unblock()" />
+					<p:ajax event="rowSelect" update="dialogSupervisorComision" listener="#{comisionesBean.listarComisiones}" onstart="PF('blockUIWidget').block();" oncomplete="PF('blockUIWidget').unblock();PF('comisionSupervisorDialog').show();" />
 					
 					<p:column width="25px">
 		                      #{row +1}

@@ -112,7 +112,7 @@
 										<p:menuitem value="Clientes" ajax="false" icon="pi pi-sitemap" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoClientePage()}" rendered="#{navegacionBean.subMenuCliente}" />
 										<p:menuitem value="Config. Comisión" icon="pi pi-dollar" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoComisionPage()}" rendered="#{navegacionBean.subMenuComision}" />
 										<p:menuitem value="Voucher" icon="pi pi-file" ajax="false" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoVoucherPage()}" rendered="#{navegacionBean.subMenuVoucher}" />
-										<p:menuitem value="Cambiar Contraseña" ajax="false" icon="pi pi-lock" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoPasswordchangePage()}" rendered="#{navegacionBean.subMenuCambiarContrasenia}" />
+<!-- 										<p:menuitem value="Cambiar Contraseña" ajax="false" icon="pi pi-lock" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoPasswordchangePage()}" rendered="#{navegacionBean.subMenuCambiarContrasenia}" /> -->
 										<!--<p:menuitem value="Cuenta Bancaria" ajax="false" icon="pi pi-wallet" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoCuentaBancariaPage()}" rendered="#{navegacionBean.subMenuCuentaBancaria}" /> -->
 									</p:submenu>
 
@@ -133,7 +133,8 @@
 								<p:splitButton styleClass="hide-on-mobile" value="#{navegacionBean.usuarioLogin.person.surnames} #{navegacionBean.usuarioLogin.person.names}" icon="pi pi-user">
 									<p:menuitem value="#{navegacionBean.usuarioLogin.profile.name}" />
 									<p:separator />
-									<p:menuitem value="Cambiar Contraseña" icon="pi pi-key" />
+									<p:menuitem value="Cambiar Contraseña" ajax="false" icon="pi pi-lock" update=":contenedor" actionListener="#{navegacionBean.getMantenimientoPasswordchangePage()}" rendered="#{navegacionBean.usuarioLogin.username ne 'asistencia'}" />
+									
 								</p:splitButton>
 
 								<a href="#{request.contextPath}/logout" title="CERRAR SESIÓN"

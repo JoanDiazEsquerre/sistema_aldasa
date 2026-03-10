@@ -49,15 +49,16 @@ public class DetalleDocumentoGeneradoServiceImpl implements DetalleDocumentoGene
 	}
 
 	@Override
-	public DetalleDocumentoGenerado findByContratoAndEstado(Contrato numero, boolean lstEstado) {
-		// TODO Auto-generated method stub
-		return detalleCartaNotarialRepository.findByContratoAndEstado(numero, lstEstado);
-	}
-
-	@Override
 	public List<DetalleDocumentoGenerado> findByDocumentoGenerado(DocumentoGenerado documentoGenerado) {
 		// TODO Auto-generated method stub
 		return detalleCartaNotarialRepository.findByDocumentoGenerado(documentoGenerado);
+	}
+
+	@Override
+	public List<DetalleDocumentoGenerado> findByContratoAndEstadoAndDocumentoGeneradoTipoAndDocumentoGeneradoEstadoIn(
+			Contrato contrato, boolean estado, char tipo, List<String> lstEstadosDocGen) {
+		// TODO Auto-generated method stub
+		return detalleCartaNotarialRepository.findByContratoAndEstadoAndDocumentoGeneradoTipoAndDocumentoGeneradoEstadoIn(contrato, estado, tipo, lstEstadosDocGen);
 	}
 
 

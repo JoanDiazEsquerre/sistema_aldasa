@@ -52,6 +52,7 @@ import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.Units;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -216,7 +217,7 @@ public class ContratoBean extends BaseBean implements Serializable{
 	private List<ObservacionContrato> lstObservacionContrato = new ArrayList<>();
 	private List<Usuario> lstUsuarioCobranza;
 	private List<Cuota> lstCuotaVista = new ArrayList<>();
-	private List<Project> lstProject, lstProyectosCambio, lstProyectoGerencial;
+	private List<Project> lstProject, lstProyectosCambio, lstProyectoGerencial, lstProyectoLoteLibre = new ArrayList<>();
 	private List<Imagen> lstImagenVoucher;
 	private List<ObservacionContrato> lstObsContrato = new ArrayList<>();
 	private List<ContratoArchivo> lstContratoArchivoSelected;
@@ -229,14 +230,14 @@ public class ContratoBean extends BaseBean implements Serializable{
 	private Lote loteSelected, loteCambio;
 	private Contrato contratoSelected;
 	private ObservacionContrato obsSelected;
-	private Project projectFilter, projectFilterLote, proyectoCambio, proyectoGerencial;
+	private Project projectFilter, projectFilterLote, proyectoCambio, proyectoGerencial, proyectoLoteLibre;
 	private ContratoArchivo archivoSelected;
 	private Manzana manzanaCambio;
 	private Person busquedaPersona;
 	private Imagen imagenSelected;
 
 	
-	private StreamedContent fileDes, fileDesVoucher, fileResumen, fileDesImagenes;
+	private StreamedContent fileDes, fileDesVoucher, fileResumen, fileDesImagenes, fileRepLotesLibres;
 	private String nombreArchivo = "Contrato.docx";
 	private String nombreArchivoImagen = "Imagenes.docx";
 	private String nombreArchivoReporte = "Reporte Contratos.xlsx";
@@ -253,11 +254,12 @@ public class ContratoBean extends BaseBean implements Serializable{
 	private int nroCuotas, totalCuotaEspecial, year, month, totalTerminados, totalDisponibles, totalAlDia, totalAtrasados3a4, totalAtrasados5a6, totalAtrasados7aMas, totalResueltos;
 	private Integer hastaCuotaEspecial;
 	private String estado, nombreArchivoUpload, montoLetra;
-	private boolean cuotaEspecial= false, cuotaEspecialFilter=false, compromisoPago=false;
-	private String compromisoPagoFilter;
+	private boolean cuotaEspecial= false, cuotaEspecialFilter=false, compromisoPago=false, habilitarCambioDescuento = true;
+	private String compromisoPagoFilter, tipoReporte;
 	private int cantidadLotes=0;
 	private double porcTerminado, porcDisponible, porcAlDia, porc3a4, porc5a6, porc7aMas, porcResuelto; 
 	private int totalLotes = 0;
+	
 	
 	private NumeroALetra numeroAletra = new NumeroALetra();
 	
@@ -281,6 +283,7 @@ public class ContratoBean extends BaseBean implements Serializable{
 	
 	@PostConstruct
 	public void init() {
+		tipoReporte = "R1";
 		lstProyectosCambio = projectService.findByStatusOrderByNameAsc(true);
 		lstProyectoGerencial = projectService.findByStatusOrderByNameAsc(true);
 //		proyectoGerencial = lstProyectoGerencial.get(0);
@@ -300,6 +303,37 @@ public class ContratoBean extends BaseBean implements Serializable{
 		month = 0;
 		year = 0;
 	}
+	
+	public void eliminarProyectoReporteLotesLibres(int row) {
+		
+		lstProyectoLoteLibre.remove(row);
+		addInfoMessage("Eliminado correctamente.");
+	
+	}
+	
+	public void agregarProyectoReporteLotesLibres() {
+		
+		if(proyectoLoteLibre!= null) {
+		
+			if(lstProyectoLoteLibre.isEmpty()) {
+				lstProyectoLoteLibre.add(proyectoLoteLibre);
+				addInfoMessage("Se añadio correctamente.");
+			}else {
+				for(Project p : lstProyectoLoteLibre) {
+					if(p.getId().equals(proyectoLoteLibre.getId())) {
+						addErrorMessage("Ya se agregó el proyecto."); 
+						return;
+					}
+				}
+				
+				lstProyectoLoteLibre.add(proyectoLoteLibre);
+				addInfoMessage("Se añadio correctamente.");
+			}
+		}
+	
+	}
+	
+	
 	
 	public void cambioIncluirCorreoArchivo(ContratoArchivo c) {
 		contratoArchivoService.save(c);
@@ -1254,6 +1288,116 @@ public class ContratoBean extends BaseBean implements Serializable{
 
 	}
 	
+	public void procesarExcelRepLotesLibres() {
+		String nombreArchivo = "Reporte Lotes Libres.xlsx";
+		PrimeFaces.current().executeScript("PF('blockUIWidgetGeneral').show();"); 
+		
+		XSSFWorkbook workbook = new XSSFWorkbook();
+		XSSFSheet sheet = workbook.createSheet("Observacion Contrato");
+
+		CellStyle styleBorder = UtilXls.styleCell(workbook, 'B',-1,-1,-1);
+		CellStyle styleTitulo = UtilXls.styleCell(workbook, 'A',-1,-1,-1);
+		
+		Row rowSubTitulo = sheet.createRow(0);
+		Row rowSubTitulo2 = sheet.createRow(1);
+		Cell cellSub1 = null;
+		Cell cellSub2 = null;
+		
+		int indexCabeceraNivel1 = 0;
+		for(Project p : lstProyectoLoteLibre) {
+			cellSub1 = rowSubTitulo.createCell(indexCabeceraNivel1);cellSub1.setCellValue(p.getName());cellSub1.setCellStyle(styleTitulo);
+			
+			cellSub2 = rowSubTitulo2.createCell(indexCabeceraNivel1);cellSub2.setCellValue("MZ-LT");cellSub2.setCellStyle(styleTitulo);
+			cellSub2 = rowSubTitulo2.createCell(indexCabeceraNivel1+1);cellSub2.setCellValue("ÁREA");cellSub2.setCellStyle(styleTitulo);
+			cellSub2 = rowSubTitulo2.createCell(indexCabeceraNivel1+2);cellSub2.setCellValue("ESQUINA");cellSub2.setCellStyle(styleTitulo);
+			
+			
+			
+			indexCabeceraNivel1 = indexCabeceraNivel1 +3;
+			
+			sheet.addMergedRegion(new CellRangeAddress(0, 0, indexCabeceraNivel1-3, indexCabeceraNivel1-1)); 
+		}
+		
+		
+		
+		
+		int index = -1;
+
+		if (!lstProyectoLoteLibre.isEmpty()) {
+		    for (Project p : lstProyectoLoteLibre) {
+
+		        int indexFila = 2; // 🔹 reinicia la fila para cada proyecto
+
+		        List<Lote> lstLotesLibres = loteService.findByProjectOrderByManzanaNameAscNumberLoteAsc(p); 
+
+		        if (!lstLotesLibres.isEmpty()) {
+		            for (Lote lt : lstLotesLibres) {
+
+		                Contrato contActivo = contratoService.findByLoteAndEstado(lt, EstadoContrato.ACTIVO.getName());
+
+		                Contrato contTerminado = contratoService.findByLoteAndEstado(lt, EstadoContrato.TERMINADO.getName());
+
+		                if (contActivo == null && contTerminado == null) {
+
+		                    Row row = sheet.getRow(indexFila);
+		                    if (row == null) {
+		                        row = sheet.createRow(indexFila);
+		                    }
+
+		                    Cell cell = row.createCell(index + 1);
+		                    cell.setCellValue(lt.getManzana().getName() + "-" + lt.getNumberLote());cell.setCellStyle(styleBorder);
+
+		                    cell = row.createCell(index + 2);
+		                    cell.setCellValue(lt.getArea() == null ? "" : lt.getArea() + "");cell.setCellStyle(styleBorder);
+
+		                    cell = row.createCell(index + 3);
+		                    cell.setCellValue(lt.isEsquina() ? "SI": "");cell.setCellStyle(styleBorder);
+
+		                    indexFila++;
+		                }
+		            }
+		        }
+
+		        index = index + 3;
+		    }
+		}
+
+
+
+		
+		
+		for (int j = 0; j <= indexCabeceraNivel1; j++) {
+			sheet.autoSizeColumn(j);
+			
+		}
+		try {
+			ServletContext scontext = (ServletContext) FacesContext.getCurrentInstance().getExternalContext()
+					.getContext();
+			String filePath = scontext.getRealPath("/WEB-INF/fileAttachments/" + nombreArchivo);
+			File file = new File(filePath);
+			FileOutputStream out = new FileOutputStream(file);
+			workbook.write(out);
+			out.close();
+			fileRepLotesLibres = DefaultStreamedContent.builder().name(nombreArchivo).contentType("aplication/xls")
+					.stream(() -> FacesContext.getCurrentInstance().getExternalContext()
+							.getResourceAsStream("/WEB-INF/fileAttachments/" + nombreArchivo))
+					.build();
+			
+			PrimeFaces.current().executeScript("PF('blockUIWidgetGeneral').hide();"); 
+
+
+		} catch (FileNotFoundException e) {
+			PrimeFaces.current().executeScript("PF('blockUIWidgetGeneral').hide();"); 
+
+			e.printStackTrace();
+		} catch (IOException e) {
+			PrimeFaces.current().executeScript("PF('blockUIWidgetGeneral').hide();"); 
+
+			e.printStackTrace();
+		}
+
+	}
+	
 	public void procesarResumenContrato() {
 		
 		XSSFWorkbook workbook = new XSSFWorkbook();
@@ -1588,30 +1732,43 @@ public class ContratoBean extends BaseBean implements Serializable{
 		cellSub1 = rowSubTitulo.createCell(2);cellSub1.setCellValue("LOTE");cellSub1.setCellStyle(styleTitulo);
 		cellSub1 = rowSubTitulo.createCell(3);cellSub1.setCellValue("CLIENTE");cellSub1.setCellStyle(styleTitulo);
 		cellSub1 = rowSubTitulo.createCell(4);cellSub1.setCellValue("DNI");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(5);cellSub1.setCellValue("FECHA PRIMERO CUOTA");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(6);cellSub1.setCellValue("FECHA PROX CUOTA");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(7);cellSub1.setCellValue("IMPORTE PROX CUOTA");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue("CUOTAS PROGRAMADAS");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue("MESES TRANSCURRIDOS");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue("CUOTAS PAGADAS");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue("CUOTAS ATRADASAS");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue("MONTO CUOTAS PAGADAS");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue("MONTO CUOTAS ATRASADAS");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue("SALDO PENDIENTE");cellSub1.setCellStyle(styleTitulo); 
-		cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue("ASESOR COBRANZA");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(16);cellSub1.setCellValue("FIRMA");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(17);cellSub1.setCellValue("MINUTA LEGALIZADA");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(18);cellSub1.setCellValue("MINUTA AUTORIZADA");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(19);cellSub1.setCellValue("ESCRITURA");cellSub1.setCellStyle(styleTitulo);
-		cellSub1 = rowSubTitulo.createCell(20);cellSub1.setCellValue("INDEPENDIZACION");cellSub1.setCellStyle(styleTitulo);
+		
+		cellSub1 = rowSubTitulo.createCell(5);cellSub1.setCellValue("TIPO VENTA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(6);cellSub1.setCellValue("FECHA VENTA");cellSub1.setCellStyle(styleTitulo);
+		
+		
+		cellSub1 = rowSubTitulo.createCell(7);cellSub1.setCellValue("FECHA PRIMERO CUOTA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue("FECHA PROX CUOTA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue("IMPORTE PROX CUOTA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue("CUOTAS PROGRAMADAS");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue("MESES TRANSCURRIDOS");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue("CUOTAS PAGADAS");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue("CUOTAS ATRADASAS");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue("MONTO CUOTAS PAGADAS");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue("MONTO CUOTAS ATRASADAS");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(16);cellSub1.setCellValue("SALDO PENDIENTE");cellSub1.setCellStyle(styleTitulo); 
+		cellSub1 = rowSubTitulo.createCell(17);cellSub1.setCellValue("ASESOR COBRANZA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(18);cellSub1.setCellValue("FIRMA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(19);cellSub1.setCellValue("MINUTA LEGALIZADA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(20);cellSub1.setCellValue("MINUTA AUTORIZADA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(21);cellSub1.setCellValue("ESCRITURA");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(22);cellSub1.setCellValue("INDEPENDIZACION");cellSub1.setCellStyle(styleTitulo);
+		cellSub1 = rowSubTitulo.createCell(22);cellSub1.setCellValue("I.P");cellSub1.setCellStyle(styleTitulo);
 
-		List<Contrato> lstContratos = contratoService.findByEstadoAndLoteProjectSucursalAndTipoPagoAndCancelacionTotal(EstadoContrato.ACTIVO.getName(), navegacionBean.getSucursalLogin(), "Crédito", false); 
+		
+		List<Contrato> lstContratos = null; 
+		if(projectFilter == null) {
+			lstContratos = contratoService.findByEstadoAndLoteProjectSucursal(estado, navegacionBean.getSucursalLogin()); 
+		}else {
+			lstContratos = contratoService.findByEstadoAndLoteProjectSucursalAndLoteProject(estado, navegacionBean.getSucursalLogin(), projectFilter); 
+		}
 		
 		int index = 1;
 		BigDecimal total = BigDecimal.ZERO;
 		
 		if (!lstContratos.isEmpty()){
 			for(Contrato c : lstContratos) {
+				
 				int numCuotasProg = 0;
 				int numCuotasPagadas=0;
 				int numCuotasPendientes=0;
@@ -1623,14 +1780,26 @@ public class ContratoBean extends BaseBean implements Serializable{
 				BigDecimal montoAtrasado = BigDecimal.ZERO;
 				BigDecimal montoPendiente = BigDecimal.ZERO;
 				
-				LocalDate fecha1 = c.getFechaPrimeraCuota().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
-		        LocalDate fecha2 = new Date().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+				LocalDate fecha1 = null;
+		        LocalDate fecha2 = null;
+		        int mesesTranscurridos = 0;
+		        
+		        if(!c.getTipoPago().equals("Contado")) {
+		        	fecha1 = c.getFechaPrimeraCuota().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+			        fecha2 = new Date().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+			        
+			     // Calcula el período entre las dos fechas
+			        Period periodo = Period.between(fecha1, fecha2);
+			        
+			        // Calcula los meses transcurridos
+			        mesesTranscurridos = periodo.getYears() * 12 + periodo.getMonths();	
+		        }else {
+		        	System.out.println("aqui");
+		        }
 
-		        // Calcula el período entre las dos fechas
-		        Period periodo = Period.between(fecha1, fecha2);
+		        
 
-		        // Calcula los meses transcurridos
-		        int mesesTranscurridos = periodo.getYears() * 12 + periodo.getMonths();				
+		       			
 				List<Cuota> lstcuotas = cuotaService.findByContratoAndEstadoOrderById(c, true);
 				List<Cuota> lstcuotasPendientes = new ArrayList<>();
 				List<Cuota> lstcuotasPagadas = new ArrayList<>();
@@ -1678,23 +1847,25 @@ public class ContratoBean extends BaseBean implements Serializable{
 				cellSub1 = rowSubTitulo.createCell(2);cellSub1.setCellValue(c.getLote().getNumberLote());cellSub1.setCellStyle(styleBorder);
 				cellSub1 = rowSubTitulo.createCell(3);cellSub1.setCellValue(c.getPersonVenta().getSurnames()+" "+ c.getPersonVenta().getNames());cellSub1.setCellStyle(styleBorder);
 				cellSub1 = rowSubTitulo.createCell(4);cellSub1.setCellValue(c.getPersonVenta().getDni());cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(5);cellSub1.setCellValue(sdf.format(c.getFechaPrimeraCuota()));cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(6);cellSub1.setCellValue(fechaProxCuota==null?"": sdf.format(fechaProxCuota));cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(7);cellSub1.setCellValue(montoProxCuota+"");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue(numCuotasProg+"");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue(mesesTranscurridos+"");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue(numCuotasPagadas+"");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue(numCuotasAtrasadas+"");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue(montoPagado.doubleValue());cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue(montoAtrasado.doubleValue());cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue(montoPendiente.doubleValue());cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue(c.getUsuarioCobranza() == null? "": c.getUsuarioCobranza().getUsername());cellSub1.setCellStyle(styleBorder);
-					
-				cellSub1 = rowSubTitulo.createCell(16);cellSub1.setCellValue(c.isFirma()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(17);cellSub1.setCellValue(c.isMinutaLegalizada()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(18);cellSub1.setCellValue(c.isMinutaAutorizada()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(19);cellSub1.setCellValue(c.isEscritura()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
-				cellSub1 = rowSubTitulo.createCell(20);cellSub1.setCellValue(c.isIndependizacion()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(5);cellSub1.setCellValue(c.getTipoPago());cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(6);cellSub1.setCellValue(sdf.format(c.getFechaVenta()));cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(7);cellSub1.setCellValue(c.getFechaPrimeraCuota() == null ? "" : sdf.format(c.getFechaPrimeraCuota()));cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue(fechaProxCuota==null?"": sdf.format(fechaProxCuota));cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue(montoProxCuota+"");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue(numCuotasProg+"");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue(mesesTranscurridos+"");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue(numCuotasPagadas+"");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue(numCuotasAtrasadas+"");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue(montoPagado.doubleValue());cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue(montoAtrasado.doubleValue());cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(16);cellSub1.setCellValue(montoPendiente.doubleValue());cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(17);cellSub1.setCellValue(c.getUsuarioCobranza() == null? "": c.getUsuarioCobranza().getUsername());cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(18);cellSub1.setCellValue(c.isFirma()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(19);cellSub1.setCellValue(c.isMinutaLegalizada()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(20);cellSub1.setCellValue(c.isMinutaAutorizada()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(21);cellSub1.setCellValue(c.isEscritura()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(22);cellSub1.setCellValue(c.isIndependizacion()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
+				cellSub1 = rowSubTitulo.createCell(23);cellSub1.setCellValue(c.isInscripcionPredio()?"SI":"NO");cellSub1.setCellStyle(styleBorder);
 
 				index++;
 			}
@@ -1704,7 +1875,7 @@ public class ContratoBean extends BaseBean implements Serializable{
 		cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue(total.doubleValue());cellSub1.setCellStyle(styleBorder);
 		
 		
-		for (int j = 0; j <= 20; j++) {
+		for (int j = 0; j <= 23; j++) {
 			sheet.autoSizeColumn(j);
 			
 		}
@@ -1854,6 +2025,20 @@ public class ContratoBean extends BaseBean implements Serializable{
 		Contrato cambioFirma = contratoService.save(contrato);
 		if(cambioFirma!=null) {
 			addInfoMessage("Se actualizó la independizacion del contrato correctamente.");
+		}else {
+			addErrorMessage("No se pudo actualizar el contrato.");
+		}
+	}
+	
+	public void cambiarIP(Contrato contrato) {
+		if(contrato.isInscripcionPredio()) {
+			contrato.setInscripcionPredio(false);
+		}else {
+			contrato.setInscripcionPredio(true);
+		}
+		Contrato cambioFirma = contratoService.save(contrato);
+		if(cambioFirma!=null) {
+			addInfoMessage("Se actualizó la inscrpcion de predio del contrato correctamente.");
 		}else {
 			addErrorMessage("No se pudo actualizar el contrato.");
 		}
@@ -2074,7 +2259,12 @@ public class ContratoBean extends BaseBean implements Serializable{
 		}
 	}
 	
+	public void modificarCalculoDescuento() {
+		habilitarCambioDescuento = false;
+	}
+	
 	public void verCronogramaPago() {
+		habilitarCambioDescuento = true;
 		
 		lstCuotaVista = cuotaService.findByContratoAndEstadoOrderById(contratoSelected, true);
 		
@@ -3208,6 +3398,7 @@ public class ContratoBean extends BaseBean implements Serializable{
 		contrato.setPersonVenta5(persona5);
 		contrato.setFirma(false);
 		contrato.setPagoIndependizacion(false);
+		contrato.setInscripcionPredio(false);
 		contrato.setCuotaEspecial(cuotaEspecial);
 		contrato.setCompromisoPago("NO");
 		contrato.setFechaVencimientoComp(null); 
@@ -4520,22 +4711,47 @@ public class ContratoBean extends BaseBean implements Serializable{
 	public void setPagoConDescuento(BigDecimal pagoConDescuento) {
 		this.pagoConDescuento = pagoConDescuento;
 	}
-
 	public BigDecimal getPagoSinDescuento() {
 		return pagoSinDescuento;
 	}
-
 	public void setPagoSinDescuento(BigDecimal pagoSinDescuento) {
 		this.pagoSinDescuento = pagoSinDescuento;
 	}
-
 	public BigDecimal getAhorro() {
 		return ahorro;
 	}
-
 	public void setAhorro(BigDecimal ahorro) {
 		this.ahorro = ahorro;
 	}
-
+	public boolean isHabilitarCambioDescuento() {
+		return habilitarCambioDescuento;
+	}
+	public void setHabilitarCambioDescuento(boolean habilitarCambioDescuento) {
+		this.habilitarCambioDescuento = habilitarCambioDescuento;
+	}
+	public String getTipoReporte() {
+		return tipoReporte;
+	}
+	public void setTipoReporte(String tipoReporte) {
+		this.tipoReporte = tipoReporte;
+	}
+	public List<Project> getLstProyectoLoteLibre() {
+		return lstProyectoLoteLibre;
+	}
+	public void setLstProyectoLoteLibre(List<Project> lstProyectoLoteLibre) {
+		this.lstProyectoLoteLibre = lstProyectoLoteLibre;
+	}
+	public Project getProyectoLoteLibre() {
+		return proyectoLoteLibre;
+	}
+	public void setProyectoLoteLibre(Project proyectoLoteLibre) {
+		this.proyectoLoteLibre = proyectoLoteLibre;
+	}
+	public StreamedContent getFileRepLotesLibres() {
+		return fileRepLotesLibres;
+	}
+	public void setFileRepLotesLibres(StreamedContent fileRepLotesLibres) {
+		this.fileRepLotesLibres = fileRepLotesLibres;
+	}
 	
 }

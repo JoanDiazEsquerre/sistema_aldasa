@@ -146,7 +146,7 @@
 		                    <f:selectItem itemLabel="Activo" itemValue="#{true}"/>
 		                    <f:selectItem itemLabel="Inactivo" itemValue="#{false}"/>
 		                </p:selectOneMenu>
-		                    <p:commandButton value="Guardar" actionListener="#{userBean.saveUpdateUser()}" update=":form:idTableUser :formUsuario"/>
+		                    <p:commandButton value="Guardar" action="#{userBean.saveUpdateUser()}" update=":form:idTableUser"/>
 		                    
 		            </h:panelGrid>
 				

@@ -19,6 +19,7 @@ public interface LoteService {
 	Lote save(Lote lote);
 	void delete(Lote lote);
 	List<Lote> findByStatus(String status);
+	List<Lote> findByProjectOrderByManzanaNameAscNumberLoteAsc(Project project);
 	List<Lote> findByStatusAndProjectSucursal(String status, Sucursal sucursal);
 
 	List<Lote> findByProjectAndManzanaAndStatusLikeOrderByManzanaNameAscNumberLoteAsc(Project project, Manzana manzana, String Status);

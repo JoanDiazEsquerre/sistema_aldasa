@@ -99,6 +99,8 @@ public class Lote {
 	@Column(name="realizocontrato")
 	private String realizoContrato;
 	
+	private boolean esquina;
+	
 	private transient double comisionAsesor;
 	private transient double comisionSupervisor;
 	private transient double comisionSubgerente;
@@ -312,6 +314,13 @@ public class Lote {
 	public void setNombreLote(String nombreLote) {
 		this.nombreLote = nombreLote;
 	}
+	public boolean isEsquina() {
+		return esquina;
+	}
+	public void setEsquina(boolean esquina) {
+		this.esquina = esquina;
+	}
+	
 	
 	
 	@Override

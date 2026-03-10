@@ -16,7 +16,7 @@ import com.model.aldasa.entity.Sucursal;
 
 public interface DetalleDocumentoGeneradoRepository extends JpaRepository<DetalleDocumentoGenerado, Integer> {
 
-	DetalleDocumentoGenerado findByContratoAndEstado(Contrato numero, boolean lstEstado);
+	List<DetalleDocumentoGenerado> findByContratoAndEstadoAndDocumentoGeneradoTipoAndDocumentoGeneradoEstadoIn(Contrato contrato, boolean estado, char tipo, List<String> lstEstadosDocGen);
 	
 	List<DetalleDocumentoGenerado> findByDocumentoGenerado(DocumentoGenerado documentoGenerado);
 }

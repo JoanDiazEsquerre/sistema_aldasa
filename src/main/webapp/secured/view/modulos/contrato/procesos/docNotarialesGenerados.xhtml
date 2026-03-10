@@ -331,7 +331,7 @@
 				
 				</p:dataTable>
 				
-				<p:commandButton value="GENERAR DOCUMENTO" id="btnGenerar" actionListener="#{generarCartaBean.validarGeneracion}"  icon="pi pi-file-word" styleClass="ui-button-success"/>
+				<p:commandButton value="GENERAR DOCUMENTO" id="btnGenerar" actionListener="#{generarCartaBean.validarGeneracion}" update="formGenerarDoc"  icon="pi pi-file-word" styleClass="ui-button-success"/>
 			    
 		        <p:commandButton value="LIMPIAR" style="margin: 10px" actionListener="#{generarCartaBean.limpiarListaSeleccionada}" update="idTableGenSelected"/>
 		        
@@ -428,6 +428,8 @@
 			        actualizarComponentes(); // ← Esto actualiza tus componentes
 			    }
 			</h:outputScript>
+			
+			<p:outputLabel value="#{generarCartaBean.mensajeExisteResolucion}" style="white-space: pre-line;"/>
 		
 			<p:remoteCommand name="actualizarComponentes" update=":form:tabView:panelCartas :form:tabView:panelCorrelativo" />
 			<p:commandButton value="SI" ajax="false" id="btnGenerar" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{generarCartaBean.saveDocumentoGenerado}" icon="pi pi-file-word" styleClass="ui-button-success">

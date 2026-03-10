@@ -151,6 +151,12 @@ public class LoteServiceImpl implements LoteService {
 		return loteRepository.totalDisponiblesByProyecto(idProyecto);
 	}
 
+	@Override
+	public List<Lote> findByProjectOrderByManzanaNameAscNumberLoteAsc(Project project) {
+		// TODO Auto-generated method stub
+		return loteRepository.findByProjectOrderByManzanaNameAscNumberLoteAsc(project);
+	}
+
 
 
 	

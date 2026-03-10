@@ -142,6 +142,12 @@
 							<f:selectItem itemLabel="Si" itemValue="S"/>
 							
 						</p:selectOneMenu>
+						
+						<h:outputLabel value="Esquina:" />
+						<p:selectOneMenu value="#{loteBean.loteSelected.esquina}">
+							<f:selectItem itemLabel="NO" itemValue="#{false}" />
+							<f:selectItem itemLabel="SI" itemValue="#{true}" />
+						</p:selectOneMenu>
 					
 						<h:outputLabel for="proyecto" value="Proyecto:" />
 						<p:selectOneMenu style="margin:5px; width:220px" id="proyecto" value="#{loteBean.loteSelected.project}" converter="#{loteBean.conversorProject}" >

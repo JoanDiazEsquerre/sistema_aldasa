@@ -131,7 +131,7 @@ public class GenerarCartaBean extends BaseBean implements Serializable{
 	private String nombreArchivo = "Carta Notarial.docx";
 	private String nombreArchivo2 = "Carta de No Adeudo.docx";
 	private String nombreArchivo3 = "Minuta.docx";
-	private String tipo = "R", tipoFilter = "R";
+	private String tipo = "R", tipoFilter = "R", mensajeExisteResolucion="";
 	private String textoCorrelativo = "", estadoResolucion = EstadoDocumentoGenerado.PENDIENTE.getName(), estadoNoAdeudo = EstadoDocumentoGenerado.ACTIVO.getName(), estadoMinuta = EstadoDocumentoGenerado.ACTIVO.getName();
 	private int numeroCorrelativo;
 //	private boolean generar;
@@ -168,7 +168,8 @@ public class GenerarCartaBean extends BaseBean implements Serializable{
 	@PostConstruct
 	public void init() {
 		lstEstadoBusqueda.add("Pendiente");
-		lstEstadoBusqueda.add("Ejecutado");
+		lstEstadoBusqueda.add("Gestionado");
+		lstEstadoBusqueda.add("Activo");
 		lstPerson=personService.findByStatusOrderBySurnames(true);
 		
 		cambiarTipo();
@@ -471,14 +472,24 @@ public class GenerarCartaBean extends BaseBean implements Serializable{
 			}
 		}
 		
-		
-		for(Contrato contrato : lstContratoGenerar) {
-			DetalleDocumentoGenerado busqueda = detalleDocumentoGeneradoService.findByContratoAndEstado(contrato, true);
-			if(busqueda!= null) {
-				addErrorMessage("Ya existe un documento generado con el contrato: Mz. "+ contrato.getLote().getManzana().getName()+" Lt. " + contrato.getLote().getNumberLote()+ ", amarrado con el numero: "+busqueda.getDocumentoGenerado().getNumero());
-				return;
+		mensajeExisteResolucion = "";
+		for(Contrato c : lstContratoGenerar) {
+			List<DetalleDocumentoGenerado> busqueda = detalleDocumentoGeneradoService.findByContratoAndEstadoAndDocumentoGeneradoTipoAndDocumentoGeneradoEstadoIn(c, true, tipo.charAt(0), lstEstadoBusqueda);
+			if(!busqueda.isEmpty()) {				
+				for( DetalleDocumentoGenerado dt : busqueda) {
+					if(tipo.equals("A")) {
+						mensajeExisteResolucion = mensajeExisteResolucion + "Existe CARTA DE NO ADUEDO "+dt.getDocumentoGenerado().getEstado()+" generado con el contrato "+ c.getLote().getManzana().getName()+"-"+ c.getLote().getNumberLote()+" "+c.getLote().getProject().getName()+", con el correlativo "+ dt.getDocumentoGenerado().getNumero()+". \n";
+					}else if (tipo.equals("R")) {
+						mensajeExisteResolucion = mensajeExisteResolucion + "Existe CARTA DE RESOLUCION "+dt.getDocumentoGenerado().getEstado()+" generado con el contrato "+ c.getLote().getManzana().getName()+"-"+ c.getLote().getNumberLote()+" "+c.getLote().getProject().getName()+", con el correlativo "+ dt.getDocumentoGenerado().getNumero()+". \n";
+					}else {
+						mensajeExisteResolucion = mensajeExisteResolucion + "Existe MINUTA con el contrato "+ c.getLote().getManzana().getName()+"-"+ c.getLote().getNumberLote()+" "+c.getLote().getProject().getName()+". \n";
+					}
+				}
 			}
 		}
+		
+		
+		
 		
 		PrimeFaces.current().executeScript("PF('generarDoc').show();"); 
 		
@@ -1208,7 +1219,7 @@ public class GenerarCartaBean extends BaseBean implements Serializable{
 		paragraph.setAlignment(ParagraphAlignment.CENTER);
 		
 		XWPFRun run = paragraph.createRun();
-		run.setText("“AÑO DE LA RECUPERACIÓN Y CONSOLIDACIÓN DE LA ECONOMÍA PERUANA”");
+		run.setText("“AÑO DE LA ESPERANZA Y EL FORTALECIMIENTO DE LA DEMOCRACIA”");
 		run.setBold(true);
 		run.setFontFamily("Verdana");
 		run.setFontSize(11);
@@ -2601,17 +2612,20 @@ public class GenerarCartaBean extends BaseBean implements Serializable{
 	public List<DetalleDocumentoGenerado> getLstDetalleDocGenSelected() {
 		return lstDetalleDocGenSelected;
 	}
-
 	public void setLstDetalleDocGenSelected(List<DetalleDocumentoGenerado> lstDetalleDocGenSelected) {
 		this.lstDetalleDocGenSelected = lstDetalleDocGenSelected;
 	}
-
 	public String getNombreArchivo() {
 		return nombreArchivo;
 	}
-
 	public void setNombreArchivo(String nombreArchivo) {
 		this.nombreArchivo = nombreArchivo;
+	}
+	public String getMensajeExisteResolucion() {
+		return mensajeExisteResolucion;
+	}
+	public void setMensajeExisteResolucion(String mensajeExisteResolucion) {
+		this.mensajeExisteResolucion = mensajeExisteResolucion;
 	}
 	
 	

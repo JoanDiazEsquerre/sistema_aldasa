@@ -146,9 +146,9 @@ public class ContratoServiceImpl implements ContratoService{
 	}
 
 	@Override
-	public List<Contrato> findByEstadoAndLoteProjectSucursalAndTipoPagoAndCancelacionTotal(String status, Sucursal sucursal, String tipoPago, boolean cancelacionTotal) {
+	public List<Contrato> findByEstadoAndLoteProjectSucursal(String status, Sucursal sucursal) {
 		// TODO Auto-generated method stub
-		return contratoRepository.findByEstadoAndLoteProjectSucursalAndTipoPagoAndCancelacionTotal(status, sucursal, tipoPago, cancelacionTotal); 
+		return contratoRepository.findByEstadoAndLoteProjectSucursal(status, sucursal); 
 	}
 
 	@Override
@@ -378,6 +378,13 @@ public class ContratoServiceImpl implements ContratoService{
 			Person person, String usuCobranza, Pageable pageable) {
 		// TODO Auto-generated method stub
 		return contratoRepository.findContratosByMultipleCriteria2(estado, sucursal, manzana, lote, person, usuCobranza, pageable);	}
+
+	@Override
+	public List<Contrato> findByEstadoAndLoteProjectSucursalAndLoteProject(String status, Sucursal sucursal,
+			Project proyecto) {
+		// TODO Auto-generated method stub
+		return contratoRepository.findByEstadoAndLoteProjectSucursalAndLoteProject(status, sucursal, proyecto); 
+	}
 
 
 }

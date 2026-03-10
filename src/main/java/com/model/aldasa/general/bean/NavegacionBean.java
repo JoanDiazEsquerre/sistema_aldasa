@@ -69,7 +69,7 @@ public class NavegacionBean implements Serializable  {
 	
 	private boolean menuProspeccion, menuProyecto, menuMantenimiento,menuReporte, menuAsistencia, menuVentas, menuAlmacen, menuRRHH, menucaja, menuCompra, menuContabilidad;
 	private boolean subMenuEmpleado, subMenuPlanilla, subMenuComision, subMenuComisiones, subMenuManzanas, subMenuLotes, subMenuProspectos, subMenuProspeccion,subMenuAgenda, subMenuSimulador, subMenuPersonas,subMenuUsuarios,subMenuPerfiles, 
-					subMenuProyectos,subMenuEquipos,subMenuCambiarContrasenia, subMenuReporteAcciones, subMenuAsistencia, subMenuReporteAsistencia, subMenuRequerimientoSeparacion, subMenuRankingVentas, subMenuContrato, subMenuDocumentoVentas, subMenuPlantillaVenta, 
+					subMenuProyectos,subMenuEquipos, subMenuReporteAcciones, subMenuAsistencia, subMenuReporteAsistencia, subMenuRequerimientoSeparacion, subMenuRankingVentas, subMenuContrato, subMenuDocumentoVentas, subMenuPlantillaVenta, 
 					subMenuReporteDocumentoVenta, subMenuInventario, subMenuCliente, subMenuMapeoLote, subMenuVoucher, subMenuCaja, subMenuRequerimientoCompra, subMenuDocumentoCompra, subMenuReporteDeuda, subMenuMovimientosBanc, subMenuDocumentoGenerado;
 	
 	private boolean menuVentasReporte, menuContrato;
@@ -187,9 +187,10 @@ public class NavegacionBean implements Serializable  {
 					menuMantenimiento = true;
 					break;
 				case 19:
-					subMenuCambiarContrasenia = true;
-					menuMantenimiento = true;
-					break;
+					// AQUI ERA EL MENU DE CAMBIAR CONTRASEÑA, SE PUEDE REUTILIZAR EL ID CON OTRO NUEVO MENU
+//					subMenuCambiarContrasenia = true;
+//					menuMantenimiento = true;
+//					break;
 				case 20:
 					subMenuReporteAcciones = true;
 					menuReporte = true;
@@ -519,12 +520,6 @@ public class NavegacionBean implements Serializable  {
 	}
 	public void setSubMenuEquipos(boolean subMenuEquipos) {
 		this.subMenuEquipos = subMenuEquipos;
-	}
-	public boolean isSubMenuCambiarContrasenia() {
-		return subMenuCambiarContrasenia;
-	}
-	public void setSubMenuCambiarContrasenia(boolean subMenuCambiarContrasenia) {
-		this.subMenuCambiarContrasenia = subMenuCambiarContrasenia;
 	}
 	public boolean isSubMenuReporteAcciones() {
 		return subMenuReporteAcciones;

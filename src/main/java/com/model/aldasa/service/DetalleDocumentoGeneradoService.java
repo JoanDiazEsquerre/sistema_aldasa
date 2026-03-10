@@ -19,7 +19,7 @@ public interface DetalleDocumentoGeneradoService {
 	void delete(DetalleDocumentoGenerado entity);
 	
 	   
-	DetalleDocumentoGenerado findByContratoAndEstado(Contrato contrato, boolean estado);
+	List<DetalleDocumentoGenerado> findByContratoAndEstadoAndDocumentoGeneradoTipoAndDocumentoGeneradoEstadoIn(Contrato contrato, boolean estado, char tipo, List<String> lstEstadosDocGen);
 	
   
 	List<DetalleDocumentoGenerado> findByDocumentoGenerado(DocumentoGenerado documentoGenerado);

@@ -21,6 +21,8 @@ public interface LoteRepository extends JpaRepository<Lote, Integer> {
 	Lote findById(int id);
 	List<Lote> findByStatus(String status);
 	List<Lote> findByStatusAndProjectSucursal(String status, Sucursal sucursal);
+	
+	List<Lote> findByProjectOrderByManzanaNameAscNumberLoteAsc(Project project);
 
 	Lote findByNumberLoteAndManzanaAndProject (String name, Manzana manzana, Project project);
 	

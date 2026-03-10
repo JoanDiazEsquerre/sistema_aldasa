@@ -193,6 +193,7 @@ public class LoteBean extends BaseBean implements Serializable{
 		
 		loteSelected=new Lote();
 		loteSelected.setStatus("Disponible");
+		loteSelected.setEsquina(false);
 	}
 	
 	public void modifyLote( ) {

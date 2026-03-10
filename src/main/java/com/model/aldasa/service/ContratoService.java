@@ -26,7 +26,8 @@ public interface ContratoService {
 	Contrato findByLoteAndEstado(Lote lote, String estado);
 	
 	List<Contrato> findAll();
-	List<Contrato> findByEstadoAndLoteProjectSucursalAndTipoPagoAndCancelacionTotal(String status, Sucursal sucursal, String tipoPago, boolean cancelacionTotal);
+	List<Contrato> findByEstadoAndLoteProjectSucursal(String status, Sucursal sucursal);
+	List<Contrato> findByEstadoAndLoteProjectSucursalAndLoteProject(String status, Sucursal sucursal, Project proyecto);
 	List<Contrato> findByEstado(String estado);
 	List<Contrato> findByEstadoAndLoteProject(String estado, Project proyecto);
 	List<Contrato> findByCliente(List<String> lstEstado, Integer personVenta);

@@ -127,6 +127,9 @@ public class Contrato {
 	@JoinColumn(name="idplantillaventa")
 	private PlantillaVenta plantillaVenta;
 	
+	@Column(name="inscripcionpredio")
+	private boolean inscripcionPredio;
+	
 	
 	
 	
@@ -340,6 +343,12 @@ public class Contrato {
 	}
 	public void setPlantillaVenta(PlantillaVenta plantillaVenta) {
 		this.plantillaVenta = plantillaVenta;
+	}
+	public boolean isInscripcionPredio() {
+		return inscripcionPredio;
+	}
+	public void setInscripcionPredio(boolean inscripcionPredio) {
+		this.inscripcionPredio = inscripcionPredio;
 	}
 	
 	

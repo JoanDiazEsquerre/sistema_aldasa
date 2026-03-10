@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -558,7 +559,7 @@ public class ComisionesBean extends BaseBean implements Serializable  {
 	
 	public void procesarExcelReporteVentasAsesores() {
 		
-		String nombreArchivo= "Reporte Equipo "+metaSupervisorSelected.getPersonSupervisor().getNames()+".xlsx";
+		String nombreArchivo= "Reporte Equipo "+metaSupervisorSelected.getPersonSupervisor().getNames().toUpperCase()+".xlsx";
 		
 		XSSFWorkbook workbook = new XSSFWorkbook();
 		XSSFSheet sheet = workbook.createSheet("Documento Venta");
@@ -582,14 +583,16 @@ public class ComisionesBean extends BaseBean implements Serializable  {
 		cellSub1 = rowSubTitulo.createCell(5);cellSub1.setCellValue("ESTADO DEL CONTRATO");cellSub1.setCellStyle(styleTituloAmarillo);
 		cellSub1 = rowSubTitulo.createCell(6);cellSub1.setCellValue(" ");cellSub1.setCellStyle(styleTituloAmarillo);
 		cellSub1 = rowSubTitulo.createCell(7);cellSub1.setCellValue("SEPARACIONES");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue(" ");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue("NUM. SEP.");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue("META X ASESOR");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue("VENTAS POR ASESOR");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue("AVANCE POR ASESOR");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue("VENTAS POR EQUIPO ");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue("AVANCE POR EQUIPO ");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue("META DE EQUIPO");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue("FECHA SEPARACION");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue("FECHA VENCIMIENTO");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue(" ");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue("NUM. SEP.");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue("META X ASESOR");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue("VENTAS POR ASESOR");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue("AVANCE POR ASESOR");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue("VENTAS POR EQUIPO ");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(16);cellSub1.setCellValue("AVANCE POR EQUIPO ");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(17);cellSub1.setCellValue("META DE EQUIPO");cellSub1.setCellStyle(styleTituloAmarillo);
 		
 
 		int index = 1;
@@ -656,14 +659,16 @@ public class ComisionesBean extends BaseBean implements Serializable  {
 						cellSub1 = rowSubTitulo.createCell(5);cellSub1.setCellValue(firma);cellSub1.setCellStyle(firma.equals("FIRMADO")? styleBorderAzul : styleBorderRojo);
 						cellSub1 = rowSubTitulo.createCell(6);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
 						cellSub1 = rowSubTitulo.createCell(7);cellSub1.setCellValue("");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderVerde : styleBorder);
-						cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
-						cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue(lstRS.size());cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
-						cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue("4");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
-						cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue(lstPV.size());cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
-						cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue(((lstPV.size()*100)/4)+"%");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
-						cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue(lotesVendidosEquipo+"");cellSub1.setCellStyle(styleBorderCenterVerde);
-						cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue(porcentajeMeta+"%");cellSub1.setCellStyle(styleBorderCenterVerde);
-						cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue(metaSupervisorSelected.getMeta());cellSub1.setCellStyle(styleBorderCenterVerde);
+						cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue("");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderVerde : styleBorder);
+						cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue("");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderVerde : styleBorder);
+						cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
+						cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue(lstRS.size());cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
+						cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue("4");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
+						cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue(lstPV.size());cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
+						cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue(((lstPV.size()*100)/4)+"%");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
+						cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue(lotesVendidosEquipo+"");cellSub1.setCellStyle(styleBorderCenterVerde);
+						cellSub1 = rowSubTitulo.createCell(16);cellSub1.setCellValue(porcentajeMeta+"%");cellSub1.setCellStyle(styleBorderCenterVerde);
+						cellSub1 = rowSubTitulo.createCell(17);cellSub1.setCellValue(metaSupervisorSelected.getMeta());cellSub1.setCellStyle(styleBorderCenterVerde);
 						
 							
 						index++;
@@ -683,14 +688,19 @@ public class ComisionesBean extends BaseBean implements Serializable  {
 						cellSub1 = rowSubTitulo.createCell(5);cellSub1.setCellValue("");cellSub1.setCellStyle(styleBorder);
 						cellSub1 = rowSubTitulo.createCell(6);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
 						cellSub1 = rowSubTitulo.createCell(7);cellSub1.setCellValue(rs.getLote() == null ? "SIN ASIGNAR" : rs.getLote().getManzana().getName()+"-"+rs.getLote().getNumberLote() +" "+rs.getLote().getProject().getName()+ " S/ "+rs.getMonto());cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderVerde : styleBorder);
-						cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
-						cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue(lstRS.size());cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
-						cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue("4");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
-						cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue(lstPV.size()+"");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
-						cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue(((lstPV.size()*100)/4)+"%");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
-						cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue(lotesVendidosEquipo+"");cellSub1.setCellStyle(styleBorderCenterVerde);
-						cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue(porcentajeMeta+"%");cellSub1.setCellStyle(styleBorderCenterVerde);
-						cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue(metaSupervisorSelected.getMeta());cellSub1.setCellStyle(styleBorderCenterVerde);
+						cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue(sdf.format(rs.getFecha()));cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderVerde : styleBorder);
+						cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue(sdf.format(rs.getFechaVencimiento()));cellSub1.setCellStyle(rs.getFechaVencimiento().before(new Date()) ? styleBorderRojo : cantEmpleado % 2 == 0 ? styleBorderVerde : styleBorder);
+
+						
+						
+						cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
+						cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue(lstRS.size());cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
+						cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue("4");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
+						cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue(lstPV.size()+"");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
+						cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue(((lstPV.size()*100)/4)+"%");cellSub1.setCellStyle(cantEmpleado % 2 == 0 ? styleBorderCenterVerde : styleBorderCenter);
+						cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue(lotesVendidosEquipo+"");cellSub1.setCellStyle(styleBorderCenterVerde);
+						cellSub1 = rowSubTitulo.createCell(16);cellSub1.setCellValue(porcentajeMeta+"%");cellSub1.setCellStyle(styleBorderCenterVerde);
+						cellSub1 = rowSubTitulo.createCell(17);cellSub1.setCellValue(metaSupervisorSelected.getMeta());cellSub1.setCellStyle(styleBorderCenterVerde);
 							
 						index++;
 					}
@@ -702,19 +712,19 @@ public class ComisionesBean extends BaseBean implements Serializable  {
 				if(filas > 1) {
 					
 					sheet.addMergedRegion(new CellRangeAddress(indexUltimo,index-1, 0, 0));
-					sheet.addMergedRegion(new CellRangeAddress(indexUltimo,index-1, 9, 9));
-					sheet.addMergedRegion(new CellRangeAddress(indexUltimo,index-1, 10, 10));
 					sheet.addMergedRegion(new CellRangeAddress(indexUltimo,index-1, 11, 11));
 					sheet.addMergedRegion(new CellRangeAddress(indexUltimo,index-1, 12, 12));
+					sheet.addMergedRegion(new CellRangeAddress(indexUltimo,index-1, 13, 13));
+					sheet.addMergedRegion(new CellRangeAddress(indexUltimo,index-1, 14, 14));
 				}
 			}
 				
 		}
 		
 		if(index > 2) {
-			sheet.addMergedRegion(new CellRangeAddress(1,index-1, 13, 13));
-			sheet.addMergedRegion(new CellRangeAddress(1,index-1, 14, 14));
 			sheet.addMergedRegion(new CellRangeAddress(1,index-1, 15, 15));
+			sheet.addMergedRegion(new CellRangeAddress(1,index-1, 16, 16));
+			sheet.addMergedRegion(new CellRangeAddress(1,index-1, 17, 17));
 		}
 		
 		rowSubTitulo = sheet.createRow(index);
@@ -727,13 +737,17 @@ public class ComisionesBean extends BaseBean implements Serializable  {
 		cellSub1 = rowSubTitulo.createCell(5);cellSub1.setCellValue("");cellSub1.setCellStyle(styleBorderNegro);
 		cellSub1 = rowSubTitulo.createCell(6);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
 		cellSub1 = rowSubTitulo.createCell(7);cellSub1.setCellValue("");cellSub1.setCellStyle(styleBorderNegro);
-		cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue(numSep);cellSub1.setCellStyle(styleBorderRojo);
+		cellSub1 = rowSubTitulo.createCell(8);cellSub1.setCellValue("");cellSub1.setCellStyle(styleBorderNegro);
+
+		cellSub1 = rowSubTitulo.createCell(9);cellSub1.setCellValue("");cellSub1.setCellStyle(styleBorderNegro);
+
 		cellSub1 = rowSubTitulo.createCell(10);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue(numVenta);cellSub1.setCellStyle(styleBorderAzul);
+		cellSub1 = rowSubTitulo.createCell(11);cellSub1.setCellValue(numSep);cellSub1.setCellStyle(styleBorderRojo);
 		cellSub1 = rowSubTitulo.createCell(12);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
-		cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(13);cellSub1.setCellValue(numVenta);cellSub1.setCellStyle(styleBorderAzul);
 		cellSub1 = rowSubTitulo.createCell(14);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(15);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
+		cellSub1 = rowSubTitulo.createCell(16);cellSub1.setCellValue("");cellSub1.setCellStyle(styleTituloAmarillo);
 		
 		
 //		index = index+5;
@@ -762,7 +776,7 @@ public class ComisionesBean extends BaseBean implements Serializable  {
 //		cellSub1 = rowSubTitulo.createCell(3);cellSub1.setCellValue(obtenerLotesVendidosSupervisor(metaSupervisorSelected)+"");cellSub1.setCellStyle(styleBorder);
 		
 		
-		for (int j = 0; j <= 15; j++) {
+		for (int j = 0; j <= 17; j++) {
 			sheet.autoSizeColumn(j);
 			
 		}

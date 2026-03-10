@@ -222,6 +222,12 @@
 						</p:commandButton>
 					</p:column>
 					
+					<p:column width="70px" headerText="I.P" sortBy="#{contrato.inscripcionPredio}" filterMatchMode="contains">
+						<p:commandButton value="#{contrato.inscripcionPredio eq true?'SI':'NO'}" onclick="PF('saveConfirmaIP').show()"  styleClass="#{contrato.inscripcionPredio eq true? 'ui-button-success' : 'ui-button-warning'}"> 
+							<f:setPropertyActionListener value="#{contrato}" target="#{contratoBean.contratoSelected}"  />
+						</p:commandButton>
+					</p:column>
+					
 					<p:column width="70px" headerText="Cuota Especial" sortBy="#{contrato.cuotaEspecial}" filterMatchMode="contains">
 						<p:outputLabel value="#{contrato.cuotaEspecial eq true?'SI':'NO'}"/>
 					</p:column>
@@ -484,8 +490,9 @@
 				
 			</p:tab>
 		
-			<p:tab title="Mapeo de Cuotas" style="font-size: 11px;">
-				<p:outputLabel for="optionProject" value="Proyecto: " />
+			<p:tab title="Mapeo de Cuotas" id="tabMapeo" style="font-size: 11px;">
+				
+				<p:outputLabel for="optionProject" value="Proyecto: " id="lblProy" />
 				<p:selectOneMenu id="optionProject" value="#{contratoBean.proyectoGerencial}" style="font-size: 35px" converter="#{contratoBean.conversorProyectoGerencial}" >
 					<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
 					<f:selectItems value="#{mapeoLoteBean.lstProject}" var="proy" itemLabel="#{proy.name}" itemValue="#{proy}"/>
@@ -500,7 +507,7 @@
 		       		</p:repeat>
 				</p:panelGrid>
 				
-				<p:dataTable var="mzn" value="#{contratoBean.lstManzanaGerencial}"  rowIndexVar="row"  style="float: right; width: 45%;"
+				<p:dataTable var="mzn" value="#{contratoBean.lstManzanaGerencial}"  rowIndexVar="row"  style="float: right; width: 45%;" 
 					paginatorPosition="bottom"  rowKey="#{mzn.id}" id="tableManzanaGerencial" 
 					emptyMessage="No se encontraron Manzanas" size="small">
 					
@@ -544,7 +551,7 @@
 					</p:column>
 				</p:dataTable>
 				
-				<h:panelGrid columns="3" id="idGridtotalMapeo" style=" margin-top: 100px">
+				<h:panelGrid columns="3" id="idGridtotalMapeo" style=" margin-top: 100px" >
 					<p:outputLabel value="TOTAL TERMINADOS: " style="font-size: 20px"/>
 					<p:outputLabel value="#{contratoBean.totalTerminados}" style="font-weight: bold; color: #fc33ff; font-size: 20px"/>
 					<p:outputLabel value="(#{contratoBean.porcTerminado}%)" style="font-weight: bold; color: #fc33ff; font-size: 20px"/>
@@ -574,6 +581,49 @@
 					<p:outputLabel value="(#{contratoBean.porcResuelto}%)" style="font-weight: bold; color: #9c9f9c; font-size: 20px"/>
 				</h:panelGrid>
 				
+			</p:tab>
+	
+			<p:tab title="Lotes Libres" style="font-size: 11px;"> 
+				
+				<h:panelGrid columns="3">
+					<p:outputLabel value="Proyecto: " />
+					<p:selectOneMenu value="#{contratoBean.proyectoLoteLibre}" style="font-size: 35px" converter="#{contratoBean.conversorProyectoGerencial}" >
+						<f:selectItem itemLabel="[-- Selecionar --]" itemValue="#{null}"/>
+						<f:selectItems value="#{mapeoLoteBean.lstProject}" var="proy" itemLabel="#{proy.name}" itemValue="#{proy}"/>
+						<p:ajax update=":form:tabView:idTableProjectLibres" listener="#{contratoBean.agregarProyectoReporteLotesLibres}" onstart="PF('blockUIWidget').block();" oncomplete="PF('blockUIWidget').unblock();"/>
+					</p:selectOneMenu>
+					
+					<p:commandButton value="Descargar" ajax="false" onclick="PrimeFaces.monitorDownload(start, stop);" actionListener="#{contratoBean.procesarExcelRepLotesLibres}" icon="pi pi-file-excel" styleClass="ui-button-success" style="margin-left:20px">
+			           <p:fileDownload value="#{contratoBean.fileRepLotesLibres}"/> 
+			      	</p:commandButton>
+				</h:panelGrid>
+				
+				
+				
+				<p:dataTable var="project" id="idTableProjectLibres" style="width: 50%" value="#{contratoBean.lstProyectoLoteLibre}" widgetVar="projectTable" rowIndexVar="row" paginator="true" rows="100" size="small"
+					emptyMessage="No se encontraron proyectos."	paginatorPosition="bottom" rowKey="#{project.id}">
+					<f:facet name="header">
+						<div class="p-d-flex p-ai-center p-jc-between">
+							<span>Lista de Proyectos</span>
+						</div>
+					</f:facet>
+			
+			
+					<p:column width="25px">
+			                      #{row +1}
+			        </p:column>
+			        
+					<p:column headerText="Nombre de Proyecto" sortBy="#{project.name}"
+						filterBy="#{project.name}" filterMatchMode="contains">
+						<h:outputText value="#{project.name}" />
+					</p:column> 
+					
+					<p:column width="10%" filterMatchMode="contains">
+						<p:commandButton icon="pi pi-trash" styleClass="rounded-button ui-button-danger" action="#{contratoBean.eliminarProyectoReporteLotesLibres(row)}" update=":form:tabView:idTableProjectLibres"/>
+					</p:column>
+				
+				</p:dataTable>
+			
 			</p:tab>
 	
 		</p:tabView>
@@ -955,7 +1005,7 @@
 				</h:outputText> 
 			</h:panelGrid>
 			
-			<h:panelGrid columns="8" id="pnlDescuento" style="margin-top: 20px"> 
+			<h:panelGrid columns="9" id="pnlDescuento" style="margin-top: 20px"> 
 				<h:outputText value="Saldo Capital Pendiente:" style="font-weight: bold; color: #007d4c;"/> 
 				<h:outputText value="#{contratoBean.totalSaldoCapital}"> 
 					<f:convertNumber type="currency" currencySymbol=""/> 
@@ -967,7 +1017,7 @@
 				</h:outputText>
 				
 				<h:outputText value="Calcular Dsct. %:" style="font-weight: bold; color: #007d4c; margin-left:15px"/> 
-				<p:inputNumber tabindex="-1" decimalSeparator="." thousandSeparator="," value="#{contratoBean.descuento}" minValue="1"> 
+				<p:inputNumber tabindex="-1" decimalSeparator="." thousandSeparator="," value="#{contratoBean.descuento}" minValue="1" id="descuentoinput" disabled="#{contratoBean.habilitarCambioDescuento}"> 
 					<p:ajax event="blur" listener="#{contratoBean.calcularDescuentoContrato()}" update=":formCronogramaPagoDialog:pnlDescuento" oncomplete="PF('blockUIWidgetModCrono').unblock();" onstart="PF('blockUIWidgetModCrono').block();"  />
 				</p:inputNumber>
 				
@@ -976,6 +1026,8 @@
 				<h:outputText value="#{contratoBean.calculoDescuento}" id="descuento"> 
 					<f:convertNumber type="currency" currencySymbol=""/> 
 				</h:outputText>
+				
+				 <p:commandButton action="#{contratoBean.modificarCalculoDescuento()}" title="MODIFICAR DESCUENTO" icon="pi pi-pencil" styleClass="rounded-button ui-button-flat" update=":formCronogramaPagoDialog:descuentoinput" />
 				
 				<h:outputText value="Total Pago sin Dsct:" style="font-weight: bold; color: #007d4c;"/> 
 				<h:outputText value="#{contratoBean.pagoSinDescuento}" id="pagoDescuento"> 
@@ -1513,6 +1565,19 @@
         <h:form >
             <p:commandButton value="SI" onstart="PF('blockUIWidgetInd').block();" oncomplete="PF('blockUIWidgetInd').unblock();PF('saveConfirmaInd').hide()" actionListener="#{contratoBean.cambiarEstadoIndependizacion(contratoBean.contratoSelected)}" update=":form:tabView:idTableContrato" />
             <p:commandButton value="NO" oncomplete="PF('saveConfirmaInd').hide()"/>
+        </h:form>
+    </p:confirmDialog>
+    
+    <pe:blockUI target="saveConfirmaIP" widgetVar="blockUIWidgetIP">
+          <h:form style="background: white"> 
+          <h:outputText value="Cargando, espere..." style="white-space: nowrap; font-weight:bold; color: #036fab; background: white"/> 
+          </h:form>
+    </pe:blockUI>
+    <p:confirmDialog id="saveConfirmaIP" message="¿Está seguro de Inscribir Predio?" header="Confirmación"
+                      severity="alert" widgetVar="saveConfirmaIP" appendTo="@(body)">
+        <h:form >
+            <p:commandButton value="SI" onstart="PF('blockUIWidgetIP').block();" oncomplete="PF('blockUIWidgetIP').unblock();PF('saveConfirmaIP').hide()" actionListener="#{contratoBean.cambiarIP(contratoBean.contratoSelected)}" update=":form:tabView:idTableContrato" />
+            <p:commandButton value="NO" oncomplete="PF('saveConfirmaIP').hide()"/>
         </h:form>
     </p:confirmDialog>
     

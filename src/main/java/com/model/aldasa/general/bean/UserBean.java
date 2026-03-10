@@ -266,42 +266,11 @@ public class UserBean extends BaseBean implements Serializable {
 		if(userSelected.getPerson()==null) {
 			addErrorMessage("Falta asignar una persona.");
 			return ;
-		}else {
-			if(tituloDialog.equals("NUEVO USUARIO")) {
-				Usuario buscarPorPersona =usuarioService.findByPerson(userSelected.getPerson());
-				if(buscarPorPersona!=null) {
-					addErrorMessage("La persona esta asignada en otro Usuario.");
-					return;
-				}
-			}else {
-				Usuario buscaUsername = usuarioService.findByPersonException(userSelected.getPerson().getId(), userSelected.getId());
-				if(buscaUsername!=null ) {
-					addErrorMessage("La persona esta asignada en otro Usuario..");
-					return;
-				}
-			}
-			
-			
 		}
 		
 		if(userSelected.getUsername() == null) {
 			addErrorMessage("Falta ingresar Nombre de usuario.");
 			return ;
-		}else {
-			if(tituloDialog.equals("NUEVO USUARIO")) {
-				Usuario buscaUsername = usuarioService.findByUsername(userSelected.getUsername());
-				if(buscaUsername!=null ) {
-					addErrorMessage("Ya existe el nombre de usuario.");
-					return;
-				}
-			}else {
-				Usuario buscaUsername = usuarioService.findByUsernameException(userSelected.getUsername(), userSelected.getId());
-				if(buscaUsername!=null ) {
-					addErrorMessage("Ya existe el nombre de usuario.");
-					return ;
-				}
-			}
-			
 		}
 		
 		if(userSelected.getPassword().equals("") || userSelected.getPassword()==null) {
@@ -317,55 +286,48 @@ public class UserBean extends BaseBean implements Serializable {
 			addErrorMessage("Seleccionar equipo.");
 			return ;
 		}
-			
 		
 		if(tituloDialog.equals("NUEVO USUARIO")) {
 			
+			Usuario buscarPorPersona =usuarioService.findByPerson(userSelected.getPerson());
+			if(buscarPorPersona!=null) {
+				addErrorMessage("La persona esta asignada en otro Usuario.");
+				return;
+			}
 			
-			Usuario usu = usuarioService.save(userSelected);
-			if(usu==null) {
-				addErrorMessage("No se puede guardar.");
-				return ;
+			Usuario buscaUsername = usuarioService.findByUsername(userSelected.getUsername());
+			if(buscaUsername!=null ) {
+				addErrorMessage("Ya existe el nombre de usuario.");
+				return;
 			}
+			
 		}else {
-			Usuario usu = usuarioService.save(userSelected); 
-			if(usu==null) {
-				addErrorMessage("No se puede guardar.");
+			
+			Usuario buscarPorPersona = usuarioService.findByPersonException(userSelected.getPerson().getId(), userSelected.getId());
+			if(buscarPorPersona!=null ) {
+				addErrorMessage("La persona esta asignada en otro Usuario..");
+				return;
+			}
+			
+			Usuario buscaUsername = usuarioService.findByUsernameException(userSelected.getUsername(), userSelected.getId());
+			if(buscaUsername!=null ) {
+				addErrorMessage("Ya existe el nombre de usuario.");
 				return ;
 			}
+			
 		}
-				
-				
-		List<Prospect> lstProspectAsesor = prospectService.findByPersonAssessor(userSelected.getPerson());
-		if (!lstProspectAsesor.isEmpty()) {
-			for (Prospect prospect : lstProspectAsesor) {
-				prospect.setPersonSupervisor(userSelected.getTeam().getPersonSupervisor());
-				prospectService.save(prospect);
-
-				List<Prospection> lstProspection = prospectionService.findByProspect(prospect);
-				for (Prospection prospection : lstProspection) {
-					if (prospection.getStatus().equals(EstadoProspeccion.EN_SEGUIMIENTO.getName())) {
-						prospection.setPersonSupervisor(userSelected.getTeam().getPersonSupervisor());
-						prospectionService.save(prospection);
-					}
-				}
-
-			}
+		
+		
+		
+		Usuario usu = usuarioService.save(userSelected);
+		if(usu==null) {
+			addErrorMessage("No se puede guardar.");
+			return ;
 		}
+		
+		
 		PrimeFaces.current().executeScript("PF('proyectoNewDialog').hide();");
 		addInfoMessage("Se guardó correctamente.");
-		Empleado empleado = empleadoService.findByPersonId(userSelected.getPerson().getId());
-		if(empleado != null) {
-			empleado.setEstado(false);
-			empleadoService.save(empleado);
-			listarPersonas();
-		}
-		
-		if (tituloDialog.equals("NUEVO USUARIO")) {
-			newUser();
-		}
-			
-		
 		
 	}
 	
